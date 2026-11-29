@@ -17044,5 +17044,11 @@
         "hora": "02:00 PM",
         "animal": "CEBRA",
         "numero": "23"
+    },
+    {
+        "fecha": "2026-11-29",
+        "hora": "03:00 PM",
+        "animal": "CARNERO",
+        "numero": "01"
     }
 ]
