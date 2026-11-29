@@ -17008,5 +17008,11 @@
         "hora": "09:00 AM",
         "animal": "HORMIGA",
         "numero": "58"
+    },
+    {
+        "fecha": "2026-11-29",
+        "hora": "10:00 AM",
+        "animal": "ARDILLA",
+        "numero": "32"
     }
 ]
