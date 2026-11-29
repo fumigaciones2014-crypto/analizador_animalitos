@@ -28,5 +28,10 @@
         "usuario": "jarvis",
         "password": "user12345678",
         "dias": "7"
+    },
+    {
+        "usuario": "jarvis",
+        "password": "27346411",
+        "dias": "7"
     }
 ]
