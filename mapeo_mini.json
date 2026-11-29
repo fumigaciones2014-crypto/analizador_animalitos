@@ -17050,5 +17050,11 @@
         "hora": "04:00 PM",
         "animal": "GUACAMAYA",
         "numero": "71"
+    },
+    {
+        "fecha": "2026-11-29",
+        "hora": "05:00 PM",
+        "animal": "CABALLO",
+        "numero": "12"
     }
 ]

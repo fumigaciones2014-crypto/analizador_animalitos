@@ -17062,5 +17062,11 @@
         "hora": "05:00 PM",
         "animal": "VENADO",
         "numero": "34"
+    },
+    {
+        "fecha": "2026-11-29",
+        "hora": "06:00 PM",
+        "animal": "PALOMA",
+        "numero": "14"
     }
 ]
