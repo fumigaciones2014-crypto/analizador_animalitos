@@ -17020,5 +17020,11 @@
         "hora": "10:00 AM",
         "animal": "VACA",
         "numero": "26"
+    },
+    {
+        "fecha": "2026-11-29",
+        "hora": "11:00 AM",
+        "animal": "LEON",
+        "numero": "05"
     }
 ]
