@@ -16960,5 +16960,41 @@
         "hora": "01:00 PM",
         "animal": "CEBRA",
         "numero": "23"
+    },
+    {
+        "fecha": "2026-11-28",
+        "hora": "02:00 PM",
+        "animal": "ERIZO DE MAR",
+        "numero": "88"
+    },
+    {
+        "fecha": "2026-11-28",
+        "hora": "03:00 PM",
+        "animal": "COCHINO",
+        "numero": "20"
+    },
+    {
+        "fecha": "2026-11-28",
+        "hora": "04:00 PM",
+        "animal": "PATO",
+        "numero": "57"
+    },
+    {
+        "fecha": "2026-11-28",
+        "hora": "05:00 PM",
+        "animal": "GORILA",
+        "numero": "72"
+    },
+    {
+        "fecha": "2026-11-28",
+        "hora": "06:00 PM",
+        "animal": "CARACOL",
+        "numero": "53"
+    },
+    {
+        "fecha": "2026-11-28",
+        "hora": "07:00 PM",
+        "animal": "CABALLITO DE MAR",
+        "numero": "96"
     }
 ]

@@ -16972,5 +16972,35 @@
         "hora": "02:00 PM",
         "animal": "CABALLO",
         "numero": "12"
+    },
+    {
+        "fecha": "2026-11-28",
+        "hora": "03:00 PM",
+        "animal": "ELEFANTE",
+        "numero": "29"
+    },
+    {
+        "fecha": "2026-11-28",
+        "hora": "04:00 PM",
+        "animal": "ZORRO",
+        "numero": "15"
+    },
+    {
+        "fecha": "2026-11-28",
+        "hora": "05:00 PM",
+        "animal": "PERICO",
+        "numero": "07"
+    },
+    {
+        "fecha": "2026-11-28",
+        "hora": "06:00 PM",
+        "animal": "RANA",
+        "numero": "06"
+    },
+    {
+        "fecha": "2026-11-28",
+        "hora": "07:00 PM",
+        "animal": "TORO",
+        "numero": "02"
     }
 ]
