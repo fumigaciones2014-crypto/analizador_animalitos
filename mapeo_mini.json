@@ -16996,5 +16996,11 @@
         "hora": "07:00 PM",
         "animal": "CABALLITO DE MAR",
         "numero": "96"
+    },
+    {
+        "fecha": "2026-11-29",
+        "hora": "08:00 AM",
+        "animal": "TUCAN",
+        "numero": "42"
     }
 ]
