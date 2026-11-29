@@ -17002,5 +17002,11 @@
         "hora": "07:00 PM",
         "animal": "TORO",
         "numero": "02"
+    },
+    {
+        "fecha": "2026-11-29",
+        "hora": "08:00 AM",
+        "animal": "DELFIN",
+        "numero": "00"
     }
 ]
