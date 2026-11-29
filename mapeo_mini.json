@@ -17002,5 +17002,11 @@
         "hora": "08:00 AM",
         "animal": "TUCAN",
         "numero": "42"
+    },
+    {
+        "fecha": "2026-11-29",
+        "hora": "09:00 AM",
+        "animal": "HORMIGA",
+        "numero": "58"
     }
 ]
