@@ -17074,5 +17074,11 @@
         "hora": "07:00 PM",
         "animal": "CABALLO",
         "numero": "12"
+    },
+    {
+        "fecha": "2026-11-30",
+        "hora": "08:00 AM",
+        "animal": "AGUILA",
+        "numero": "09"
     }
 ]
