@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ARVIS - Ruleta x N° 2 (Motor Avanzado Unificado)</title>
+    <title>ARVIS - Ruleta x N° 2 (Motor Avanzado Unificado + Modo Vector)</title>
     <style>
         body { background-color: #1a1a1a; color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; display: flex; flex-direction: column; min-height: 100vh; box-sizing: border-box; }
         
@@ -12,23 +12,28 @@
         .btn-regresar { background-color: #546e7a; color: white; border: none; padding: 10px 20px; font-weight: bold; border-radius: 5px; cursor: pointer; text-decoration: none; transition: 0.3s; }
         .btn-regresar:hover { background-color: #78909c; box-shadow: 0 0 15px rgba(176,190,197,0.4); }
         
-        .controles { display: flex; gap: 15px; margin-bottom: 20px; align-items: center; background: #222; padding: 15px; border-radius: 8px; border: 1px solid #444; flex-wrap: wrap;}
+        .controles { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; background: #222; padding: 15px; border-radius: 8px; border: 1px solid #444; flex-wrap: wrap;}
         .controles label { font-weight: bold; color: #ccc; }
         .controles select, .controles input { padding: 10px; border-radius: 5px; border: 1px solid #555; background-color: #333; color: white; font-weight: bold; outline: none; font-size: 16px; }
-        .controles input { width: 180px; text-align: center; }
+        .controles input { width: 170px; text-align: center; }
         
-        .btn-buscar { background-color: #455a64; color: white; border: none; padding: 10px 20px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 16px; transition: 0.2s; }
+        .btn-buscar { background-color: #455a64; color: white; border: none; padding: 10px 18px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 15px; transition: 0.2s; }
         .btn-buscar:hover { background-color: #607d8b; box-shadow: 0 0 10px rgba(176,190,197,0.3); }
         
-        .btn-secuencia { background-color: #555; color: white; border: none; padding: 10px 20px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 16px; transition: 0.3s; border: 1px solid #777; }
+        .btn-secuencia { background-color: #555; color: white; border: none; padding: 10px 18px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 15px; transition: 0.3s; border: 1px solid #777; }
         .btn-secuencia.activo { background-color: #00c853; border-color: #69f0ae; box-shadow: 0 0 15px rgba(0, 200, 83, 0.6); }
         .btn-secuencia:hover { background-color: #777; }
         .btn-secuencia.activo:hover { background-color: #00e676; }
+
+        /* BOTÓN MODO VECTOR */
+        .btn-vector { background-color: #37474f; color: #00e676; border: 1px solid #00e676; padding: 10px 18px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 15px; transition: 0.3s; }
+        .btn-vector:hover { background-color: #455a64; box-shadow: 0 0 12px rgba(0, 230, 118, 0.4); }
+        .btn-vector.activo { background-color: #00e676; color: #000; border-color: #fff; box-shadow: 0 0 18px rgba(0, 230, 118, 0.85); }
         
-        .btn-reset { background-color: #d32f2f; color: white; border: none; padding: 10px 15px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 16px; transition: 0.2s; }
+        .btn-reset { background-color: #d32f2f; color: white; border: none; padding: 10px 15px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 15px; transition: 0.2s; }
         .btn-reset:hover { background-color: #f44336; box-shadow: 0 0 10px rgba(244, 67, 54, 0.4); }
 
-        .btn-fractal { background-color: #8e24aa; color: white; border: none; padding: 10px 20px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 16px; transition: 0.2s; margin-left: auto; }
+        .btn-fractal { background-color: #8e24aa; color: white; border: none; padding: 10px 18px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 15px; transition: 0.2s; margin-left: auto; }
         .btn-fractal:hover { background-color: #ab47bc; box-shadow: 0 0 10px rgba(171, 71, 188, 0.5); }
 
         .ruleta-container { display: flex; flex-direction: column; gap: 8px; background: #111; padding: 20px; border-radius: 12px; border: 2px solid #333; max-width: 600px; margin: 0 auto; width: 100%; box-sizing: border-box;}
@@ -65,6 +70,40 @@
         .leyenda-fractal .highlight-orange { color: #ff9100; font-weight: bold; }
         .leyenda-fractal .bullet { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
 
+        .panel-vector-info {
+            background: rgba(15, 25, 20, 0.95);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #00e676;
+            font-size: 0.85rem;
+            box-shadow: 0 0 12px rgba(0, 230, 118, 0.25);
+            display: none;
+        }
+        .panel-vector-info h4 {
+            margin: 0 0 8px 0;
+            color: #00e676;
+            font-size: 1rem;
+            border-bottom: 1px solid #2e4d3e;
+            padding-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .vector-angulo-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 8px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            background: #18201c;
+            border-left: 4px solid #888;
+            font-size: 0.82rem;
+        }
+        .vector-angulo-item.v-verde { border-left-color: #00e676; }
+        .vector-angulo-item.v-amarillo { border-left-color: #ffd600; }
+        .vector-angulo-item.v-gris { border-left-color: #b0bec5; }
+
         .panel-recomendados { background: rgba(20, 20, 20, 0.95); padding: 15px; border-radius: 8px; border: 1px solid #444; box-shadow: 0 0 10px rgba(0,0,0,0.5); display: flex; flex-direction: column; align-items: center; }
         .panel-recomendados h4 { margin: 0 0 15px 0; color: #ffcc00; font-size: 1.1rem; text-align: center;}
         
@@ -99,8 +138,22 @@
 
         .grid-top-10 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; justify-items: center; margin-bottom: 10px; }
 
-        .canvas-wrapper { flex-grow: 1; display: flex; justify-content: center; align-items: center; min-width: 300px;}
-        canvas { background: #000; border-radius: 8px; box-shadow: inset 0 0 50px rgba(0,0,0,0.8); width: 100%; height: auto; max-width: 800px;}
+        .canvas-wrapper { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 300px; position: relative; }
+        canvas { background: #000; border-radius: 8px; box-shadow: inset 0 0 50px rgba(0,0,0,0.8); width: 100%; height: auto; max-width: 800px; touch-action: none; }
+        canvas.vector-ready { cursor: crosshair; box-shadow: 0 0 20px rgba(0, 230, 118, 0.25), inset 0 0 50px rgba(0,0,0,0.8); }
+
+        .banner-vector-canvas {
+            background: rgba(0, 230, 118, 0.12);
+            border: 1px solid #00e676;
+            color: #00e676;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: none;
+            text-align: center;
+        }
 
         .resultado-texto { background: #222; padding: 20px; border-radius: 8px; border: 1px solid #444; max-width: 600px; margin: 20px auto 0; width: 100%; box-sizing: border-box; text-align: center;}
         .badge-info { display: inline-block; padding: 5px 10px; border-radius: 5px; font-weight: bold; margin: 5px;}
@@ -120,7 +173,6 @@
             transition: all 0.3s ease;
         }
 
-        /* Enmarcado rojo de zona caliente para las filas predominantes (máx 3) */
         .fila-zona-caliente {
             border: 2px solid #ff1744 !important;
             background: rgba(255, 23, 68, 0.10);
@@ -150,7 +202,6 @@
         .casilla:active { transform: scale(0.95); background-color: #4a4a4a; }
         .casilla.vacia { background-color: transparent !important; border: 1px dashed #333 !important; color: transparent !important; cursor: default; pointer-events: none; }
         
-        /* Badge discreto de clicks en la casilla */
         .click-badge {
             position: absolute;
             top: 2px;
@@ -168,7 +219,6 @@
         .vecino-unico { background-color: #00ffcc !important; color: #000 !important; box-shadow: 0 0 10px #00ffcc; }
         .vecino-repetido { background-color: #ffcc00 !important; color: #000 !important; box-shadow: 0 0 15px #ffcc00; border: 2px solid #fff !important; transform: scale(1.05); z-index: 9; }
 
-        /* Marca visual en ruleta para Confluencia Dual (Fractal + Vecino Local) */
         .vecino-confluencia {
             box-shadow: 0 0 18px #ff9100, inset 0 0 8px #ff9100 !important;
             border: 2px solid #ff9100 !important;
@@ -203,7 +253,6 @@
             to   { box-shadow: 0 0 35px #ff0000, inset 0 0 20px #00ffcc; }
         }
 
-        /* Panel superior de Rojos y Zona Caliente en vista Ruleta */
         .panel-rojos-wrapper {
             max-width: 600px;
             margin: 0 auto 15px auto;
@@ -339,7 +388,7 @@
             h1 { font-size: 1.3rem; }
             .btn-regresar { width: 100%; }
             .controles { flex-direction: column; align-items: stretch; }
-            .controles select, .controles input, .btn-buscar, .btn-fractal, .btn-secuencia, .btn-reset { width: 100%; margin-left: 0; margin-top: 5px; }
+            .controles select, .controles input, .btn-buscar, .btn-fractal, .btn-secuencia, .btn-vector, .btn-reset { width: 100%; margin-left: 0; margin-top: 5px; }
             .fila-label { width: 58px; font-size: 0.72rem;}
             .casilla { padding: 10px 2px; font-size: 1rem; }
             .ruleta-container { padding: 10px; gap: 5px;}
@@ -373,6 +422,7 @@
         <button class="btn-buscar" onclick="buscarVecinosRuleta()">🔍 Buscar Vecinos</button>
         
         <button id="btn-secuencia" class="btn-secuencia" onclick="toggleSecuencia()">🔗 Secuencias Vecinos</button>
+        <button id="btn-vector" class="btn-vector" onclick="toggleModoVector()">📐 VECTOR</button>
         <button id="btn-reset" class="btn-reset" onclick="resetSecuencia()">🔄 Reset</button>
         
         <button class="btn-fractal" onclick="generarMapaFractal()">🌀 Generar Mapa Fractal</button>
@@ -390,6 +440,18 @@
 
     <div class="canvas-container" id="canvas-container">
         <div class="panel-izquierdo">
+            <!-- Panel de Información del Modo Vector (Basado en frecuencia real de ángulos Entrada->Salida) -->
+            <div class="panel-vector-info" id="panel-vector-info">
+                <h4>
+                    <span>📐 Top 3 Ángulos Verdaderos</span>
+                    <span id="vector-estado-badge" style="font-size:0.7rem; background:#00e676; color:#000; padding:2px 6px; border-radius:4px;">±0.1%</span>
+                </h4>
+                <div id="vector-instruccion" style="color:#ccc; font-size:0.78rem; margin-bottom:8px; line-height:1.3;">
+                    Toca la <b>última bolita sorteada</b> (en espera de vector de salida) y mueve el vector hacia los 3 puntos del borde.
+                </div>
+                <div id="vector-lista-angulos"></div>
+            </div>
+
             <div class="panel-rojos" id="panel-rojos">
                 <h4>🔥 Números Calientes</h4>
                 <p style="color:#aaa;text-align:center;font-size:0.85rem;">Ingresa 3 números para activar.</p>
@@ -431,6 +493,9 @@
         </div>
 
         <div class="canvas-wrapper">
+            <div id="banner-vector-canvas" class="banner-vector-canvas">
+                🎯 MODO VECTOR ACTIVO: Toca la última bolita sorteada y desliza hacia los 3 puntos de salida del borde
+            </div>
             <canvas id="fractal-canvas" width="800" height="800"></canvas>
         </div>
 
@@ -476,23 +541,47 @@
         let datosGlobales = []; 
         let modoSecuenciaActivo = false;
         let temporizadorSecuencia = null;
-        
         let historialSecuencia = []; 
+
+        // ═══════════════════════════════════════════════════════════════
+        // VARIABLES DE ESTADO PARA EL MODO VECTOR INTERACTIVO
+        // ═══════════════════════════════════════════════════════════════
+        let modoVectorActivo = false;
+        let estadoFractalCache = null;
+        let vectorInteractivo = {
+            arrastrando: false,
+            fijado: false,
+            origen: null,           // { x, y, radio, id } de la última bolita sorteada
+            puntoActual: null,      // { x, y } donde apunta el usuario
+            anguloEntradaRad: null, // Ángulo del vector de entrada hacia la última bolita
+            totalVerticesAnalizados: 0,
+            angulosDetectados: [],  // Los 3 ángulos más repetitivos (margen 0.1% = ±0.36°)
+            coincidenciaActual: null
+        };
+
+        const PALETA_VECTORES = [
+            { color: '#00e676', nombre: 'Verde', cssClass: 'v-verde', prioridad: '1° Más Repetido' },
+            { color: '#ffd600', nombre: 'Amarillo', cssClass: 'v-amarillo', prioridad: '2° Más Repetido' },
+            { color: '#b0bec5', nombre: 'Gris', cssClass: 'v-gris', prioridad: '3° Más Repetido' }
+        ];
+
+        // Margen de error estricto del 0.1% sobre 360° = 0.36° para agrupar ángulos verdaderos históricos
+        const MARGEN_ERROR_PORCENTAJE = 0.001; // 0.1%
+        const TOLERANCIA_CLUSTER_GRADOS = 360 * MARGEN_ERROR_PORCENTAJE; // 0.36°
+        // Tolerancia de enganche visual del pulso humano al arrastrar el vector libre
+        const TOLERANCIA_SNAP_INTERACTIVO = 4.5;
 
         // ═══════════════════════════════════════════════════════════════
         // PARÁMETROS DEL MOTOR DE INTELIGENCIA DE VECINOS & ATRACCIÓN
         // ═══════════════════════════════════════════════════════════════
-        const VENTANA_FRACTAL = 5;              // Ventana de atracción global en grafo
-        const RADIO_VECINOS_LOCALES = 4;        // Ventana local ±4 con decaimiento 1/d (sin diluir señal)
-        const APARICIONES_RECIENTES = 5;        // Últimas 5 salidas del número pivote
-        const PESO_IMPULSOR_PREVIO = 1.15;      // Refuerzo a detonantes previos (-1..-4)
-        const PESO_ARRASTRE_POST = 1.25;        // Mayor peso al arrastre posterior (+1..+4) tras salir el pivote
-        const MULTIPLICADOR_CONFLUENCIA = 1.25; // Bonus 1.25x cuando coincide Fractal Global + Vecino Local
+        const VENTANA_FRACTAL = 5;
+        const RADIO_VECINOS_LOCALES = 4;
+        const APARICIONES_RECIENTES = 5;
+        const PESO_IMPULSOR_PREVIO = 1.15;
+        const PESO_ARRASTRE_POST = 1.25;
+        const MULTIPLICADOR_CONFLUENCIA = 1.25;
 
-        // ═══════════════════════════════════════════════════════════════
-        // CONTADOR DE CLICKS DEL USUARIO & DETECCIÓN DE ZONA CALIENTE
-        // ═══════════════════════════════════════════════════════════════
-        let contadorClicksUsuario = {}; // { [num]: cantidad }
+        let contadorClicksUsuario = {};
         let totalClicksUsuario = 0;
 
         function obtenerVecinosCilindroEuropeo(num) {
@@ -503,14 +592,6 @@
             const vecinoIzq = CILINDRO_EUROPEO[(idx - 1 + len) % len];
             const vecinoDer = CILINDRO_EUROPEO[(idx + 1) % len];
             return [vecinoIzq, vecinoDer];
-        }
-
-        function esMismoOVecinoCilindro(numA, numB) {
-            const a = parseInt(numA);
-            const b = parseInt(numB);
-            if (a === b) return true;
-            const vecinos = obtenerVecinosCilindroEuropeo(b);
-            return vecinos.includes(a);
         }
 
         function obtenerZonaCalienteUsuario() {
@@ -611,11 +692,7 @@
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // MOTOR UNIFICADO DE ANÁLISIS:
-        // 1) Decaimiento por distancia (1/d)
-        // 2) Separación Impulsores Previos (-d) vs Arrastre Posterior (+d)
-        // 3) Factor de Brecha / Recencia Real (Gap desde última salida)
-        // 4) Confluencia Dual (Cruce Fractal Global + Vecino Local)
+        // MOTOR UNIFICADO DE ANÁLISIS
         // ═══════════════════════════════════════════════════════════════
         function analizarHistorialUnificado(historialNumeros, numeroObjetivo) {
             const totalSorteos = historialNumeros.length;
@@ -628,7 +705,6 @@
                 adyacentes[i] = {};
             }
 
-            // 1. Construcción del grafo global + registro de última aparición (para calcular Gap/Recencia)
             historialNumeros.forEach((num, index) => {
                 if (nodos[num]) {
                     nodos[num].count++;
@@ -645,7 +721,6 @@
                 }
             });
 
-            // 2. Cálculo de Brecha Actual (Gap: sorteos transcurridos desde última salida)
             let maxGap = 1;
             for (let i = 0; i < 100; i++) {
                 const gap = nodos[i].ultimoIndice === -1
@@ -657,14 +732,13 @@
                 }
             }
 
-            // 3. Análisis Local con Decaimiento (1/d) y separación Previos vs Posteriores
             const indicesApariciones = [];
             historialNumeros.forEach((h, i) => {
                 if (h === numeroObjetivo) indicesApariciones.push(i);
             });
 
             const ultimasApariciones = indicesApariciones.slice(-APARICIONES_RECIENTES).reverse();
-            const vecinosMap = {}; // { [num]: { prevScore, postScore, totalScore, hits, minDist } }
+            const vecinosMap = {};
 
             const registrarVecino = (num, distancia, esPosterior) => {
                 if (!vecinosMap[num]) {
@@ -709,7 +783,6 @@
 
             const topLocalSet = new Set(listaVecinosLocales.slice(0, 6).map(v => v.num));
 
-            // 4. Puntaje Fractal Global + Factor de Recencia (Gap) + Confluencia Dual
             const candidatosFractal = [];
             if (adyacentes[numeroObjetivo]) {
                 for (const adj in adyacentes[numeroObjetivo]) {
@@ -787,22 +860,18 @@
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // SISTEMA DE ROTACIÓN DE ROJOS (CONSERVADO ÍNTEGRO)
+        // SISTEMA DE ROTACIÓN DE ROJOS
         // ═══════════════════════════════════════════════════════════════
         let recomendacionesPendientes = { fractales: [], inmediatos: [] };
-        
         let historialAciertosFractal = [];
         let historialAciertosInmediato = [];
-        
         let rojoFractal = null;
         let rojoInmediato = null;
         let sorteosRealizados = 0;
         let ultimoCambioRojoFractal = 0;
         let ultimoCambioRojoInmediato = 0;
-        
         let historialRojosFractal = [];
         let historialRojosInmediato = [];
-        
         let cooldownFractal = {};
         let cooldownInmediato = {};
 
@@ -825,6 +894,255 @@
                 btn.innerHTML = "🔗 Secuencias Vecinos";
                 input.placeholder = "Ej: 25";
             }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // CONTROL Y CÁLCULO GEOMÉTRICO REAL DE LOS 3 ÁNGULOS VERDADEROS
+        // ═══════════════════════════════════════════════════════════════
+        function toggleModoVector() {
+            modoVectorActivo = !modoVectorActivo;
+            const btn = document.getElementById('btn-vector');
+            const canvas = document.getElementById('fractal-canvas');
+            const banner = document.getElementById('banner-vector-canvas');
+            const panelInfo = document.getElementById('panel-vector-info');
+
+            if (modoVectorActivo) {
+                btn.classList.add('activo');
+                btn.innerHTML = "📐 VECTOR ON";
+                canvas.classList.add('vector-ready');
+                banner.style.display = 'block';
+                panelInfo.style.display = 'block';
+
+                if (document.getElementById('canvas-container').style.display !== 'flex') {
+                    const inputVal = document.getElementById('input-numero').value.trim();
+                    if (inputVal !== '') {
+                        generarMapaFractal();
+                        return;
+                    }
+                }
+            } else {
+                btn.classList.remove('activo');
+                btn.innerHTML = "📐 VECTOR";
+                canvas.classList.remove('vector-ready');
+                banner.style.display = 'none';
+                panelInfo.style.display = 'none';
+                vectorInteractivo.arrastrando = false;
+                vectorInteractivo.fijado = false;
+                vectorInteractivo.puntoActual = null;
+                vectorInteractivo.coincidenciaActual = null;
+            }
+
+            if (estadoFractalCache) {
+                renderizarCanvasFractal();
+            }
+        }
+
+        function normalizarAnguloGrados(rad) {
+            let deg = (rad * 180 / Math.PI) % 360;
+            if (deg < 0) deg += 360;
+            return deg;
+        }
+
+        function diferenciaAngularMinima(degA, degB) {
+            let diff = Math.abs(degA - degB) % 360;
+            return diff > 180 ? 360 - diff : diff;
+        }
+
+        /**
+         * Calcula el ángulo relativo (deflexión en [0, 360)) entre el vector de entrada (P_prev -> P_curr)
+         * y el vector de salida (P_curr -> P_next) para cada tripleta consecutiva que ha salido.
+         * Luego agrupa los ángulos verdaderos repetitivos con un margen de error de 0.1% (0.36°),
+         * extrae los Top 3 más frecuentes y los proyecta sobre el borde de la última bolita sorteada.
+         */
+        function calcularTop3AngulosVerdaderos(nodos, historialDatos, numerosBusqueda) {
+            const ultimoNum = numerosBusqueda[numerosBusqueda.length - 1];
+            const nodoUltimo = nodos[ultimoNum];
+            if (!nodoUltimo) return;
+
+            const radioUltimaBolita = 15 + (nodoUltimo.count / 5);
+            vectorInteractivo.origen = {
+                x: nodoUltimo.x,
+                y: nodoUltimo.y,
+                radio: radioUltimaBolita,
+                id: ultimoNum
+            };
+
+            // 1. Determinar el vector de entrada actual hacia la última bolita sorteada
+            // Si hay al menos 2 números en la secuencia dorada, usamos el penúltimo -> último.
+            // Si solo ingresó 1 número, tomamos su última aparición en el historialDatos.
+            let anguloEntradaActualRad = null;
+            let numPrevioEntrada = null;
+
+            if (numerosBusqueda.length >= 2) {
+                numPrevioEntrada = numerosBusqueda[numerosBusqueda.length - 2];
+            } else if (historialDatos.length >= 2) {
+                for (let i = historialDatos.length - 1; i >= 1; i--) {
+                    if (historialDatos[i] === ultimoNum) {
+                        numPrevioEntrada = historialDatos[i - 1];
+                        break;
+                    }
+                }
+                if (numPrevioEntrada === null) {
+                    numPrevioEntrada = historialDatos[historialDatos.length - 2];
+                }
+            }
+
+            if (numPrevioEntrada !== null && nodos[numPrevioEntrada] && numPrevioEntrada !== ultimoNum) {
+                const nodoPrev = nodos[numPrevioEntrada];
+                anguloEntradaActualRad = Math.atan2(
+                    nodoUltimo.y - nodoPrev.y,
+                    nodoUltimo.x - nodoPrev.x
+                );
+            } else {
+                // Fallback si no hay vector previo distinto: referencia desde el centro del fractal
+                anguloEntradaActualRad = Math.atan2(nodoUltimo.y - 400, nodoUltimo.x - 400);
+            }
+            vectorInteractivo.anguloEntradaRad = anguloEntradaActualRad;
+
+            // 2. Recorrer TODAS las tripletas consecutivas (Entrada -> Vértice -> Salida)
+            // tanto del historial completo como de la secuencia activa (con doble peso a la secuencia reciente)
+            const muestrasAngulos = [];
+
+            const registrarVertice = (nPrev, nCurr, nNext, peso = 1) => {
+                if (nPrev === nCurr || nCurr === nNext) return;
+                const p1 = nodos[nPrev];
+                const p2 = nodos[nCurr];
+                const p3 = nodos[nNext];
+                if (!p1 || !p2 || !p3) return;
+
+                const angIn = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                const angOut = Math.atan2(p3.y - p2.y, p3.x - p2.x);
+
+                // Ángulo de giro/rebote verdadero entre vector de entrada y vector de salida [0, 360)
+                const anguloDeflexionDeg = normalizarAnguloGrados(angOut - angIn);
+                muestrasAngulos.push({ deg: anguloDeflexionDeg, peso });
+            };
+
+            for (let i = 1; i < historialDatos.length - 1; i++) {
+                registrarVertice(historialDatos[i - 1], historialDatos[i], historialDatos[i + 1], 1);
+            }
+
+            for (let i = 1; i < numerosBusqueda.length - 1; i++) {
+                registrarVertice(numerosBusqueda[i - 1], numerosBusqueda[i], numerosBusqueda[i + 1], 2);
+            }
+
+            vectorInteractivo.totalVerticesAnalizados = muestrasAngulos.length;
+
+            // 3. Agrupar ángulos verdaderos repetitivos con margen de error estricto del 0.1% (±0.36°)
+            const clusters = [];
+            muestrasAngulos.forEach(m => {
+                let clusterEncontrado = null;
+                let menorDiff = Infinity;
+
+                for (let c of clusters) {
+                    const diff = diferenciaAngularMinima(m.deg, c.centroDeg);
+                    if (diff <= TOLERANCIA_CLUSTER_GRADOS && diff < menorDiff) {
+                        menorDiff = diff;
+                        clusterEncontrado = c;
+                    }
+                }
+
+                if (clusterEncontrado) {
+                    // Actualizar promedio circular ponderado del cluster
+                    const pesoTotal = clusterEncontrado.peso + m.peso;
+                    let delta = (m.deg - clusterEncontrado.centroDeg + 540) % 360 - 180;
+                    clusterEncontrado.centroDeg = (clusterEncontrado.centroDeg + (delta * m.peso) / pesoTotal + 360) % 360;
+                    clusterEncontrado.peso = pesoTotal;
+                    clusterEncontrado.conteo += 1;
+                } else {
+                    clusters.push({
+                        centroDeg: m.deg,
+                        peso: m.peso,
+                        conteo: 1
+                    });
+                }
+            });
+
+            // Ordenar por mayor repetición/peso real
+            clusters.sort((a, b) => b.peso - a.peso || b.conteo - a.conteo);
+            const top3Clusters = clusters.slice(0, 3);
+
+            // 4. Proyectar los Top 3 ángulos ganadores sobre el borde de la última bolita sorteada
+            const entradaActualDeg = normalizarAnguloGrados(anguloEntradaActualRad);
+
+            vectorInteractivo.angulosDetectados = top3Clusters.map((cl, idx) => {
+                // Dirección absoluta de salida en el canvas = Ángulo de entrada actual + Ángulo verdadero repetitivo
+                const anguloSalidaAbsDeg = (entradaActualDeg + cl.centroDeg) % 360;
+                const anguloSalidaAbsRad = anguloSalidaAbsDeg * (Math.PI / 180);
+
+                // Detectar qué bolita del mapa cae más cerca de esa trayectoria de disparo (orientación)
+                let bolitaAlineada = null;
+                let menorErrorLinea = Infinity;
+                Object.values(nodos).forEach(nd => {
+                    if (nd.id === ultimoNum) return;
+                    const angHaciaNd = normalizarAnguloGrados(Math.atan2(nd.y - nodoUltimo.y, nd.x - nodoUltimo.x));
+                    const diffAng = diferenciaAngularMinima(anguloSalidaAbsDeg, angHaciaNd);
+                    if (diffAng < menorErrorLinea) {
+                        menorErrorLinea = diffAng;
+                        bolitaAlineada = nd.id;
+                    }
+                });
+
+                const paleta = PALETA_VECTORES[idx] || PALETA_VECTORES[2];
+                const porcentajeFrecuencia = muestrasAngulos.length > 0
+                    ? ((cl.conteo / muestrasAngulos.length) * 100).toFixed(2)
+                    : '0.00';
+
+                return {
+                    indice: idx,
+                    anguloDeflexionDeg: cl.centroDeg,      // Ángulo verdadero repetitivo (Entrada -> Salida)
+                    anguloSalidaAbsDeg: anguloSalidaAbsDeg, // Dirección absoluta de disparo desde la última bolita
+                    anguloSalidaAbsRad: anguloSalidaAbsRad,
+                    repeticiones: cl.conteo,
+                    porcentajeFrecuencia: porcentajeFrecuencia,
+                    bolitaOrientada: menorErrorLinea <= 8 ? bolitaAlineada : null,
+                    color: paleta.color,
+                    nombreColor: paleta.nombre,
+                    cssClass: paleta.cssClass,
+                    prioridad: paleta.prioridad,
+                    // Coordenadas exactas en el borde de la esfera de la última bolita sorteada
+                    bordeX: nodoUltimo.x + Math.cos(anguloSalidaAbsRad) * radioUltimaBolita,
+                    bordeY: nodoUltimo.y + Math.sin(anguloSalidaAbsRad) * radioUltimaBolita
+                };
+            });
+
+            actualizarPanelInfoVector();
+        }
+
+        function actualizarPanelInfoVector() {
+            const listaCont = document.getElementById('vector-lista-angulos');
+            if (!listaCont) return;
+
+            if (!vectorInteractivo.angulosDetectados || vectorInteractivo.angulosDetectados.length === 0) {
+                listaCont.innerHTML = `<div style="color:#888;font-size:0.8rem;">No hay suficientes vértices históricos para calcular ángulos repetitivos.</div>`;
+                return;
+            }
+
+            const entDeg = normalizarAnguloGrados(vectorInteractivo.anguloEntradaRad).toFixed(2);
+            let html = `<div style="font-size:0.75rem; color:#ffd700; margin-bottom:6px; background:#222; padding:5px 8px; border-radius:4px; line-height:1.3;">
+                📥 Vector Entrada Actual: <b>${entDeg}°</b><br>
+                <span style="color:#aaa;">Vértices analizados: <b>${vectorInteractivo.totalVerticesAnalizados}</b> (Margen: ±0.1% / 0.36°)</span>
+            </div>`;
+
+            vectorInteractivo.angulosDetectados.forEach(ang => {
+                const orientTxt = ang.bolitaOrientada !== null
+                    ? ` | Apunta ~<b>${ang.bolitaOrientada === 0 ? '00' : ang.bolitaOrientada.toString().padStart(2, '0')}</b>`
+                    : '';
+                html += `<div class="vector-angulo-item ${ang.cssClass}">
+                    <div>
+                        <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${ang.color};margin-right:5px;border:1px solid #fff;"></span>
+                        <b style="color:${ang.color};">${ang.nombreColor}</b> (${ang.repeticiones}× | ${ang.porcentajeFrecuencia}%)
+                        <div style="font-size:0.72rem; color:#bbb; margin-left:15px;">
+                            Ángulo Vértice: <b>${ang.anguloDeflexionDeg.toFixed(2)}°</b>${orientTxt}
+                        </div>
+                    </div>
+                    <div style="font-weight:bold; color:#fff; font-size:0.82rem; text-align:right;">
+                        Salida<br>${ang.anguloSalidaAbsDeg.toFixed(1)}°
+                    </div>
+                </div>`;
+            });
+
+            listaCont.innerHTML = html;
         }
 
         function resetSecuencia() {
@@ -850,6 +1168,13 @@
             historialRojosInmediato = [];
             cooldownFractal = {};
             cooldownInmediato = {};
+
+            estadoFractalCache = null;
+            vectorInteractivo.arrastrando = false;
+            vectorInteractivo.fijado = false;
+            vectorInteractivo.puntoActual = null;
+            vectorInteractivo.angulosDetectados = [];
+            vectorInteractivo.coincidenciaActual = null;
             
             document.querySelectorAll('.num-rojo-fractal, .num-rojo-inmediato')
                     .forEach(el => el.classList.remove('num-rojo-fractal', 'num-rojo-inmediato'));
@@ -1416,7 +1741,6 @@
             const numeroPrincipal = numerosBusqueda[numerosBusqueda.length - 1];
 
             const canvas = document.getElementById('fractal-canvas');
-            const ctx = canvas.getContext('2d');
             const width = canvas.width; const height = canvas.height;
 
             try {
@@ -1449,70 +1773,26 @@
                     nodo.y = centroY + Math.sin(angulo) * radio;
                 });
 
-                ctx.clearRect(0, 0, width, height); ctx.fillStyle = '#0a0a0a'; ctx.fillRect(0, 0, width, height);
+                estadoFractalCache = {
+                    nodos,
+                    aristas,
+                    numerosOrdenados,
+                    numerosBusqueda,
+                    numeroPrincipal,
+                    recomendadosFractal,
+                    recomendadosInmediatos,
+                    historialDatos
+                };
 
-                ctx.lineWidth = 0.5;
-                for (let key in aristas) {
-                    let [n1, n2] = key.split('-').map(Number); let weight = aristas[key];
-                    if (nodos[n1] && nodos[n2]) {
-                        let alpha = Math.min(weight / 10, 0.5); 
-                        if (numerosBusqueda.includes(n1) || numerosBusqueda.includes(n2)) {
-                            ctx.strokeStyle = `rgba(255, 0, 204, ${alpha + 0.2})`; ctx.lineWidth = 1.5;
-                        } else {
-                            ctx.strokeStyle = `rgba(0, 255, 204, ${alpha})`; ctx.lineWidth = 0.5;
-                        }
-                        ctx.beginPath(); ctx.moveTo(nodos[n1].x, nodos[n1].y); ctx.lineTo(nodos[n2].x, nodos[n2].y); ctx.stroke();
-                    }
-                }
+                vectorInteractivo.arrastrando = false;
+                vectorInteractivo.fijado = false;
+                vectorInteractivo.puntoActual = null;
+                vectorInteractivo.coincidenciaActual = null;
 
-                if (numerosBusqueda.length > 1) {
-                    ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-                    ctx.shadowColor = '#ffd700'; ctx.shadowBlur = 15;
-                    ctx.beginPath();
-                    for (let i = 0; i < numerosBusqueda.length; i++) {
-                        let num = numerosBusqueda[i];
-                        if (nodos[num]) {
-                            if (i === 0) ctx.moveTo(nodos[num].x, nodos[num].y);
-                            else ctx.lineTo(nodos[num].x, nodos[num].y);
-                        }
-                    }
-                    ctx.stroke(); ctx.shadowBlur = 0; ctx.lineWidth = 1;
-                }
+                // Calcular los 3 ángulos verdaderos más repetitivos (margen 0.1%) de todo el historial
+                calcularTop3AngulosVerdaderos(nodos, historialDatos, numerosBusqueda);
 
-                numerosOrdenados.forEach(nodo => {
-                    let size = 15 + (nodo.count / 5); 
-                    let recF = recomendadosFractal.find(r => r.num === nodo.id);
-                    let recI = recomendadosInmediatos.find(r => r.num === nodo.id);
-                    let isFractal = !!recF;
-                    let isInmediato = !!recI;
-                    let isConfluencia = (recF && recF.confluencia) || (recI && recI.confluencia);
-                    let isBusqueda = numerosBusqueda.includes(nodo.id);
-
-                    ctx.beginPath(); ctx.arc(nodo.x, nodo.y, size, 0, 2 * Math.PI);
-                    
-                    if (isBusqueda) {
-                        ctx.fillStyle = `rgba(255, 0, 204, 0.9)`; ctx.strokeStyle = `#fff`; ctx.lineWidth = 3;
-                    } else if (isFractal) {
-                        ctx.fillStyle = `#ffcc00`;
-                        ctx.strokeStyle = isConfluencia ? `#ff9100` : `#fff`;
-                        ctx.lineWidth = isConfluencia ? 3.5 : 2;
-                    } else if (isInmediato) {
-                        ctx.fillStyle = `#00ffcc`;
-                        ctx.strokeStyle = isConfluencia ? `#ff9100` : `#fff`;
-                        ctx.lineWidth = isConfluencia ? 3.5 : 2;
-                    } else {
-                        let intensity = Math.min(nodo.count * 5, 255);
-                        ctx.fillStyle = nodo.count === 0 ? 'rgba(30, 30, 30, 0.8)' : `rgba(50, 50, 50, 0.8)`;
-                        ctx.strokeStyle = `rgb(${intensity}, 255, ${intensity})`; ctx.lineWidth = 2;
-                    }
-                    ctx.fill(); ctx.stroke();
-
-                    ctx.fillStyle = (isFractal || isInmediato || isBusqueda) ? '#000' : '#fff'; 
-                    ctx.font = `bold ${Math.max(10, size * 0.8)}px Arial`;
-                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                    let textNum = nodo.id === 0 ? "00" : nodo.id.toString().padStart(2, '0');
-                    ctx.fillText(textNum, nodo.x, nodo.y);
-                });
+                renderizarCanvasFractal();
 
             } catch (error) {
                 console.error(error); 
@@ -1520,6 +1800,348 @@
                 manejarErrorGlobal();
             }
         }
+
+        // ═══════════════════════════════════════════════════════════════
+        // RENDERIZADO DEL CANVAS + CAPA INTERACTIVA DE VECTORES DE DISPARO
+        // ═══════════════════════════════════════════════════════════════
+        function renderizarCanvasFractal() {
+            if (!estadoFractalCache) return;
+
+            const canvas = document.getElementById('fractal-canvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const { nodos, aristas, numerosOrdenados, numerosBusqueda, numeroPrincipal, recomendadosFractal, recomendadosInmediatos } = estadoFractalCache;
+
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, width, height);
+
+            // 1. Aristas de atracción histórica
+            ctx.lineWidth = 0.5;
+            for (let key in aristas) {
+                let [n1, n2] = key.split('-').map(Number);
+                let weight = aristas[key];
+                if (nodos[n1] && nodos[n2]) {
+                    let alpha = Math.min(weight / 10, 0.5);
+                    if (numerosBusqueda.includes(n1) || numerosBusqueda.includes(n2)) {
+                        ctx.strokeStyle = `rgba(255, 0, 204, ${alpha + 0.2})`;
+                        ctx.lineWidth = 1.5;
+                    } else {
+                        ctx.strokeStyle = `rgba(0, 255, 204, ${alpha})`;
+                        ctx.lineWidth = 0.5;
+                    }
+                    ctx.beginPath();
+                    ctx.moveTo(nodos[n1].x, nodos[n1].y);
+                    ctx.lineTo(nodos[n2].x, nodos[n2].y);
+                    ctx.stroke();
+                }
+            }
+
+            // 2. Línea dorada de secuencia de búsqueda
+            if (numerosBusqueda.length > 1) {
+                ctx.strokeStyle = '#ffd700';
+                ctx.lineWidth = 6;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.shadowColor = '#ffd700';
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                for (let i = 0; i < numerosBusqueda.length; i++) {
+                    let num = numerosBusqueda[i];
+                    if (nodos[num]) {
+                        if (i === 0) ctx.moveTo(nodos[num].x, nodos[num].y);
+                        else ctx.lineTo(nodos[num].x, nodos[num].y);
+                    }
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.lineWidth = 1;
+            }
+
+            // 3. Dibujar todas las bolitas (nodos)
+            numerosOrdenados.forEach(nodo => {
+                let size = 15 + (nodo.count / 5);
+                let recF = recomendadosFractal.find(r => r.num === nodo.id);
+                let recI = recomendadosInmediatos.find(r => r.num === nodo.id);
+                let isFractal = !!recF;
+                let isInmediato = !!recI;
+                let isConfluencia = (recF && recF.confluencia) || (recI && recI.confluencia);
+                let isBusqueda = numerosBusqueda.includes(nodo.id);
+                let isUltimaSorteada = (nodo.id === numeroPrincipal);
+
+                ctx.beginPath();
+                ctx.arc(nodo.x, nodo.y, size, 0, 2 * Math.PI);
+
+                if (isBusqueda) {
+                    ctx.fillStyle = `rgba(255, 0, 204, 0.9)`;
+                    ctx.strokeStyle = isUltimaSorteada && modoVectorActivo ? `#00e676` : `#fff`;
+                    ctx.lineWidth = isUltimaSorteada && modoVectorActivo ? 4 : 3;
+                } else if (isFractal) {
+                    ctx.fillStyle = `#ffcc00`;
+                    ctx.strokeStyle = isConfluencia ? `#ff9100` : `#fff`;
+                    ctx.lineWidth = isConfluencia ? 3.5 : 2;
+                } else if (isInmediato) {
+                    ctx.fillStyle = `#00ffcc`;
+                    ctx.strokeStyle = isConfluencia ? `#ff9100` : `#fff`;
+                    ctx.lineWidth = isConfluencia ? 3.5 : 2;
+                } else {
+                    let intensity = Math.min(nodo.count * 5, 255);
+                    ctx.fillStyle = nodo.count === 0 ? 'rgba(30, 30, 30, 0.8)' : `rgba(50, 50, 50, 0.8)`;
+                    ctx.strokeStyle = `rgb(${intensity}, 255, ${intensity})`;
+                    ctx.lineWidth = 2;
+                }
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = (isFractal || isInmediato || isBusqueda) ? '#000' : '#fff';
+                ctx.font = `bold ${Math.max(10, size * 0.8)}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                let textNum = nodo.id === 0 ? "00" : nodo.id.toString().padStart(2, '0');
+                ctx.fillText(textNum, nodo.x, nodo.y);
+            });
+
+            // 4. CAPA MODO VECTOR (3 puntos de salida en el borde de la última bolita + rayo interactivo)
+            if (modoVectorActivo && vectorInteractivo.origen) {
+                dibujarCapaVectorial(ctx);
+            }
+        }
+
+        function dibujarCapaVectorial(ctx) {
+            const origen = vectorInteractivo.origen;
+            const angulos = vectorInteractivo.angulosDetectados;
+
+            // A. Halo táctil alrededor de la última bolita sorteada (en espera de vector de salida)
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(origen.x, origen.y, origen.radio + 7, 0, 2 * Math.PI);
+            ctx.strokeStyle = 'rgba(0, 230, 118, 0.50)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.restore();
+
+            // B. Proyección extendida del vector de entrada (referencia de 0° de deflexión)
+            if (vectorInteractivo.anguloEntradaRad !== null) {
+                ctx.save();
+                const extLen = 85;
+                ctx.beginPath();
+                ctx.moveTo(origen.x, origen.y);
+                ctx.lineTo(
+                    origen.x + Math.cos(vectorInteractivo.anguloEntradaRad) * extLen,
+                    origen.y + Math.sin(vectorInteractivo.anguloEntradaRad) * extLen
+                );
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.40)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // C. Dibujar los 3 PUNTOS DE POSIBLE SALIDA en el borde de la esfera de la última bolita
+            angulos.forEach(ang => {
+                const esCoincidente = vectorInteractivo.coincidenciaActual && vectorInteractivo.coincidenciaActual.indice === ang.indice;
+
+                ctx.save();
+                // Pequeña aguja orientadora desde el borde de la esfera
+                ctx.beginPath();
+                ctx.moveTo(ang.bordeX, ang.bordeY);
+                ctx.lineTo(
+                    origen.x + Math.cos(ang.anguloSalidaAbsRad) * (origen.radio + (esCoincidente ? 26 : 15)),
+                    origen.y + Math.sin(ang.anguloSalidaAbsRad) * (origen.radio + (esCoincidente ? 26 : 15))
+                );
+                ctx.strokeStyle = ang.color;
+                ctx.lineWidth = esCoincidente ? 3.5 : 2;
+                ctx.stroke();
+
+                // Punto luminoso en el borde exacto de la última bolita
+                ctx.beginPath();
+                ctx.arc(ang.bordeX, ang.bordeY, esCoincidente ? 6.5 : 5, 0, 2 * Math.PI);
+                ctx.fillStyle = ang.color;
+                ctx.shadowColor = ang.color;
+                ctx.shadowBlur = esCoincidente ? 16 : 9;
+                ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#000';
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // D. Dibujar el VECTOR LIBRE trazado por el usuario desde la última bolita sorteada
+            if (vectorInteractivo.puntoActual) {
+                const dx = vectorInteractivo.puntoActual.x - origen.x;
+                const dy = vectorInteractivo.puntoActual.y - origen.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist > 5) {
+                    const anguloUsuarioRad = Math.atan2(dy, dx);
+                    const anguloUsuarioDeg = normalizarAnguloGrados(anguloUsuarioRad);
+
+                    // Verificar coincidencia con alguno de los 3 ángulos verdaderos detectados
+                    let mejorMatch = null;
+                    let menorDiff = Infinity;
+                    angulos.forEach(ang => {
+                        const diff = diferenciaAngularMinima(anguloUsuarioDeg, ang.anguloSalidaAbsDeg);
+                        if (diff <= TOLERANCIA_SNAP_INTERACTIVO && diff < menorDiff) {
+                            menorDiff = diff;
+                            mejorMatch = ang;
+                        }
+                    });
+                    vectorInteractivo.coincidenciaActual = mejorMatch;
+
+                    // Cambio dinámico de color: Verde, Amarillo o Gris si coincide; Cian mientras busca
+                    const colorRayo = mejorMatch ? mejorMatch.color : '#00e5ff';
+                    const anchoRayo = mejorMatch ? 4.5 : 2.5;
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(origen.x, origen.y);
+                    ctx.lineTo(vectorInteractivo.puntoActual.x, vectorInteractivo.puntoActual.y);
+                    ctx.strokeStyle = colorRayo;
+                    ctx.lineWidth = anchoRayo;
+                    ctx.lineCap = 'round';
+                    if (mejorMatch) {
+                        ctx.shadowColor = colorRayo;
+                        ctx.shadowBlur = 18;
+                    } else {
+                        ctx.setLineDash([8, 6]);
+                    }
+                    ctx.stroke();
+
+                    // Proyección de trayectoria hasta el borde del mapa cuando coincide con un ángulo verdadero
+                    if (mejorMatch) {
+                        ctx.beginPath();
+                        ctx.moveTo(vectorInteractivo.puntoActual.x, vectorInteractivo.puntoActual.y);
+                        ctx.lineTo(
+                            origen.x + Math.cos(mejorMatch.anguloSalidaAbsRad) * 900,
+                            origen.y + Math.sin(mejorMatch.anguloSalidaAbsRad) * 900
+                        );
+                        ctx.strokeStyle = colorRayo;
+                        ctx.globalAlpha = 0.35;
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([6, 6]);
+                        ctx.stroke();
+                        ctx.globalAlpha = 1.0;
+
+                        // Si hay una bolita en la trayectoria de ese ángulo, resaltarla suavemente
+                        if (mejorMatch.bolitaOrientada !== null && estadoFractalCache.nodos[mejorMatch.bolitaOrientada]) {
+                            const nd = estadoFractalCache.nodos[mejorMatch.bolitaOrientada];
+                            const ndSize = 15 + (nd.count / 5);
+                            ctx.beginPath();
+                            ctx.arc(nd.x, nd.y, ndSize + 6, 0, 2 * Math.PI);
+                            ctx.strokeStyle = colorRayo;
+                            ctx.lineWidth = 3;
+                            ctx.setLineDash([]);
+                            ctx.stroke();
+                        }
+                    }
+
+                    // Punta de flecha del vector
+                    const headLen = 14;
+                    ctx.setLineDash([]);
+                    ctx.beginPath();
+                    ctx.moveTo(vectorInteractivo.puntoActual.x, vectorInteractivo.puntoActual.y);
+                    ctx.lineTo(
+                        vectorInteractivo.puntoActual.x - headLen * Math.cos(anguloUsuarioRad - Math.PI / 6),
+                        vectorInteractivo.puntoActual.y - headLen * Math.sin(anguloUsuarioRad - Math.PI / 6)
+                    );
+                    ctx.lineTo(
+                        vectorInteractivo.puntoActual.x - headLen * Math.cos(anguloUsuarioRad + Math.PI / 6),
+                        vectorInteractivo.puntoActual.y - headLen * Math.sin(anguloUsuarioRad + Math.PI / 6)
+                    );
+                    ctx.closePath();
+                    ctx.fillStyle = colorRayo;
+                    ctx.fill();
+
+                    // HUD flotante con información del ángulo en tiempo real
+                    const entradaDeg = normalizarAnguloGrados(vectorInteractivo.anguloEntradaRad);
+                    const deflexActual = normalizarAnguloGrados(anguloUsuarioDeg - entradaDeg);
+                    const labelX = Math.min(Math.max(vectorInteractivo.puntoActual.x + 14, 10), 590);
+                    const labelY = Math.min(Math.max(vectorInteractivo.puntoActual.y - 14, 25), 780);
+
+                    const textoTarget = mejorMatch
+                        ? `🎯 ${mejorMatch.nombreColor.toUpperCase()} | Vértice: ${mejorMatch.anguloDeflexionDeg.toFixed(2)}° (${mejorMatch.repeticiones}×)`
+                        : `📐 Vértice: ${deflexActual.toFixed(1)}°`;
+
+                    ctx.font = 'bold 13px Segoe UI, Arial';
+                    const textMetrics = ctx.measureText(textoTarget);
+                    ctx.fillStyle = 'rgba(10, 10, 10, 0.90)';
+                    ctx.fillRect(labelX - 6, labelY - 14, textMetrics.width + 12, 22);
+                    ctx.strokeStyle = colorRayo;
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(labelX - 6, labelY - 14, textMetrics.width + 12, 22);
+
+                    ctx.fillStyle = colorRayo;
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(textoTarget, labelX, labelY - 3);
+                    ctx.restore();
+                }
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // EVENTOS DE RATÓN Y TÁCTIL SOBRE EL CANVAS PARA EL VECTOR LIBRE
+        // ═══════════════════════════════════════════════════════════════
+        (function inicializarEventosVectorCanvas() {
+            const canvas = document.getElementById('fractal-canvas');
+
+            function obtenerCoordenadasCanvas(evento) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const clientX = evento.touches ? evento.touches[0].clientX : evento.clientX;
+                const clientY = evento.touches ? evento.touches[0].clientY : evento.clientY;
+                return {
+                    x: (clientX - rect.left) * scaleX,
+                    y: (clientY - rect.top) * scaleY
+                };
+            }
+
+            function iniciarTrazoVector(e) {
+                if (!modoVectorActivo || !vectorInteractivo.origen) return;
+                const pos = obtenerCoordenadasCanvas(e);
+                const origen = vectorInteractivo.origen;
+                const distAlOrigen = Math.hypot(pos.x - origen.x, pos.y - origen.y);
+
+                // Activa dibujo libre al tocar la última bolita sorteada (en espera de vector de salida)
+                if (distAlOrigen <= origen.radio + 22) {
+                    if (e.cancelable) e.preventDefault();
+                    vectorInteractivo.arrastrando = true;
+                    vectorInteractivo.fijado = false;
+                    vectorInteractivo.puntoActual = pos;
+                    renderizarCanvasFractal();
+                } else if (vectorInteractivo.fijado) {
+                    if (e.cancelable) e.preventDefault();
+                    vectorInteractivo.arrastrando = true;
+                    vectorInteractivo.puntoActual = pos;
+                    renderizarCanvasFractal();
+                }
+            }
+
+            function moverTrazoVector(e) {
+                if (!modoVectorActivo || !vectorInteractivo.arrastrando) return;
+                if (e.cancelable) e.preventDefault();
+                vectorInteractivo.puntoActual = obtenerCoordenadasCanvas(e);
+                renderizarCanvasFractal();
+            }
+
+            function finalizarTrazoVector() {
+                if (!modoVectorActivo || !vectorInteractivo.arrastrando) return;
+                vectorInteractivo.arrastrando = false;
+                vectorInteractivo.fijado = true;
+                renderizarCanvasFractal();
+            }
+
+            canvas.addEventListener('mousedown', iniciarTrazoVector);
+            window.addEventListener('mousemove', moverTrazoVector);
+            window.addEventListener('mouseup', finalizarTrazoVector);
+
+            canvas.addEventListener('touchstart', iniciarTrazoVector, { passive: false });
+            window.addEventListener('touchmove', moverTrazoVector, { passive: false });
+            window.addEventListener('touchend', finalizarTrazoVector);
+        })();
 
         function manejarErrorGlobal() {
             setTimeout(() => {
@@ -1681,7 +2303,7 @@
                 bAciertos.innerHTML = '';
                 let totalAciertos = arrayAciertos.reduce((acc, curr) => acc + curr.aciertos, 0);
 
-                topAciertos.forEach((item, index) => {
+                topAciertos.forEach((item) => {
                     let porcentaje = (item.aciertos / totalAciertos) * 100;
                     let size = 30 + ((porcentaje / 100) * 30); 
                     
