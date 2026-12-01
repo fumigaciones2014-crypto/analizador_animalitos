@@ -16708,5 +16708,11 @@
         "hora": "06:00 PM",
         "animal": "CARACOL",
         "numero": "53"
+    },
+    {
+        "fecha": "2026-12-01",
+        "hora": "07:00 PM",
+        "animal": "PANTERA",
+        "numero": "59"
     }
 ]
