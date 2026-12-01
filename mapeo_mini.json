@@ -17200,5 +17200,17 @@
         "hora": "05:00 PM",
         "animal": "CABALLITO DE MAR",
         "numero": "96"
+    },
+    {
+        "fecha": "2026-12-01",
+        "hora": "06:00 PM",
+        "animal": "BUHO",
+        "numero": "83"
+    },
+    {
+        "fecha": "2026-12-01",
+        "hora": "07:00 PM",
+        "animal": "BISONTE",
+        "numero": "70"
     }
 ]
