@@ -16786,5 +16786,11 @@
         "hora": "07:00 PM",
         "animal": "CEBRA",
         "numero": "23"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "08:00 AM",
+        "animal": "CANGREJO",
+        "numero": "63"
     }
 ]

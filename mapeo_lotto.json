@@ -17290,5 +17290,11 @@
         "hora": "07:00 PM",
         "animal": "CHIVO",
         "numero": "19"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "08:00 AM",
+        "animal": "VACA",
+        "numero": "26"
     }
 ]
