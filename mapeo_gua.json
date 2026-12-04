@@ -16882,5 +16882,11 @@
         "hora": "11:00 AM",
         "animal": "ZORRO",
         "numero": "15"
+    },
+    {
+        "fecha": "2026-12-04",
+        "hora": "12:00 PM",
+        "animal": "CACHICAMO",
+        "numero": "62"
     }
 ]
