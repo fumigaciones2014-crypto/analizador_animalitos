@@ -17392,5 +17392,11 @@
         "hora": "12:00 PM",
         "animal": "TIGRE",
         "numero": "10"
+    },
+    {
+        "fecha": "2026-12-04",
+        "hora": "01:00 PM",
+        "animal": "RANA",
+        "numero": "06"
     }
 ]
