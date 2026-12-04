@@ -17284,5 +17284,77 @@
         "hora": "07:00 PM",
         "animal": "OSO HORMIGUERO",
         "numero": "55"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "08:00 AM",
+        "animal": "LORO",
+        "numero": "97"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "09:00 AM",
+        "animal": "TIBURON",
+        "numero": "56"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "10:00 AM",
+        "animal": "CAMELLO",
+        "numero": "22"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "11:00 AM",
+        "animal": "MURCIELAGO",
+        "numero": "80"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "12:00 PM",
+        "animal": "ANGUILA",
+        "numero": "89"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "01:00 PM",
+        "animal": "JAGUAR",
+        "numero": "68"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "02:00 PM",
+        "animal": "OSO",
+        "numero": "16"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "03:00 PM",
+        "animal": "PUERCOESPIN",
+        "numero": "48"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "04:00 PM",
+        "animal": "COCHINO",
+        "numero": "20"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "05:00 PM",
+        "animal": "CARNERO",
+        "numero": "01"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "06:00 PM",
+        "animal": "RINOCERONTE",
+        "numero": "76"
+    },
+    {
+        "fecha": "2026-12-03",
+        "hora": "07:00 PM",
+        "animal": "PEREZA",
+        "numero": "49"
     }
 ]
