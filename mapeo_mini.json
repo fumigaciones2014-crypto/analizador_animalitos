@@ -17386,5 +17386,17 @@
         "hora": "12:00 PM",
         "animal": "RATON",
         "numero": "08"
+    },
+    {
+        "fecha": "2026-12-04",
+        "hora": "01:00 PM",
+        "animal": "GUACAMAYA",
+        "numero": "71"
+    },
+    {
+        "fecha": "2026-12-04",
+        "hora": "02:00 PM",
+        "animal": "ARDILLA",
+        "numero": "32"
     }
 ]
