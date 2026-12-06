@@ -17536,5 +17536,11 @@
         "hora": "12:00 PM",
         "animal": "CIEMPIES",
         "numero": "03"
+    },
+    {
+        "fecha": "2026-12-06",
+        "hora": "01:00 PM",
+        "animal": "GATO",
+        "numero": "11"
     }
 ]
