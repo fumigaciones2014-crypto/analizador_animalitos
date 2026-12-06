@@ -17530,5 +17530,11 @@
         "hora": "12:00 PM",
         "animal": "ERIZO DE MAR",
         "numero": "88"
+    },
+    {
+        "fecha": "2026-12-06",
+        "hora": "01:00 PM",
+        "animal": "VENADO",
+        "numero": "34"
     }
 ]
