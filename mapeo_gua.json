@@ -17050,5 +17050,17 @@
         "hora": "03:00 PM",
         "animal": "ZORRO",
         "numero": "15"
+    },
+    {
+        "fecha": "2026-12-06",
+        "hora": "04:00 PM",
+        "animal": "GRILLO",
+        "numero": "54"
+    },
+    {
+        "fecha": "2026-12-06",
+        "hora": "05:00 PM",
+        "animal": "RATON",
+        "numero": "08"
     }
 ]
