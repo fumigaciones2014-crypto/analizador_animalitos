@@ -298,7 +298,7 @@
                         <option value="numero">Ordenar por Número</option>
                         <option value="global">Global (Cruces)</option>
                     </select>
-                    <input type="text" id="input-buscar" placeholder="Buscar Animal o Número..." oninput="aplicarFiltros()">
+                    <input type="text" id="input-buscar" placeholder="Buscar Animal o Números (ej: 32, 02, 09)..." oninput="aplicarFiltros()">
                     <button id="btn-limpiar" class="btn-tool" onclick="limpiarFiltros()">LIMPIAR FILTRO</button>
                 </div>
 
@@ -503,7 +503,6 @@
             if (!window.PublicKeyCredential || !navigator.credentials) return;
             const bioGuardada = JSON.parse(localStorage.getItem("jarvis_biometria") || "null");
 
-            // Si ya existe vinculada exactamente a este usuario y clave vigente, se conserva
             if (bioGuardada && bioGuardada.usuario === usuario && bioGuardada.credentialId && bioGuardada.passHash === passHashVigente) {
                 return;
             }
@@ -658,7 +657,6 @@
                         return;
                     }
 
-                    // Sincronizar días habilitados si se renovaron en user.json
                     const diasActuales = usuarioValido.dias === "ilimitado" ? 9999 : parseInt(usuarioValido.dias);
                     if (diasActuales > sesion.diasTotales || usuarioValido.dias === "ilimitado") {
                         sesion.diasTotales = diasActuales;
@@ -691,7 +689,6 @@
             if (cicloGuardado && cicloGuardado.diasTotales === diasTotales) {
                 fechaInicio = cicloGuardado.fechaInicio;
             } else {
-                // Nueva clave o días extras renovados: arranca nuevo ciclo vigente
                 fechaInicio = new Date().getTime();
             }
 
@@ -705,7 +702,6 @@
 
             const vigente = verificarExpiracion(sesion);
             if (!vigente) {
-                // Si existe una sesión con días vencidos, olvidar huella biométrica y bloquear contenido
                 olvidarBiometria("⚠️ Esta sesión tiene días vencidos. Se olvidó la huella biométrica; recarga días e ingresa una clave con días habilitados.");
                 localStorage.setItem(claveCiclo, JSON.stringify(sesion));
                 localStorage.setItem("jarvis_session", JSON.stringify(sesion));
@@ -719,8 +715,6 @@
             localStorage.setItem(claveCiclo, JSON.stringify(sesion));
             localStorage.setItem("jarvis_session", JSON.stringify(sesion));
 
-            // Después de sesión iniciada exitosa con días habilitados (o nueva clave con días extras),
-            // registrar/mantener huella biométrica para permitir siempre la entrada biométrica mientras esté vigente.
             await registrarBiometria(user, passHash);
 
             verificarBotonBiometrico();
@@ -792,7 +786,6 @@
                 cerrarModalCaducado();
                 iniciarApp();
             } else {
-                // Si existe una sesión con días vencidos, olvidar huella biométrica y bloquear todo contenido
                 olvidarBiometria(null);
                 contenidoActivo.style.display = 'none';
                 panelVencido.style.display = 'flex';
@@ -883,6 +876,51 @@
             }
         }
 
+        function parsearCriteriosBusqueda(textoBusqueda) {
+            const partes = textoBusqueda
+                .split(',')
+                .map(p => p.trim())
+                .filter(p => p.length > 0);
+
+            const numerosBuscados = new Set();
+            const textosBuscados = [];
+
+            partes.forEach(parte => {
+                if (/^\d+$/.test(parte)) {
+                    numerosBuscados.add(parseInt(parte, 10));
+                } else {
+                    textosBuscados.push(parte);
+                }
+            });
+
+            return {
+                partes,
+                numerosBuscados,
+                textosBuscados,
+                esBusquedaSoloNumeros: partes.length > 0 && textosBuscados.length === 0 && numerosBuscados.size > 0
+            };
+        }
+
+        function coincideRegistroConCriterios(reg, criterios) {
+            if (criterios.partes.length === 0) return true;
+
+            const animal = (reg.animal || '').toUpperCase();
+            const numRaw = (reg.numero ?? '').toString().trim();
+            const esNumeroValido = /^\d+$/.test(numRaw);
+            const numInt = esNumeroValido ? parseInt(numRaw, 10) : null;
+            const numConCero = esNumeroValido ? numInt.toString().padStart(2, '0') : numRaw.toUpperCase();
+
+            if (numInt !== null && criterios.numerosBuscados.has(numInt)) {
+                return true;
+            }
+
+            return criterios.textosBuscados.some(tok =>
+                animal.includes(tok) ||
+                numRaw.toUpperCase().includes(tok) ||
+                numConCero.includes(tok)
+            );
+        }
+
         function renderizarTabla(datosAMostrar, loteriaOrigen) {
             const tbody = document.getElementById('tabla-cuerpo');
             tbody.innerHTML = '';
@@ -902,12 +940,20 @@
                 let celdaNumHTML = `<td class="num-verde">${numMostrar}</td>`;
                 
                 if (item.esVecindario) {
+                    const resaltadosSet = item.numerosResaltados instanceof Set
+                        ? item.numerosResaltados
+                        : new Set([parseInt(registro.numero, 10)]);
+
                     let cadenaVecinos = [];
                     item.vecinos.forEach(v => {
                         let numV = v.numero.toString().padStart(2, '0');
                         if (v.numero === '??') numV = '??';
-                        
-                        if (v === registro) {
+
+                        const vInt = /^\d+$/.test((v.numero ?? '').toString().trim())
+                            ? parseInt(v.numero, 10)
+                            : null;
+
+                        if ((vInt !== null && resaltadosSet.has(vInt)) || v === registro) {
                             cadenaVecinos.push(`<span style="color: #00ff00; font-weight: bold; text-shadow: 0 0 5px rgba(0,255,0,0.6);">[${numV}]</span>`);
                         } else {
                             cadenaVecinos.push(`<span style="color: #aaaaaa;">${numV}</span>`);
@@ -945,7 +991,8 @@
         function aplicarFiltros() {
             let textoBusqueda = document.getElementById('input-buscar').value.trim().toUpperCase();
             let orden = document.getElementById('select-filtro').value;
-            let esBusquedaNumero = /^\d+$/.test(textoBusqueda);
+            const criterios = parsearCriteriosBusqueda(textoBusqueda);
+            const esBusquedaNumero = criterios.esBusquedaSoloNumeros;
 
             if (orden === 'global') {
                 let resultadosGlobales = [];
@@ -958,15 +1005,17 @@
                 loterias.forEach(lot => {
                     for (let i = 0; i < lot.datos.length; i++) {
                         let reg = lot.datos[i];
-                        let animal = (reg.animal || '').toUpperCase();
-                        let numero = reg.numero.toString();
-                        
-                        if (animal.includes(textoBusqueda) || numero === textoBusqueda || numero.padStart(2, '0') === textoBusqueda) {
+                        if (coincideRegistroConCriterios(reg, criterios)) {
                             let vecinos = lot.datos.slice(Math.max(0, i - 5), Math.min(lot.datos.length, i + 6));
+                            const resaltados = new Set(criterios.numerosBuscados);
+                            if (/^\d+$/.test((reg.numero ?? '').toString().trim())) {
+                                resaltados.add(parseInt(reg.numero, 10));
+                            }
                             resultadosGlobales.push({ 
                                 data: reg, 
                                 vecinos: vecinos, 
                                 esVecindario: esBusquedaNumero,
+                                numerosResaltados: resaltados,
                                 origen: lot.nombre 
                             });
                         }
@@ -979,7 +1028,8 @@
                     return dateB - dateA;
                 });
 
-                renderizarTabla(resultadosGlobales.slice(0, 25), 'global');
+                const limiteGlobal = criterios.numerosBuscados.size > 1 ? 60 : 25;
+                renderizarTabla(resultadosGlobales.slice(0, limiteGlobal), 'global');
                 return;
             }
 
@@ -988,14 +1038,20 @@
             let filtrados = [];
             for (let i = 0; i < datosBase.length; i++) {
                 let reg = datosBase[i];
-                let animal = (reg.animal || '').toUpperCase();
-                let numero = reg.numero.toString();
-                let numeroConCero = numero.padStart(2, '0');
-                
-                if (animal.includes(textoBusqueda) || numero.includes(textoBusqueda) || numeroConCero.includes(textoBusqueda)) {
+                if (coincideRegistroConCriterios(reg, criterios)) {
                     if (esBusquedaNumero) {
                         let vecinos = datosBase.slice(Math.max(0, i - 5), Math.min(datosBase.length, i + 6));
-                        filtrados.push({ data: reg, vecinos: vecinos, esVecindario: true, origen: loteriaActual });
+                        const resaltados = new Set(criterios.numerosBuscados);
+                        if (/^\d+$/.test((reg.numero ?? '').toString().trim())) {
+                            resaltados.add(parseInt(reg.numero, 10));
+                        }
+                        filtrados.push({
+                            data: reg,
+                            vecinos: vecinos,
+                            esVecindario: true,
+                            numerosResaltados: resaltados,
+                            origen: loteriaActual
+                        });
                     } else {
                         filtrados.push({ data: reg, esVecindario: false, origen: loteriaActual });
                     }
@@ -1012,7 +1068,8 @@
                 filtrados.reverse(); 
             }
 
-            let finales = esBusquedaNumero ? filtrados.slice(0, 25) : filtrados.slice(0, 50);
+            const limiteNum = criterios.numerosBuscados.size > 1 ? 60 : 25;
+            let finales = esBusquedaNumero ? filtrados.slice(0, limiteNum) : filtrados.slice(0, 50);
 
             datosFiltradosActuales = finales;
             renderizarTabla(finales, loteriaActual);
