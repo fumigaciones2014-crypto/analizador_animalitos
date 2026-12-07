@@ -17578,5 +17578,41 @@
         "hora": "07:00 PM",
         "animal": "TORO",
         "numero": "02"
+    },
+    {
+        "fecha": "2026-12-07",
+        "hora": "08:00 AM",
+        "animal": "PESCADO",
+        "numero": "33"
+    },
+    {
+        "fecha": "2026-12-07",
+        "hora": "09:00 AM",
+        "animal": "ZORRO",
+        "numero": "15"
+    },
+    {
+        "fecha": "2026-12-07",
+        "hora": "10:00 AM",
+        "animal": "GALLO",
+        "numero": "21"
+    },
+    {
+        "fecha": "2026-12-07",
+        "hora": "11:00 AM",
+        "animal": "MONO",
+        "numero": "13"
+    },
+    {
+        "fecha": "2026-12-07",
+        "hora": "12:00 PM",
+        "animal": "JIRAFA",
+        "numero": "35"
+    },
+    {
+        "fecha": "2026-12-07",
+        "hora": "01:00 PM",
+        "animal": "IGUANA",
+        "numero": "24"
     }
 ]
