@@ -17620,5 +17620,17 @@
         "hora": "03:00 PM",
         "animal": "CARACOL",
         "numero": "53"
+    },
+    {
+        "fecha": "2026-12-07",
+        "hora": "04:00 PM",
+        "animal": "GARZA",
+        "numero": "45"
+    },
+    {
+        "fecha": "2026-12-07",
+        "hora": "05:00 PM",
+        "animal": "PANDA",
+        "numero": "61"
     }
 ]
