@@ -17614,5 +17614,11 @@
         "hora": "01:00 PM",
         "animal": "IGUANA",
         "numero": "24"
+    },
+    {
+        "fecha": "2026-12-07",
+        "hora": "02:00 PM",
+        "animal": "PALOMA",
+        "numero": "14"
     }
 ]
