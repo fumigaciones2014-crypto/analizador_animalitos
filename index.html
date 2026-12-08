@@ -77,10 +77,22 @@
         .tab-btn { flex: 1; padding: 12px; border: none; cursor: pointer; font-weight: bold; color: white; border-radius: 4px 4px 0 0; }
         .tab-active { background-color: var(--btn-azul-claro); color: #000; } .tab-inactive { background-color: var(--btn-gris); }
         
-        .toolbar { display: flex; gap: 10px; margin-bottom: 10px; }
+        .toolbar { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
         .toolbar select, .toolbar input { padding: 10px; border-radius: 4px; border: none; background-color: var(--btn-gris); color: white; font-weight: bold; }
-        .toolbar input { flex-grow: 1; background-color: #ffffff; color: #000; }
-        .btn-tool { padding: 10px 20px; border: none; border-radius: 4px; background-color: var(--btn-gris); color: white; font-weight: bold; cursor: pointer; }
+        .toolbar input { flex: 1 1 180px; min-width: 120px; background-color: #ffffff; color: #000; }
+        .btn-tool { padding: 10px 14px; border: none; border-radius: 4px; background-color: var(--btn-gris); color: white; font-weight: bold; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+        .btn-tool:hover { opacity: 0.9; }
+        .btn-apertura-activa { background-color: #00c853 !important; color: #000 !important; box-shadow: 0 0 12px rgba(0, 200, 83, 0.5); }
+
+        .resumen-apertura-bar {
+            display: none; background-color: #16221b; border: 1px solid #00e676; border-radius: 6px;
+            padding: 8px 12px; margin-bottom: 10px; font-size: 0.85rem; color: #e2e8f0;
+            align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+        }
+        .apertura-chip {
+            display: inline-block; background-color: #0f2e1d; border: 1px solid #00ff88;
+            color: #00ff88; padding: 2px 8px; border-radius: 4px; font-weight: bold; margin-left: 6px;
+        }
 
         .badge-tripleta {
             display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 4px;
@@ -89,6 +101,7 @@
         .badge-full { background-color: rgba(0, 255, 136, 0.16); color: #00ff88; border: 1px solid #00ff88; }
         .badge-par { background-color: rgba(255, 193, 7, 0.16); color: #ffc107; border: 1px solid #ffc107; }
         .badge-curso { background-color: rgba(255, 85, 85, 0.18); color: #ff6b6b; border: 1px solid #ff6b6b; margin-left: 4px; }
+        .badge-apertura { background-color: rgba(0, 230, 118, 0.16); color: #00e676; border: 1px solid #00e676; }
         
         .table-container { flex-grow: 1; overflow-y: auto; background-color: var(--bg-tabla); margin-bottom: 10px; }
         table { width: 100%; border-collapse: collapse; text-align: center; }
@@ -306,9 +319,12 @@
                         <option value="numero">Ordenar por Número</option>
                         <option value="global">Global (Cruces)</option>
                     </select>
-                    <input type="text" id="input-buscar" placeholder="Buscar Números mismo día (ej: 20,26,12,06,15,02) o Animal..." oninput="aplicarFiltros()">
+                    <input type="text" id="input-buscar" placeholder="N° (ej: 20) o Animal..." oninput="aplicarFiltros()">
                     <button id="btn-limpiar" class="btn-tool" onclick="limpiarFiltros()">LIMPIAR FILTRO</button>
+                    <button id="btn-apertura" class="btn-tool" onclick="toggleFiltroApertura()">APERTURA</button>
                 </div>
+
+                <div id="resumen-apertura-bar" class="resumen-apertura-bar"></div>
 
                 <div class="table-container">
                     <table>
@@ -437,10 +453,12 @@
         let intervaloSuscripcion = null;
         let avisoCaducadoMostrado = false;
         let criteriosActivos = { partes: [], numerosBuscados: new Set(), textosBuscados: [], esBusquedaSoloNumeros: false };
+        let filtroAperturaActivo = false;
 
-        // Horas oficiales de jornada (08:00 AM a 07:00 PM)
+        // Horas oficiales de jornada (08:00 AM a 07:00 PM) y cierre exacto (07:00 PM = 1140 min)
         const HORAS_JORNADA_MIN = 8 * 60;      // 08:00 AM
         const HORAS_JORNADA_MAX = 19 * 60;     // 07:00 PM
+        const HORA_CIERRE_MIN = 19 * 60;       // 07:00 PM
 
         // ==========================================
         // UTILIDAD COPIAR PAGO MÓVIL
@@ -855,7 +873,7 @@
         }
 
         // ==========================================
-        // LÓGICA DE LA APP Y SECUENCIA ESTRICTA POR FECHA
+        // LÓGICA DE LA APP, SECUENCIA POR FECHA Y FILTRO APERTURA
         // ==========================================
         function toggleMenu() {
             const sidebar = document.getElementById('sidebar-right');
@@ -931,6 +949,10 @@
             return mins >= HORAS_JORNADA_MIN && mins <= HORAS_JORNADA_MAX;
         }
 
+        function esHoraCierreSietePM(horaStr) {
+            return horaAMinutos(horaStr) === HORA_CIERRE_MIN;
+        }
+
         function claveFechaCanon(fechaStr) {
             if (!fechaStr) return '';
             const s = fechaStr.toString().trim();
@@ -945,6 +967,19 @@
             return s;
         }
 
+        function obtenerFechaDiaSiguiente(fechaCanon) {
+            const parts = fechaCanon.split('-');
+            if (parts.length !== 3) return '';
+            const y = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10) - 1;
+            const d = parseInt(parts[2], 10);
+            const sig = new Date(y, m, d + 1);
+            const yy = sig.getFullYear();
+            const mm = (sig.getMonth() + 1).toString().padStart(2, '0');
+            const dd = sig.getDate().toString().padStart(2, '0');
+            return `${yy}-${mm}-${dd}`;
+        }
+
         function timestampRegistro(reg) {
             const fCanon = claveFechaCanon(reg.fecha);
             const parts = fCanon.split('-');
@@ -956,7 +991,6 @@
             return baseMs + (mins >= 0 ? mins * 60000 : 0);
         }
 
-        // Agrupa estrictamente por fecha de sorteo (08:00 AM - 07:00 PM)
         function indexarJornadasPorFecha(datosLoteria) {
             const mapaFechas = new Map();
             datosLoteria.forEach((reg, idx) => {
@@ -993,6 +1027,106 @@
             });
 
             return resumenJornadas;
+        }
+
+        function toggleFiltroApertura() {
+            filtroAperturaActivo = !filtroAperturaActivo;
+            const btn = document.getElementById('btn-apertura');
+            if (filtroAperturaActivo) {
+                btn.classList.add('btn-apertura-activa');
+            } else {
+                btn.classList.remove('btn-apertura-activa');
+            }
+            aplicarFiltros();
+        }
+
+        function actualizarResumenApertura(itemsApertura, numeroObjetivo) {
+            const bar = document.getElementById('resumen-apertura-bar');
+            if (!filtroAperturaActivo) {
+                bar.style.display = 'none';
+                bar.innerHTML = '';
+                return;
+            }
+
+            if (numeroObjetivo === null) {
+                bar.style.display = 'flex';
+                bar.innerHTML = `<span style="color:#ffc107; font-weight:bold;">🌅 Filtro APERTURA activo: escribe un número en el buscador (ej. 20) para ver sus cierres a las 07:00 PM y los primeros 4 números del día siguiente.</span>`;
+                return;
+            }
+
+            if (itemsApertura.length === 0) {
+                bar.style.display = 'flex';
+                bar.innerHTML = `<span style="color:#ff8a80; font-weight:bold;">🌅 Sin cierres del [${numeroObjetivo.toString().padStart(2, '0')}] a las 07:00 PM en este historial.</span>`;
+                return;
+            }
+
+            const conteo = {};
+            itemsApertura.forEach(item => {
+                (item.primerosCuatroApertura || []).forEach(r => {
+                    const nStr = (r.numero ?? '').toString().trim();
+                    if (/^\d+$/.test(nStr)) {
+                        const nInt = parseInt(nStr, 10);
+                        conteo[nInt] = (conteo[nInt] || 0) + 1;
+                    }
+                });
+            });
+
+            const top4 = Object.entries(conteo)
+                .sort((a, b) => b[1] - a[1] || parseInt(a[0], 10) - parseInt(b[0], 10))
+                .slice(0, 4);
+
+            const chipsHTML = top4.length > 0
+                ? top4.map(([num, veces]) => `<span class="apertura-chip">[${parseInt(num, 10).toString().padStart(2, '0')}] ×${veces}</span>`).join('')
+                : `<span style="color:#aaa;">Sin números numéricos en apertura</span>`;
+
+            bar.style.display = 'flex';
+            bar.innerHTML = `
+                <div>
+                    <b style="color:#00e676;">🌅 Cierres 07:00 PM de [${numeroObjetivo.toString().padStart(2, '0')}]:</b>
+                    <span>${itemsApertura.length} coincidencia(s)</span>
+                </div>
+                <div>
+                    <b style="color:#ffc107;">Top 4 Apertura Día Siguiente (primeros 4):</b>${chipsHTML}
+                </div>
+            `;
+        }
+
+        function calcularResultadosApertura(datosLoteria, numeroObjetivo, origenNombre) {
+            const jornadas = indexarJornadasPorFecha(datosLoteria);
+            const resultados = [];
+
+            datosLoteria.forEach(reg => {
+                if (!esHoraCierreSietePM(reg.hora)) return;
+                const nStr = (reg.numero ?? '').toString().trim();
+                if (!/^\d+$/.test(nStr) || parseInt(nStr, 10) !== numeroObjetivo) return;
+
+                const fCierre = claveFechaCanon(reg.fecha);
+                const fSiguiente = obtenerFechaDiaSiguiente(fCierre);
+                const jornadaSig = jornadas.get(fSiguiente);
+                const primerosCuatro = jornadaSig ? jornadaSig.itemsOrdenados.slice(0, 4) : [];
+                const setCuatro = new Set();
+                primerosCuatro.forEach(r => {
+                    const vStr = (r.numero ?? '').toString().trim();
+                    if (/^\d+$/.test(vStr)) setCuatro.add(parseInt(vStr, 10));
+                });
+
+                resultados.push({
+                    data: reg,
+                    esVecindario: true,
+                    esApertura: true,
+                    fechaCierre: fCierre,
+                    fechaApertura: fSiguiente,
+                    primerosCuatroApertura: primerosCuatro,
+                    secuenciaDia: primerosCuatro,
+                    numerosResaltados: setCuatro,
+                    presentesSet: setCuatro,
+                    enCurso: jornadaSig ? jornadaSig.enCurso : false,
+                    origen: origenNombre
+                });
+            });
+
+            resultados.sort((a, b) => timestampRegistro(b.data) - timestampRegistro(a.data));
+            return resultados;
         }
 
         function coincideRegistroConCriterios(reg, criterios) {
@@ -1082,53 +1216,69 @@
                 let celdaNumHTML = `<td class="num-verde">${numMostrar}</td>`;
                 
                 if (item.esVecindario) {
-                    // Solo se imprimen los sorteos registrados de ESE MISMO DÍA (nunca de días anteriores o posteriores)
-                    const listaSecuencia = Array.isArray(item.secuenciaDia) && item.secuenciaDia.length > 0
-                        ? item.secuenciaDia
-                        : [registro];
+                    if (item.esApertura) {
+                        const listaCuatro = Array.isArray(item.primerosCuatroApertura) ? item.primerosCuatroApertura : [];
+                        const fSigParts = (item.fechaApertura || '').split('-');
+                        const fechaAperturaCorta = fSigParts.length === 3 ? `${fSigParts[2]}-${fSigParts[1]}` : item.fechaApertura;
 
-                    const resaltadosSet = new Set();
-                    if (item.presentesSet instanceof Set && item.presentesSet.size > 0) {
-                        item.presentesSet.forEach(n => resaltadosSet.add(n));
-                    }
-                    if (item.numerosResaltados instanceof Set) {
-                        item.numerosResaltados.forEach(n => resaltadosSet.add(n));
-                    }
-                    const numFilaInt = /^\d+$/.test((registro.numero ?? '').toString().trim())
-                        ? parseInt(registro.numero, 10)
-                        : null;
-                    if (numFilaInt !== null) resaltadosSet.add(numFilaInt);
-
-                    let cadenaVecinos = [];
-                    listaSecuencia.forEach(v => {
-                        let numV = v.numero.toString().padStart(2, '0');
-                        if (v.numero === '??') numV = '??';
-
-                        const vInt = /^\d+$/.test((v.numero ?? '').toString().trim())
-                            ? parseInt(v.numero, 10)
-                            : null;
-
-                        const esNumeroBuscado = vInt !== null && criteriosActivos.numerosBuscados.has(vInt);
-                        const esRegistroActual = (v.hora === registro.hora && claveFechaCanon(v.fecha) === claveFechaCanon(registro.fecha));
-
-                        if (esNumeroBuscado || (esRegistroActual && vInt !== null && resaltadosSet.has(vInt))) {
-                            cadenaVecinos.push(`<span style="color: #00ff00; font-weight: bold; text-shadow: 0 0 5px rgba(0,255,0,0.6);">[${numV}]</span>`);
+                        if (listaCuatro.length === 0) {
+                            celdaNumHTML = `<td style="font-size: 0.85rem; color:#888;">Sin apertura registrada (${fechaAperturaCorta})<br><span class="badge-tripleta badge-apertura">APERTURA ${fechaAperturaCorta}</span></td>`;
                         } else {
-                            cadenaVecinos.push(`<span style="color: #aaaaaa;">${numV}</span>`);
+                            const tokens = listaCuatro.map(r => {
+                                let numV = r.numero.toString().padStart(2, '0');
+                                if (r.numero === '??') numV = '??';
+                                return `<span style="color: #00ff88; font-weight: bold; text-shadow: 0 0 5px rgba(0,255,136,0.5);">[${numV}]</span> <span style="font-size:0.72rem; color:#94a3b8;">(${r.hora})</span>`;
+                            });
+                            celdaNumHTML = `<td style="font-size: 0.85rem; letter-spacing: 0.4px;">${tokens.join(' · ')}<br><span class="badge-tripleta badge-apertura">APERTURA ${fechaAperturaCorta} (TOP 4)</span></td>`;
                         }
-                    });
+                    } else {
+                        const listaSecuencia = Array.isArray(item.secuenciaDia) && item.secuenciaDia.length > 0
+                            ? item.secuenciaDia
+                            : [registro];
 
-                    let badgeHTML = '';
-                    if (item.tipoAfinidad === 'completa') {
-                        badgeHTML += `<br><span class="badge-tripleta badge-full">★ TRIPLETA / GRUPO MISMO DÍA</span>`;
-                    } else if (item.tipoAfinidad === 'parcial') {
-                        badgeHTML += `<br><span class="badge-tripleta badge-par">◆ AFINIDAD PARCIAL MISMO DÍA</span>`;
-                    }
-                    if (item.enCurso) {
-                        badgeHTML += `<span class="badge-tripleta badge-curso">EN CURSO</span>`;
-                    }
+                        const resaltadosSet = new Set();
+                        if (item.presentesSet instanceof Set && item.presentesSet.size > 0) {
+                            item.presentesSet.forEach(n => resaltadosSet.add(n));
+                        }
+                        if (item.numerosResaltados instanceof Set) {
+                            item.numerosResaltados.forEach(n => resaltadosSet.add(n));
+                        }
+                        const numFilaInt = /^\d+$/.test((registro.numero ?? '').toString().trim())
+                            ? parseInt(registro.numero, 10)
+                            : null;
+                        if (numFilaInt !== null) resaltadosSet.add(numFilaInt);
 
-                    celdaNumHTML = `<td style="font-size: 0.85rem; letter-spacing: 0.5px;">${cadenaVecinos.join(' - ')}${badgeHTML}</td>`;
+                        let cadenaVecinos = [];
+                        listaSecuencia.forEach(v => {
+                            let numV = v.numero.toString().padStart(2, '0');
+                            if (v.numero === '??') numV = '??';
+
+                            const vInt = /^\d+$/.test((v.numero ?? '').toString().trim())
+                                ? parseInt(v.numero, 10)
+                                : null;
+
+                            const esNumeroBuscado = vInt !== null && criteriosActivos.numerosBuscados.has(vInt);
+                            const esRegistroActual = (v.hora === registro.hora && claveFechaCanon(v.fecha) === claveFechaCanon(registro.fecha));
+
+                            if (esNumeroBuscado || (esRegistroActual && vInt !== null && resaltadosSet.has(vInt))) {
+                                cadenaVecinos.push(`<span style="color: #00ff00; font-weight: bold; text-shadow: 0 0 5px rgba(0,255,0,0.6);">[${numV}]</span>`);
+                            } else {
+                                cadenaVecinos.push(`<span style="color: #aaaaaa;">${numV}</span>`);
+                            }
+                        });
+
+                        let badgeHTML = '';
+                        if (item.tipoAfinidad === 'completa') {
+                            badgeHTML += `<br><span class="badge-tripleta badge-full">★ TRIPLETA / GRUPO MISMO DÍA</span>`;
+                        } else if (item.tipoAfinidad === 'parcial') {
+                            badgeHTML += `<br><span class="badge-tripleta badge-par">◆ AFINIDAD PARCIAL MISMO DÍA</span>`;
+                        }
+                        if (item.enCurso) {
+                            badgeHTML += `<span class="badge-tripleta badge-curso">EN CURSO</span>`;
+                        }
+
+                        celdaNumHTML = `<td style="font-size: 0.85rem; letter-spacing: 0.5px;">${cadenaVecinos.join(' - ')}${badgeHTML}</td>`;
+                    }
                 }
 
                 let etiquetaLoteria = "";
@@ -1163,6 +1313,44 @@
             const criterios = parsearCriteriosBusqueda(textoBusqueda);
             criteriosActivos = criterios;
             const esBusquedaNumero = criterios.esBusquedaSoloNumeros;
+
+            if (filtroAperturaActivo) {
+                const primerNum = criterios.numerosBuscados.size > 0
+                    ? Array.from(criterios.numerosBuscados)[0]
+                    : null;
+
+                if (primerNum === null) {
+                    actualizarResumenApertura([], null);
+                    datosFiltradosActuales = [];
+                    renderizarTabla([], orden === 'global' ? 'global' : loteriaActual);
+                    return;
+                }
+
+                let resultadosApertura = [];
+                if (orden === 'global') {
+                    const loterias = [
+                        { nombre: 'lotto', datos: datosLotto },
+                        { nombre: 'gua', datos: datosGuacharo },
+                        { nombre: 'mini', datos: datosMini }
+                    ];
+                    loterias.forEach(lot => {
+                        resultadosApertura = resultadosApertura.concat(
+                            calcularResultadosApertura(lot.datos, primerNum, lot.nombre)
+                        );
+                    });
+                    resultadosApertura.sort((a, b) => timestampRegistro(b.data) - timestampRegistro(a.data));
+                } else {
+                    const datosBase = loteriaActual === 'lotto' ? datosLotto : (loteriaActual === 'gua' ? datosGuacharo : datosMini);
+                    resultadosApertura = calcularResultadosApertura(datosBase, primerNum, loteriaActual);
+                }
+
+                actualizarResumenApertura(resultadosApertura, primerNum);
+                datosFiltradosActuales = resultadosApertura;
+                renderizarTabla(resultadosApertura, orden === 'global' ? 'global' : loteriaActual);
+                return;
+            }
+
+            actualizarResumenApertura([], null);
 
             if (orden === 'global') {
                 let resultadosGlobales = [];
@@ -1266,6 +1454,8 @@
         function limpiarFiltros() {
             document.getElementById('input-buscar').value = '';
             document.getElementById('select-filtro').value = 'reciente';
+            filtroAperturaActivo = false;
+            document.getElementById('btn-apertura').classList.remove('btn-apertura-activa');
             aplicarFiltros();
         }
 
