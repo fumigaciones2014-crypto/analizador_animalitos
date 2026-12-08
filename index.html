@@ -306,7 +306,7 @@
                         <option value="numero">Ordenar por Número</option>
                         <option value="global">Global (Cruces)</option>
                     </select>
-                    <input type="text" id="input-buscar" placeholder="Buscar Números mismo día (ej: 09, 21, 15) o Animal..." oninput="aplicarFiltros()">
+                    <input type="text" id="input-buscar" placeholder="Buscar Números mismo día (ej: 20,26,12,06,15,02) o Animal..." oninput="aplicarFiltros()">
                     <button id="btn-limpiar" class="btn-tool" onclick="limpiarFiltros()">LIMPIAR FILTRO</button>
                 </div>
 
@@ -855,7 +855,7 @@
         }
 
         // ==========================================
-        // LÓGICA DE LA APP Y AFINIDAD DIARIA (08:00 AM - 07:00 PM)
+        // LÓGICA DE LA APP Y SECUENCIA ESTRICTA POR FECHA
         // ==========================================
         function toggleMenu() {
             const sidebar = document.getElementById('sidebar-right');
@@ -934,7 +934,6 @@
         function claveFechaCanon(fechaStr) {
             if (!fechaStr) return '';
             const s = fechaStr.toString().trim();
-            // Soporta YYYY-MM-DD o DD-MM-YYYY
             const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
             if (iso) {
                 return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
@@ -957,6 +956,7 @@
             return baseMs + (mins >= 0 ? mins * 60000 : 0);
         }
 
+        // Agrupa estrictamente por fecha de sorteo (08:00 AM - 07:00 PM)
         function indexarJornadasPorFecha(datosLoteria) {
             const mapaFechas = new Map();
             datosLoteria.forEach((reg, idx) => {
@@ -1016,14 +1016,13 @@
         }
 
         function evaluarAfinidadDia(reg, criterios, resumenJornadas) {
-            if (!criterios.esBusquedaSoloNumeros || criterios.numerosBuscados.size < 2) {
-                return { tipoAfinidad: 'ninguna', score: 0, enCurso: false, presentesSet: new Set(), secuenciaDia: [] };
-            }
-
             const fKey = claveFechaCanon(reg.fecha);
             const jornada = resumenJornadas.get(fKey);
-            if (!jornada) {
-                return { tipoAfinidad: 'ninguna', score: 0, enCurso: false, presentesSet: new Set(), secuenciaDia: [] };
+            const secuenciaDia = jornada ? jornada.itemsOrdenados : [];
+            const enCurso = jornada ? jornada.enCurso : false;
+
+            if (!criterios.esBusquedaSoloNumeros || criterios.numerosBuscados.size < 2 || !jornada) {
+                return { tipoAfinidad: 'ninguna', score: 0, enCurso, presentesSet: new Set(), secuenciaDia };
             }
 
             const presentesEnDia = new Set();
@@ -1035,9 +1034,9 @@
                 return {
                     tipoAfinidad: 'completa',
                     score: 100 + presentesEnDia.size,
-                    enCurso: jornada.enCurso,
+                    enCurso,
                     presentesSet: presentesEnDia,
-                    secuenciaDia: jornada.itemsOrdenados
+                    secuenciaDia
                 };
             }
 
@@ -1045,18 +1044,18 @@
                 return {
                     tipoAfinidad: 'parcial',
                     score: 50 + presentesEnDia.size,
-                    enCurso: jornada.enCurso,
+                    enCurso,
                     presentesSet: presentesEnDia,
-                    secuenciaDia: jornada.itemsOrdenados
+                    secuenciaDia
                 };
             }
 
             return {
                 tipoAfinidad: 'ninguna',
                 score: 0,
-                enCurso: jornada.enCurso,
+                enCurso,
                 presentesSet: presentesEnDia,
-                secuenciaDia: jornada.itemsOrdenados
+                secuenciaDia
             };
         }
 
@@ -1083,16 +1082,22 @@
                 let celdaNumHTML = `<td class="num-verde">${numMostrar}</td>`;
                 
                 if (item.esVecindario) {
-                    const esAfinidadDia = item.tipoAfinidad === 'completa' || item.tipoAfinidad === 'parcial';
-                    const listaSecuencia = esAfinidadDia && Array.isArray(item.secuenciaDia) && item.secuenciaDia.length > 0
+                    // Solo se imprimen los sorteos registrados de ESE MISMO DÍA (nunca de días anteriores o posteriores)
+                    const listaSecuencia = Array.isArray(item.secuenciaDia) && item.secuenciaDia.length > 0
                         ? item.secuenciaDia
-                        : item.vecinos;
+                        : [registro];
 
-                    const resaltadosSet = esAfinidadDia && item.presentesSet instanceof Set
-                        ? item.presentesSet
-                        : (item.numerosResaltados instanceof Set
-                            ? item.numerosResaltados
-                            : new Set([parseInt(registro.numero, 10)]));
+                    const resaltadosSet = new Set();
+                    if (item.presentesSet instanceof Set && item.presentesSet.size > 0) {
+                        item.presentesSet.forEach(n => resaltadosSet.add(n));
+                    }
+                    if (item.numerosResaltados instanceof Set) {
+                        item.numerosResaltados.forEach(n => resaltadosSet.add(n));
+                    }
+                    const numFilaInt = /^\d+$/.test((registro.numero ?? '').toString().trim())
+                        ? parseInt(registro.numero, 10)
+                        : null;
+                    if (numFilaInt !== null) resaltadosSet.add(numFilaInt);
 
                     let cadenaVecinos = [];
                     listaSecuencia.forEach(v => {
@@ -1103,7 +1108,10 @@
                             ? parseInt(v.numero, 10)
                             : null;
 
-                        if ((vInt !== null && resaltadosSet.has(vInt)) || (!esAfinidadDia && v === registro)) {
+                        const esNumeroBuscado = vInt !== null && criteriosActivos.numerosBuscados.has(vInt);
+                        const esRegistroActual = (v.hora === registro.hora && claveFechaCanon(v.fecha) === claveFechaCanon(registro.fecha));
+
+                        if (esNumeroBuscado || (esRegistroActual && vInt !== null && resaltadosSet.has(vInt))) {
                             cadenaVecinos.push(`<span style="color: #00ff00; font-weight: bold; text-shadow: 0 0 5px rgba(0,255,0,0.6);">[${numV}]</span>`);
                         } else {
                             cadenaVecinos.push(`<span style="color: #aaaaaa;">${numV}</span>`);
@@ -1169,15 +1177,14 @@
                     for (let i = 0; i < lot.datos.length; i++) {
                         let reg = lot.datos[i];
                         if (coincideRegistroConCriterios(reg, criterios)) {
-                            let vecinos = lot.datos.slice(Math.max(0, i - 5), Math.min(lot.datos.length, i + 6));
+                            const afinidad = evaluarAfinidadDia(reg, criterios, jornadasLot);
                             const resaltados = new Set(criterios.numerosBuscados);
                             if (/^\d+$/.test((reg.numero ?? '').toString().trim())) {
                                 resaltados.add(parseInt(reg.numero, 10));
                             }
-                            const afinidad = evaluarAfinidadDia(reg, criterios, jornadasLot);
                             resultadosGlobales.push({ 
                                 data: reg, 
-                                vecinos: vecinos, 
+                                vecinos: afinidad.secuenciaDia, 
                                 esVecindario: esBusquedaNumero,
                                 numerosResaltados: resaltados,
                                 tipoAfinidad: afinidad.tipoAfinidad,
@@ -1211,15 +1218,14 @@
                 let reg = datosBase[i];
                 if (coincideRegistroConCriterios(reg, criterios)) {
                     if (esBusquedaNumero) {
-                        let vecinos = datosBase.slice(Math.max(0, i - 5), Math.min(datosBase.length, i + 6));
+                        const afinidad = evaluarAfinidadDia(reg, criterios, jornadasBase);
                         const resaltados = new Set(criterios.numerosBuscados);
                         if (/^\d+$/.test((reg.numero ?? '').toString().trim())) {
                             resaltados.add(parseInt(reg.numero, 10));
                         }
-                        const afinidad = evaluarAfinidadDia(reg, criterios, jornadasBase);
                         filtrados.push({
                             data: reg,
-                            vecinos: vecinos,
+                            vecinos: afinidad.secuenciaDia,
                             esVecindario: true,
                             numerosResaltados: resaltados,
                             tipoAfinidad: afinidad.tipoAfinidad,
@@ -1533,7 +1539,6 @@
                 else if (resOrig.dias_retraso === 0) html += ` <span style="color:#ffff00;">(Para hoy)</span>`;
             }
 
-            // Afinidad del mismo día (08:00 AM - 07:00 PM) para armar tripletas
             const acompDia = obtenerAcompanantesMismoDia(datos, numOrig);
             if (acompDia.ranking.length > 0) {
                 const chips = acompDia.ranking
