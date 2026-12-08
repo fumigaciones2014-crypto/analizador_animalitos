@@ -17638,5 +17638,17 @@
         "hora": "05:00 PM",
         "animal": "RATON",
         "numero": "08"
+    },
+    {
+        "fecha": "2026-12-07",
+        "hora": "06:00 PM",
+        "animal": "CIEMPIES",
+        "numero": "03"
+    },
+    {
+        "fecha": "2026-12-07",
+        "hora": "07:00 PM",
+        "animal": "COCHINO",
+        "numero": "20"
     }
 ]
