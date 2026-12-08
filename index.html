@@ -81,6 +81,14 @@
         .toolbar select, .toolbar input { padding: 10px; border-radius: 4px; border: none; background-color: var(--btn-gris); color: white; font-weight: bold; }
         .toolbar input { flex-grow: 1; background-color: #ffffff; color: #000; }
         .btn-tool { padding: 10px 20px; border: none; border-radius: 4px; background-color: var(--btn-gris); color: white; font-weight: bold; cursor: pointer; }
+
+        .badge-tripleta {
+            display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 4px;
+            font-size: 0.68rem; font-weight: bold; letter-spacing: 0.4px;
+        }
+        .badge-full { background-color: rgba(0, 255, 136, 0.16); color: #00ff88; border: 1px solid #00ff88; }
+        .badge-par { background-color: rgba(255, 193, 7, 0.16); color: #ffc107; border: 1px solid #ffc107; }
+        .badge-curso { background-color: rgba(255, 85, 85, 0.18); color: #ff6b6b; border: 1px solid #ff6b6b; margin-left: 4px; }
         
         .table-container { flex-grow: 1; overflow-y: auto; background-color: var(--bg-tabla); margin-bottom: 10px; }
         table { width: 100%; border-collapse: collapse; text-align: center; }
@@ -298,7 +306,7 @@
                         <option value="numero">Ordenar por Número</option>
                         <option value="global">Global (Cruces)</option>
                     </select>
-                    <input type="text" id="input-buscar" placeholder="Buscar Animal o Números (ej: 32, 02, 09)..." oninput="aplicarFiltros()">
+                    <input type="text" id="input-buscar" placeholder="Buscar Números mismo día (ej: 09, 21, 15) o Animal..." oninput="aplicarFiltros()">
                     <button id="btn-limpiar" class="btn-tool" onclick="limpiarFiltros()">LIMPIAR FILTRO</button>
                 </div>
 
@@ -428,6 +436,11 @@
         let esIlimitado = false;
         let intervaloSuscripcion = null;
         let avisoCaducadoMostrado = false;
+        let criteriosActivos = { partes: [], numerosBuscados: new Set(), textosBuscados: [], esBusquedaSoloNumeros: false };
+
+        // Horas oficiales de jornada (08:00 AM a 07:00 PM)
+        const HORAS_JORNADA_MIN = 8 * 60;      // 08:00 AM
+        const HORAS_JORNADA_MAX = 19 * 60;     // 07:00 PM
 
         // ==========================================
         // UTILIDAD COPIAR PAGO MÓVIL
@@ -842,7 +855,7 @@
         }
 
         // ==========================================
-        // LÓGICA DE LA APP
+        // LÓGICA DE LA APP Y AFINIDAD DIARIA (08:00 AM - 07:00 PM)
         // ==========================================
         function toggleMenu() {
             const sidebar = document.getElementById('sidebar-right');
@@ -901,6 +914,87 @@
             };
         }
 
+        function horaAMinutos(horaStr) {
+            if (!horaStr) return -1;
+            const m = horaStr.toString().trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+            if (!m) return -1;
+            let h = parseInt(m[1], 10);
+            const min = parseInt(m[2], 10);
+            const ampm = m[3].toUpperCase();
+            if (ampm === 'PM' && h < 12) h += 12;
+            if (ampm === 'AM' && h === 12) h = 0;
+            return h * 60 + min;
+        }
+
+        function esHoraJornadaValida(horaStr) {
+            const mins = horaAMinutos(horaStr);
+            return mins >= HORAS_JORNADA_MIN && mins <= HORAS_JORNADA_MAX;
+        }
+
+        function claveFechaCanon(fechaStr) {
+            if (!fechaStr) return '';
+            const s = fechaStr.toString().trim();
+            // Soporta YYYY-MM-DD o DD-MM-YYYY
+            const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+            if (iso) {
+                return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+            }
+            const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+            if (dmy) {
+                return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+            }
+            return s;
+        }
+
+        function timestampRegistro(reg) {
+            const fCanon = claveFechaCanon(reg.fecha);
+            const parts = fCanon.split('-');
+            let baseMs = 0;
+            if (parts.length === 3) {
+                baseMs = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)).getTime();
+            }
+            const mins = horaAMinutos(reg.hora);
+            return baseMs + (mins >= 0 ? mins * 60000 : 0);
+        }
+
+        function indexarJornadasPorFecha(datosLoteria) {
+            const mapaFechas = new Map();
+            datosLoteria.forEach((reg, idx) => {
+                if (!esHoraJornadaValida(reg.hora)) return;
+                const fKey = claveFechaCanon(reg.fecha);
+                if (!mapaFechas.has(fKey)) {
+                    mapaFechas.set(fKey, []);
+                }
+                mapaFechas.get(fKey).push({ reg, idx });
+            });
+
+            const resumenJornadas = new Map();
+            mapaFechas.forEach((items, fKey) => {
+                items.sort((a, b) => horaAMinutos(a.reg.hora) - horaAMinutos(b.reg.hora));
+                const numerosValidos = [];
+                let tieneIncompletos = false;
+
+                items.forEach(({ reg }) => {
+                    const nStr = (reg.numero ?? '').toString().trim();
+                    if (nStr === '??' || nStr === '' || !/^\d+$/.test(nStr)) {
+                        tieneIncompletos = true;
+                    } else {
+                        numerosValidos.push(parseInt(nStr, 10));
+                    }
+                });
+
+                const enCurso = tieneIncompletos || items.length < 12;
+                resumenJornadas.set(fKey, {
+                    itemsOrdenados: items.map(x => x.reg),
+                    setNumeros: new Set(numerosValidos),
+                    enCurso: enCurso,
+                    totalSorteos: items.length
+                });
+            });
+
+            return resumenJornadas;
+        }
+
         function coincideRegistroConCriterios(reg, criterios) {
             if (criterios.partes.length === 0) return true;
 
@@ -921,6 +1015,51 @@
             );
         }
 
+        function evaluarAfinidadDia(reg, criterios, resumenJornadas) {
+            if (!criterios.esBusquedaSoloNumeros || criterios.numerosBuscados.size < 2) {
+                return { tipoAfinidad: 'ninguna', score: 0, enCurso: false, presentesSet: new Set(), secuenciaDia: [] };
+            }
+
+            const fKey = claveFechaCanon(reg.fecha);
+            const jornada = resumenJornadas.get(fKey);
+            if (!jornada) {
+                return { tipoAfinidad: 'ninguna', score: 0, enCurso: false, presentesSet: new Set(), secuenciaDia: [] };
+            }
+
+            const presentesEnDia = new Set();
+            criterios.numerosBuscados.forEach(n => {
+                if (jornada.setNumeros.has(n)) presentesEnDia.add(n);
+            });
+
+            if (presentesEnDia.size === criterios.numerosBuscados.size) {
+                return {
+                    tipoAfinidad: 'completa',
+                    score: 100 + presentesEnDia.size,
+                    enCurso: jornada.enCurso,
+                    presentesSet: presentesEnDia,
+                    secuenciaDia: jornada.itemsOrdenados
+                };
+            }
+
+            if (presentesEnDia.size >= 2) {
+                return {
+                    tipoAfinidad: 'parcial',
+                    score: 50 + presentesEnDia.size,
+                    enCurso: jornada.enCurso,
+                    presentesSet: presentesEnDia,
+                    secuenciaDia: jornada.itemsOrdenados
+                };
+            }
+
+            return {
+                tipoAfinidad: 'ninguna',
+                score: 0,
+                enCurso: jornada.enCurso,
+                presentesSet: presentesEnDia,
+                secuenciaDia: jornada.itemsOrdenados
+            };
+        }
+
         function renderizarTabla(datosAMostrar, loteriaOrigen) {
             const tbody = document.getElementById('tabla-cuerpo');
             tbody.innerHTML = '';
@@ -934,18 +1073,29 @@
                 const registro = item.data || item; 
                 const tr = document.createElement('tr');
                 const fechaParts = registro.fecha.split('-');
+                const fechaCorta = fechaParts.length === 3
+                    ? (fechaParts[0].length === 4 ? `${fechaParts[2]}-${fechaParts[1]}` : `${fechaParts[0]}-${fechaParts[1]}`)
+                    : registro.fecha;
+
                 let numMostrar = registro.numero.toString().padStart(2, '0');
                 if(registro.numero === '??') numMostrar = '??';
 
                 let celdaNumHTML = `<td class="num-verde">${numMostrar}</td>`;
                 
                 if (item.esVecindario) {
-                    const resaltadosSet = item.numerosResaltados instanceof Set
-                        ? item.numerosResaltados
-                        : new Set([parseInt(registro.numero, 10)]);
+                    const esAfinidadDia = item.tipoAfinidad === 'completa' || item.tipoAfinidad === 'parcial';
+                    const listaSecuencia = esAfinidadDia && Array.isArray(item.secuenciaDia) && item.secuenciaDia.length > 0
+                        ? item.secuenciaDia
+                        : item.vecinos;
+
+                    const resaltadosSet = esAfinidadDia && item.presentesSet instanceof Set
+                        ? item.presentesSet
+                        : (item.numerosResaltados instanceof Set
+                            ? item.numerosResaltados
+                            : new Set([parseInt(registro.numero, 10)]));
 
                     let cadenaVecinos = [];
-                    item.vecinos.forEach(v => {
+                    listaSecuencia.forEach(v => {
                         let numV = v.numero.toString().padStart(2, '0');
                         if (v.numero === '??') numV = '??';
 
@@ -953,13 +1103,24 @@
                             ? parseInt(v.numero, 10)
                             : null;
 
-                        if ((vInt !== null && resaltadosSet.has(vInt)) || v === registro) {
+                        if ((vInt !== null && resaltadosSet.has(vInt)) || (!esAfinidadDia && v === registro)) {
                             cadenaVecinos.push(`<span style="color: #00ff00; font-weight: bold; text-shadow: 0 0 5px rgba(0,255,0,0.6);">[${numV}]</span>`);
                         } else {
                             cadenaVecinos.push(`<span style="color: #aaaaaa;">${numV}</span>`);
                         }
                     });
-                    celdaNumHTML = `<td style="font-size: 0.85rem; letter-spacing: 0.5px;">${cadenaVecinos.join(' - ')}</td>`;
+
+                    let badgeHTML = '';
+                    if (item.tipoAfinidad === 'completa') {
+                        badgeHTML += `<br><span class="badge-tripleta badge-full">★ TRIPLETA / GRUPO MISMO DÍA</span>`;
+                    } else if (item.tipoAfinidad === 'parcial') {
+                        badgeHTML += `<br><span class="badge-tripleta badge-par">◆ AFINIDAD PARCIAL MISMO DÍA</span>`;
+                    }
+                    if (item.enCurso) {
+                        badgeHTML += `<span class="badge-tripleta badge-curso">EN CURSO</span>`;
+                    }
+
+                    celdaNumHTML = `<td style="font-size: 0.85rem; letter-spacing: 0.5px;">${cadenaVecinos.join(' - ')}${badgeHTML}</td>`;
                 }
 
                 let etiquetaLoteria = "";
@@ -970,11 +1131,11 @@
                 }
 
                 tr.innerHTML = `
-                    <td>${fechaParts[2]}-${fechaParts[1]}</td>
+                    <td>${fechaCorta}</td>
                     <td>${registro.hora}</td>
                     <td>${registro.animal || '---'}${etiquetaLoteria}</td>
                     ${celdaNumHTML}
-                    <td><button class="btn-ver" onclick="abrirAnalisis('${registro.numero}', '${registro.hora}', '${item.origen || loteriaActual}')">👁️</button></td>
+                    <td><button class="btn-ver" onclick="abrirAnalisis('${registro.numero}', '${registro.hora}', '${item.origen || loteriaActual}', '${claveFechaCanon(registro.fecha)}')">👁️</button></td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -992,6 +1153,7 @@
             let textoBusqueda = document.getElementById('input-buscar').value.trim().toUpperCase();
             let orden = document.getElementById('select-filtro').value;
             const criterios = parsearCriteriosBusqueda(textoBusqueda);
+            criteriosActivos = criterios;
             const esBusquedaNumero = criterios.esBusquedaSoloNumeros;
 
             if (orden === 'global') {
@@ -1003,6 +1165,7 @@
                 ];
 
                 loterias.forEach(lot => {
+                    const jornadasLot = indexarJornadasPorFecha(lot.datos);
                     for (let i = 0; i < lot.datos.length; i++) {
                         let reg = lot.datos[i];
                         if (coincideRegistroConCriterios(reg, criterios)) {
@@ -1011,11 +1174,17 @@
                             if (/^\d+$/.test((reg.numero ?? '').toString().trim())) {
                                 resaltados.add(parseInt(reg.numero, 10));
                             }
+                            const afinidad = evaluarAfinidadDia(reg, criterios, jornadasLot);
                             resultadosGlobales.push({ 
                                 data: reg, 
                                 vecinos: vecinos, 
                                 esVecindario: esBusquedaNumero,
                                 numerosResaltados: resaltados,
+                                tipoAfinidad: afinidad.tipoAfinidad,
+                                scoreAfinidad: afinidad.score,
+                                enCurso: afinidad.enCurso,
+                                presentesSet: afinidad.presentesSet,
+                                secuenciaDia: afinidad.secuenciaDia,
                                 origen: lot.nombre 
                             });
                         }
@@ -1023,9 +1192,10 @@
                 });
 
                 resultadosGlobales.sort((a, b) => {
-                    let dateA = new Date(a.data.fecha + ' ' + a.data.hora);
-                    let dateB = new Date(b.data.fecha + ' ' + b.data.hora);
-                    return dateB - dateA;
+                    if (esBusquedaNumero && criterios.numerosBuscados.size >= 2 && b.scoreAfinidad !== a.scoreAfinidad) {
+                        return b.scoreAfinidad - a.scoreAfinidad;
+                    }
+                    return timestampRegistro(b.data) - timestampRegistro(a.data);
                 });
 
                 const limiteGlobal = criterios.numerosBuscados.size > 1 ? 60 : 25;
@@ -1034,6 +1204,7 @@
             }
 
             let datosBase = loteriaActual === 'lotto' ? datosLotto : (loteriaActual === 'gua' ? datosGuacharo : datosMini);
+            const jornadasBase = indexarJornadasPorFecha(datosBase);
 
             let filtrados = [];
             for (let i = 0; i < datosBase.length; i++) {
@@ -1045,11 +1216,17 @@
                         if (/^\d+$/.test((reg.numero ?? '').toString().trim())) {
                             resaltados.add(parseInt(reg.numero, 10));
                         }
+                        const afinidad = evaluarAfinidadDia(reg, criterios, jornadasBase);
                         filtrados.push({
                             data: reg,
                             vecinos: vecinos,
                             esVecindario: true,
                             numerosResaltados: resaltados,
+                            tipoAfinidad: afinidad.tipoAfinidad,
+                            scoreAfinidad: afinidad.score,
+                            enCurso: afinidad.enCurso,
+                            presentesSet: afinidad.presentesSet,
+                            secuenciaDia: afinidad.secuenciaDia,
                             origen: loteriaActual
                         });
                     } else {
@@ -1065,7 +1242,12 @@
                     return numA - numB;
                 });
             } else {
-                filtrados.reverse(); 
+                filtrados.sort((a, b) => {
+                    if (esBusquedaNumero && criterios.numerosBuscados.size >= 2 && (b.scoreAfinidad || 0) !== (a.scoreAfinidad || 0)) {
+                        return (b.scoreAfinidad || 0) - (a.scoreAfinidad || 0);
+                    }
+                    return timestampRegistro(b.data) - timestampRegistro(a.data);
+                });
             }
 
             const limiteNum = criterios.numerosBuscados.size > 1 ? 60 : 25;
@@ -1085,9 +1267,33 @@
         // FUNCIONES DE ANÁLISIS (OJITO, RADAR, SUERTE)
         // ==========================================
         function calcularDiferenciaDias(fecha1, fecha2) {
-            const f1 = new Date(fecha1 + 'T00:00:00');
-            const f2 = new Date(fecha2 + 'T00:00:00');
+            const f1 = new Date(claveFechaCanon(fecha1) + 'T00:00:00');
+            const f2 = new Date(claveFechaCanon(fecha2) + 'T00:00:00');
             return Math.round((f2 - f1) / (1000 * 60 * 60 * 24));
+        }
+
+        function obtenerAcompanantesMismoDia(datosLoteria, numeroObjetivo) {
+            const jornadas = indexarJornadasPorFecha(datosLoteria);
+            const conteoCompaneros = {};
+            let diasConNumero = 0;
+
+            jornadas.forEach((jornada) => {
+                if (jornada.setNumeros.has(numeroObjetivo)) {
+                    diasConNumero++;
+                    jornada.setNumeros.forEach((n) => {
+                        if (n !== numeroObjetivo) {
+                            conteoCompaneros[n] = (conteoCompaneros[n] || 0) + 1;
+                        }
+                    });
+                }
+            });
+
+            const ranking = Object.entries(conteoCompaneros)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 6)
+                .map(([num, veces]) => ({ num: parseInt(num, 10), veces }));
+
+            return { diasConNumero, ranking };
         }
 
         function analizarNumeroIndividual(datosLoteria, numeroObjetivo) {
@@ -1141,7 +1347,7 @@
             let hoySinHora = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
 
             if (promedioCiclo > 0 && ultimaFechaStr !== "No registrado") {
-                let fechaBase = new Date(ultimaAparicion.fecha + 'T00:00:00');
+                let fechaBase = new Date(claveFechaCanon(ultimaAparicion.fecha) + 'T00:00:00');
                 let fechaEstimadaDate = new Date(fechaBase);
                 fechaEstimadaDate.setDate(fechaEstimadaDate.getDate() + Math.round(promedioCiclo));
                 fechaEst = fechaEstimadaDate.toISOString().split('T')[0];
@@ -1290,7 +1496,7 @@
             });
         }
 
-        function abrirAnalisis(numero, hora, origenAnalisis) {
+        function abrirAnalisis(numero, hora, origenAnalisis, fechaClave) {
             if (numero === '??') return alert("Sorteo sin número registrado.");
             
             let loteriaParaAnalisis = origenAnalisis || loteriaActual;
@@ -1325,6 +1531,31 @@
                 html += `• Estimado para: ${resOrig.fecha_estimada}`;
                 if (resOrig.dias_retraso > 0) html += ` <span style="color:#ff5555;">(Retrasado ${resOrig.dias_retraso} días)</span>`;
                 else if (resOrig.dias_retraso === 0) html += ` <span style="color:#ffff00;">(Para hoy)</span>`;
+            }
+
+            // Afinidad del mismo día (08:00 AM - 07:00 PM) para armar tripletas
+            const acompDia = obtenerAcompanantesMismoDia(datos, numOrig);
+            if (acompDia.ranking.length > 0) {
+                const chips = acompDia.ranking
+                    .map(item => `<b style="color:#00ff88;">[${item.num.toString().padStart(2, '0')}]</b> (${item.veces}d)`)
+                    .join(' · ');
+                html += `• Atracción Mismo Día (${acompDia.diasConNumero} jornadas): ${chips}<br>`;
+            }
+
+            if (fechaClave) {
+                const jornadas = indexarJornadasPorFecha(datos);
+                const jDia = jornadas.get(fechaClave);
+                if (jDia && jDia.itemsOrdenados.length > 0) {
+                    const seqTxt = jDia.itemsOrdenados
+                        .map(r => {
+                            const nPad = r.numero === '??' ? '??' : parseInt(r.numero, 10).toString().padStart(2, '0');
+                            const esObj = parseInt(r.numero, 10) === numOrig;
+                            return esObj ? `<span style="color:#00ff88;font-weight:bold;">${r.hora}:${nPad}</span>` : `${r.hora}:${nPad}`;
+                        })
+                        .join(' | ');
+                    const estadoTxt = jDia.enCurso ? ' <span style="color:#ff6b6b;font-weight:bold;">[DÍA EN CURSO]</span>' : '';
+                    html += `• Jornada ${fechaClave}${estadoTxt}: <span style="font-size:0.85rem;color:#cbd5e1;">${seqTxt}</span>`;
+                }
             }
             html += `</div>`;
 
