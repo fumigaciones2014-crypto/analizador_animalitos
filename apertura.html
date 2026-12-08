@@ -89,11 +89,11 @@
             font-weight: bold;
             font-size: 0.9rem;
             cursor: pointer;
-            transition: transform 0.15s ease, opacity 0.2s ease;
+            transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
         }
 
         .btn-header:hover {
-            opacity: 0.9;
+            opacity: 0.92;
             transform: translateY(-1px);
         }
 
@@ -101,6 +101,20 @@
             background-color: #334155;
             color: #ffffff;
             border: 1px solid #64748b;
+        }
+
+        .btn-vector-toggle {
+            background-color: #0b3b2e;
+            color: var(--acento-verde);
+            border: 1px solid var(--acento-verde);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.22);
+        }
+
+        .btn-vector-toggle.modo-off {
+            background-color: #3b1924;
+            color: #ff80ab;
+            border: 1px solid #ff4081;
+            box-shadow: 0 0 10px rgba(255, 64, 129, 0.25);
         }
 
         .btn-inicio {
@@ -536,6 +550,7 @@
         </div>
         <div class="header-actions">
             <button class="btn-header btn-limpiar" onclick="limpiarTodo()">Limpiar Filtro</button>
+            <button id="btn-vector-toggle" class="btn-header btn-vector-toggle" onclick="toggleModoVector()">Vector ON/OFF: ON</button>
             <button class="btn-header btn-inicio" onclick="volverAlInicio()">Inicio</button>
         </div>
     </header>
@@ -680,24 +695,28 @@
             { fila: 11, hora: "11:00 AM" }
         ];
 
-        // Paleta de colores diferenciados para vectores manuales
+        // Paleta de colores diferenciados para vectores y marcadores en modo OFF
         const PALETA_VECTORES = [
-            { hex: "#00f0ff", bg: "rgba(0, 240, 255, 0.22)", txt: "#ffffff" },
-            { hex: "#ffeb3b", bg: "rgba(255, 235, 59, 0.22)", txt: "#fff59d" },
-            { hex: "#ff00cc", bg: "rgba(255, 0, 204, 0.22)", txt: "#ff80e5" },
-            { hex: "#ff6d00", bg: "rgba(255, 109, 0, 0.24)", txt: "#ffb74d" },
-            { hex: "#76ff03", bg: "rgba(118, 255, 3, 0.22)", txt: "#ccff90" },
-            { hex: "#40c4ff", bg: "rgba(64, 196, 255, 0.22)", txt: "#b3e5fc" },
-            { hex: "#ff5252", bg: "rgba(255, 82, 82, 0.22)",  txt: "#ff8a80" },
-            { hex: "#ea80fc", bg: "rgba(234, 128, 252, 0.22)", txt: "#f3e5f5" }
+            { hex: "#00f0ff", bg: "rgba(0, 240, 255, 0.24)", txt: "#ffffff" },
+            { hex: "#ffeb3b", bg: "rgba(255, 235, 59, 0.24)", txt: "#fff59d" },
+            { hex: "#ff00cc", bg: "rgba(255, 0, 204, 0.24)", txt: "#ff80e5" },
+            { hex: "#ff6d00", bg: "rgba(255, 109, 0, 0.26)", txt: "#ffb74d" },
+            { hex: "#76ff03", bg: "rgba(118, 255, 3, 0.24)", txt: "#ccff90" },
+            { hex: "#40c4ff", bg: "rgba(64, 196, 255, 0.24)", txt: "#b3e5fc" },
+            { hex: "#ff5252", bg: "rgba(255, 82, 82, 0.24)",  txt: "#ff8a80" },
+            { hex: "#ea80fc", bg: "rgba(234, 128, 252, 0.24)", txt: "#f3e5f5" },
+            { hex: "#1de9b6", bg: "rgba(29, 233, 182, 0.24)", txt: "#a7ffeb" },
+            { hex: "#ffab40", bg: "rgba(255, 171, 64, 0.24)", txt: "#ffd180" }
         ];
 
         let datosLoteria = { lotto: [], gua: [], mini: [] };
         let loteriaActual = 'lotto';
         let fechasSeleccionadas = ['', '', ''];
+        let vectorActivo = true;
         let primerNodoSeleccionado = null; // { col, fila, numero }
         let vectoresManuales = []; // { id, origen: {col, fila, numero}, destino: {col, fila, numero}, colorIdx }
         let mapaColorPorNumero = {}; // { "12": 0, "21": 0 ... } para mantener mismo color en mismos números / inversos
+        let marcasModoOff = {}; // { "12": 0, "24": 1 ... } números seleccionados en modo OFF -> índice en PALETA_VECTORES
 
         // ==========================================
         // NAVEGACIÓN Y UTILIDADES
@@ -724,10 +743,32 @@
             primerNodoSeleccionado = null;
             vectoresManuales = [];
             mapaColorPorNumero = {};
+            marcasModoOff = {};
             document.getElementById('area-vector-manual').value = '';
             localStorage.removeItem(claveStorageManual());
+            actualizarBotonVectorUI();
             actualizarEstadoSeleccion();
             renderizarTodo();
+        }
+
+        function toggleModoVector() {
+            vectorActivo = !vectorActivo;
+            primerNodoSeleccionado = null;
+            actualizarBotonVectorUI();
+            actualizarEstadoSeleccion();
+            renderizarGrillaFechas(obtenerDatosTresColumnas());
+        }
+
+        function actualizarBotonVectorUI() {
+            const btn = document.getElementById('btn-vector-toggle');
+            if (!btn) return;
+            if (vectorActivo) {
+                btn.textContent = 'Vector ON/OFF: ON';
+                btn.classList.remove('modo-off');
+            } else {
+                btn.textContent = 'Vector ON/OFF: OFF';
+                btn.classList.add('modo-off');
+            }
         }
 
         function claveFechaCanon(fechaStr) {
@@ -818,7 +859,6 @@
             const fechasUnicas = [];
             const vistas = new Set();
 
-            // Ordenar fechas únicas de más reciente a más antigua o las últimas 3 disponibles
             for (let i = lista.length - 1; i >= 0; i--) {
                 const fCanon = claveFechaCanon(lista[i].fecha);
                 if (fCanon && !vistas.has(fCanon)) {
@@ -841,6 +881,7 @@
             primerNodoSeleccionado = null;
             vectoresManuales = [];
             mapaColorPorNumero = {};
+            marcasModoOff = {};
             cargarManualDesdeStorage();
             document.getElementById('estado-datos').innerText =
                 `Lotería: ${CONFIG_LOTERIAS[loteriaActual].nombre} (Máx: ${CONFIG_LOTERIAS[loteriaActual].maxNum})`;
@@ -889,7 +930,6 @@
         // ==========================================
         function calcularVectorAuto(columnasDatos) {
             const maxNum = CONFIG_LOTERIAS[loteriaActual].maxNum;
-            // Por cada columna (0, 1, 2), recolectar números válidos dentro del rango de la lotería
             const setsPorCol = columnasDatos.map(colItems => {
                 const s = new Set();
                 colItems.forEach(item => {
@@ -903,7 +943,6 @@
                 return s;
             });
 
-            // Reunir todos los números candidatos presentes en las 3 columnas
             const candidatos = new Set();
             setsPorCol.forEach(s => s.forEach(num => candidatos.add(num)));
 
@@ -928,7 +967,6 @@
                     }
                 }
 
-                // Se muestra si aparece en al menos 2 columnas (exacto o inverso)
                 if (columnasCoincidentes.length >= 2) {
                     hallazgos.push({
                         numero: num,
@@ -970,7 +1008,7 @@
         }
 
         // ==========================================
-        // VECTORES MANUALES CON COLORES Y AUTOGUARDADO
+        // VECTORES MANUALES (ON) Y MARCADOR POR NÚMERO (OFF)
         // ==========================================
         function obtenerColorParaNumero(numStr) {
             if (mapaColorPorNumero[numStr] !== undefined) {
@@ -989,10 +1027,39 @@
             return nuevoIdx;
         }
 
+        function asignarColorModoOff(numStr) {
+            if (marcasModoOff[numStr] !== undefined) {
+                return marcasModoOff[numStr];
+            }
+            const usados = new Set(Object.values(marcasModoOff));
+            let elegido = -1;
+            for (let i = 0; i < PALETA_VECTORES.length; i++) {
+                if (!usados.has(i)) {
+                    elegido = i;
+                    break;
+                }
+            }
+            if (elegido === -1) {
+                elegido = Object.keys(marcasModoOff).length % PALETA_VECTORES.length;
+            }
+            marcasModoOff[numStr] = elegido;
+            return elegido;
+        }
+
         function actualizarEstadoSeleccion() {
             const el = document.getElementById('estado-seleccion');
+            if (!vectorActivo) {
+                const numsMarcados = Object.keys(marcasModoOff);
+                if (numsMarcados.length === 0) {
+                    el.innerText = "Modo Vector OFF: haz clic en un número para marcarlo y resaltar sus repeticiones iguales en las otras columnas.";
+                } else {
+                    el.innerText = `Modo Vector OFF · Marcados (${numsMarcados.length}): [${numsMarcados.join('], [')}] — Clic de nuevo para quitar.`;
+                }
+                return;
+            }
+
             if (!primerNodoSeleccionado) {
-                el.innerText = "Haz clic en un número de una columna y luego en otro de otra columna para trazar un vector.";
+                el.innerText = "Modo Vector ON: haz clic en un número de una columna y luego en otro de otra columna para trazar un vector.";
             } else {
                 el.innerText = `Origen [${primerNodoSeleccionado.numero}] en Col #${primerNodoSeleccionado.col + 1} → Selecciona el destino en otra columna.`;
             }
@@ -1000,15 +1067,28 @@
 
         function manejarClickCelda(col, fila, numero) {
             if (!/^\d+$/.test(numero)) return;
+            const numNorm = parseInt(numero, 10).toString().padStart(2, '0');
 
-            if (!primerNodoSeleccionado) {
-                primerNodoSeleccionado = { col, fila, numero };
+            // Modo OFF: marca o desmarca el número y resalta todos los iguales en todas las columnas
+            if (!vectorActivo) {
+                if (marcasModoOff[numNorm] !== undefined) {
+                    delete marcasModoOff[numNorm];
+                } else {
+                    asignarColorModoOff(numNorm);
+                }
                 actualizarEstadoSeleccion();
                 renderizarGrillaFechas(obtenerDatosTresColumnas());
                 return;
             }
 
-            // Si hace clic en la misma celda, deselecciona
+            // Modo ON: trazado de vectores entre columnas
+            if (!primerNodoSeleccionado) {
+                primerNodoSeleccionado = { col, fila, numero: numNorm };
+                actualizarEstadoSeleccion();
+                renderizarGrillaFechas(obtenerDatosTresColumnas());
+                return;
+            }
+
             if (primerNodoSeleccionado.col === col && primerNodoSeleccionado.fila === fila) {
                 primerNodoSeleccionado = null;
                 actualizarEstadoSeleccion();
@@ -1016,16 +1096,15 @@
                 return;
             }
 
-            // Si hace clic en la misma columna, actualiza el origen
             if (primerNodoSeleccionado.col === col) {
-                primerNodoSeleccionado = { col, fila, numero };
+                primerNodoSeleccionado = { col, fila, numero: numNorm };
                 actualizarEstadoSeleccion();
                 renderizarGrillaFechas(obtenerDatosTresColumnas());
                 return;
             }
 
             const origen = primerNodoSeleccionado;
-            const destino = { col, fila, numero };
+            const destino = { col, fila, numero: numNorm };
             const colorIdx = obtenerColorParaNumero(origen.numero);
             obtenerColorParaNumero(destino.numero);
 
@@ -1067,9 +1146,29 @@
             guardarManualEnStorage();
         }
 
-        function obtenerEstilosPorCelda() {
+        function obtenerEstilosPorCelda(columnasDatos) {
             const estilos = new Map(); // "col-fila" -> { colorIdx, esSeleccion }
 
+            // En modo OFF, cada número marcado resalta en todas las columnas donde aparezca igual
+            if (!vectorActivo && Array.isArray(columnasDatos)) {
+                for (let c = 0; c < columnasDatos.length; c++) {
+                    const items = columnasDatos[c] || [];
+                    items.forEach(item => {
+                        if (/^\d+$/.test(item.numero)) {
+                            const numNorm = parseInt(item.numero, 10).toString().padStart(2, '0');
+                            if (marcasModoOff[numNorm] !== undefined) {
+                                estilos.set(`${c}-${item.fila}`, {
+                                    colorIdx: marcasModoOff[numNorm],
+                                    esSeleccion: false
+                                });
+                            }
+                        }
+                    });
+                }
+                return estilos;
+            }
+
+            // En modo ON, se aplican los colores de los vectores trazados y del nodo origen
             vectoresManuales.forEach(vec => {
                 const k1 = `${vec.origen.col}-${vec.origen.fila}`;
                 const k2 = `${vec.destino.col}-${vec.destino.fila}`;
@@ -1094,6 +1193,8 @@
             const rectGrid = grid.getBoundingClientRect();
             svg.setAttribute('viewBox', `0 0 ${rectGrid.width} ${rectGrid.height}`);
             svg.innerHTML = '';
+
+            if (!vectorActivo) return;
 
             vectoresManuales.forEach(vec => {
                 const elA = document.getElementById(`celda-${vec.origen.col}-${vec.origen.fila}`);
@@ -1140,7 +1241,6 @@
             const cierreNum = regCierre ? formatearNumero(regCierre.numero) : '--';
             const fechaSig = obtenerFechaDiaSiguiente(fechaCanon);
 
-            // Buscar en segundo plano en el historial todas las veces que cierreNum cerró a las 07:00 PM
             const lista = datosLoteria[loteriaActual] || [];
             const fechasConMismoCierre = [];
             const vistasFechas = new Set();
@@ -1162,7 +1262,6 @@
                 }
             }
 
-            // Prioridad: día siguiente exacto de la fecha seleccionada; si no tiene registros, usar histórico de ese cierre
             const filas = HORAS_APERTURA.map(hObj => {
                 let regAp = obtenerSorteoFechaHora(fechaSig, hObj.hora);
                 if (!regAp && fechasConMismoCierre.length > 0) {
@@ -1248,7 +1347,7 @@
         }
 
         function renderizarGrillaFechas(columnasDatos) {
-            const estilos = obtenerEstilosPorCelda();
+            const estilos = obtenerEstilosPorCelda(columnasDatos);
 
             for (let c = 0; c < 3; c++) {
                 const listaEl = document.getElementById(`lista-col-${c}`);
@@ -1294,6 +1393,7 @@
         });
 
         window.addEventListener('DOMContentLoaded', () => {
+            actualizarBotonVectorUI();
             actualizarEstadoSeleccion();
             cargarHistoriales();
         });
