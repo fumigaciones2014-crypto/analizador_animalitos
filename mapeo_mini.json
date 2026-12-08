@@ -17704,5 +17704,17 @@
         "hora": "05:00 PM",
         "animal": "HIPOPOTAMO",
         "numero": "73"
+    },
+    {
+        "fecha": "2026-12-08",
+        "hora": "06:00 PM",
+        "animal": "CIEMPIES",
+        "numero": "03"
+    },
+    {
+        "fecha": "2026-12-08",
+        "hora": "07:00 PM",
+        "animal": "MURCIELAGO",
+        "numero": "80"
     }
 ]
