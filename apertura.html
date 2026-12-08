@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POR FECHA - APERTURA JARVIS</title>
+    <style>
+        :root {
+            --bg-principal: #0a0e17;
+            --bg-header: #020617;
+            --bg-panel: #111827;
+            --bg-celda: #162032;
+            --borde-panel: #26354d;
+            --texto-principal: #f8fafc;
+            --texto-muted: #94a3b8;
+            --acento-cyan: #00f0ff;
+            --acento-verde: #00ff88;
+            --acento-amarillo: #ffc107;
+            --acento-naranja: #ff6d00;
+            --acento-fucsia: #ff00cc;
+            --acento-rojo: #ff4d4d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto-principal);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- ENCABEZADO --- */
+        header {
+            background-color: var(--bg-header);
+            border-bottom: 2px solid var(--borde-panel);
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .titulo-principal {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--acento-amarillo);
+            letter-spacing: 1px;
+        }
+
+        .select-loteria {
+            background-color: var(--bg-panel);
+            color: var(--acento-cyan);
+            border: 1px solid var(--acento-cyan);
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-header {
+            padding: 9px 15px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+
+        .btn-header:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-limpiar {
+            background-color: #334155;
+            color: #ffffff;
+            border: 1px solid #64748b;
+        }
+
+        .btn-inicio {
+            background-color: var(--acento-naranja);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(255, 109, 0, 0.35);
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .contenedor-app {
+            width: 100%;
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex-grow: 1;
+        }
+
+        .barra-estado {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--borde-panel);
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.88rem;
+            color: var(--texto-muted);
+        }
+
+        .estado-seleccion {
+            color: var(--acento-verde);
+            font-weight: bold;
+        }
+
+        /* --- GRILLA SUPERIOR: 3 COLUMNAS DE FECHA + COLUMNA VECTOR AUTO --- */
+        .seccion-fechas-wrap {
+            position: relative;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--borde-panel);
+            border-radius: 10px;
+            padding: 12px;
+            overflow-x: auto;
+        }
+
+        .grid-principal {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(150px, 1fr)) minmax(190px, 0.85fr);
+            gap: 12px;
+            min-width: 680px;
+        }
+
+        #svg-vectores {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .columna-fecha,
+        .columna-vector-auto {
+            position: relative;
+            z-index: 2;
+            background-color: #0d1424;
+            border: 1px solid #24344d;
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .cabecera-columna {
+            background-color: #152238;
+            border: 1px solid #2c4163;
+            border-radius: 6px;
+            padding: 7px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: center;
+        }
+
+        .cabecera-titulo {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--acento-cyan);
+            letter-spacing: 0.5px;
+        }
+
+        .input-fecha {
+            width: 100%;
+            background-color: #090e1a;
+            color: #ffffff;
+            border: 1px solid #3b5278;
+            border-radius: 5px;
+            padding: 5px 7px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            text-align: center;
+            color-scheme: dark;
+        }
+
+        .subinfo-cierre {
+            font-size: 0.72rem;
+            color: var(--acento-amarillo);
+            font-weight: 700;
+            min-height: 16px;
+        }
+
+        .lista-numeros-hora {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .celda-numero {
+            position: relative;
+            height: 31px;
+            background-color: var(--bg-celda);
+            border: 1px solid #283a56;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--acento-verde);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .celda-numero:hover {
+            border-color: var(--acento-cyan);
+            transform: scale(1.02);
+        }
+
+        .celda-numero.vacio {
+            color: #64748b;
+            font-weight: 600;
+            cursor: default;
+        }
+
+        .celda-numero.vacio:hover {
+            border-color: #283a56;
+            transform: none;
+        }
+
+        .celda-numero.seleccion-activa {
+            outline: 2px solid #ffffff;
+            box-shadow: 0 0 14px rgba(255, 255, 255, 0.65);
+            z-index: 6;
+        }
+
+        .celda-numero.es-cierre-7pm {
+            border-bottom: 2px solid var(--acento-amarillo);
+        }
+
+        /* --- COLUMNA 4: VECTOR AUTO --- */
+        .cabecera-vector-auto {
+            background-color: #1f1433;
+            border: 1px solid #6b21a8;
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .cabecera-vector-auto .titulo-va {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #f472b6;
+        }
+
+        .cabecera-vector-auto .sub-va {
+            font-size: 0.72rem;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        .lista-vector-auto {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-top: 2px;
+        }
+
+        .item-vector-auto {
+            background-color: #161f33;
+            border-left: 4px solid var(--acento-fucsia);
+            border-top: 1px solid #293852;
+            border-right: 1px solid #293852;
+            border-bottom: 1px solid #293852;
+            border-radius: 6px;
+            padding: 7px 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .va-numero {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--acento-verde);
+        }
+
+        .va-detalle {
+            font-size: 0.74rem;
+            color: #cbd5e1;
+        }
+
+        .sin-datos-va {
+            color: var(--texto-muted);
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 18px 8px;
+        }
+
+        /* --- BLOQUE INFERIOR: APERTURA (FILAS 8, 9, 10, 11) --- */
+        .seccion-apertura {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--borde-panel);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .apertura-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .apertura-titulo {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--acento-verde);
+            letter-spacing: 0.6px;
+        }
+
+        .apertura-sub {
+            font-size: 0.78rem;
+            color: var(--texto-muted);
+        }
+
+        .grid-apertura {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .columna-apertura {
+            background-color: #0d1424;
+            border: 1px solid #24344d;
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .cabecera-apertura {
+            background-color: #132620;
+            border: 1px solid #1f513e;
+            border-radius: 6px;
+            padding: 6px 8px;
+            text-align: center;
+        }
+
+        .cabecera-apertura .ap-col-titulo {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--acento-verde);
+        }
+
+        .cabecera-apertura .ap-col-meta {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .fila-apertura-hora {
+            display: grid;
+            grid-template-columns: 32px 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .etiqueta-fila-hora {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--acento-amarillo);
+        }
+
+        .caja-apertura-num {
+            height: 32px;
+            background-color: var(--bg-celda);
+            border: 1px solid #2b3f5e;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--acento-cyan);
+        }
+
+        /* --- TOP 4 APERTURA --- */
+        .bloque-top4 {
+            background-color: #111b2e;
+            border: 1px solid #2c4366;
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .top4-label {
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: var(--acento-amarillo);
+            letter-spacing: 0.6px;
+        }
+
+        .top4-bolas {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chip-top4 {
+            background-color: #0b291d;
+            border: 1px solid var(--acento-verde);
+            color: var(--acento-verde);
+            border-radius: 6px;
+            padding: 5px 11px;
+            font-size: 0.92rem;
+            font-weight: 800;
+        }
+
+        .chip-top4 span {
+            color: #cbd5e1;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        /* --- NÚMEROS X CRUCE VECTOR MANUAL --- */
+        .bloque-manual {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--borde-panel);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .manual-titulo {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--acento-cyan);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .manual-hint {
+            font-size: 0.74rem;
+            color: var(--texto-muted);
+            font-weight: 500;
+        }
+
+        .area-vector-manual {
+            width: 100%;
+            min-height: 78px;
+            background-color: #090e1a;
+            color: #ffffff;
+            border: 1px solid #33486b;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.45;
+            resize: vertical;
+            outline: none;
+        }
+
+        .area-vector-manual:focus {
+            border-color: var(--acento-cyan);
+        }
+
+        @media (max-width: 768px) {
+            .grid-apertura {
+                grid-template-columns: 1fr;
+            }
+            .titulo-principal {
+                font-size: 1.15rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="titulo-principal">POR FECHA</div>
+            <select id="select-loteria" class="select-loteria" onchange="cambiarLoteria(this.value)">
+                <option value="lotto">Lotto Act</option>
+                <option value="gua">Guacharo</option>
+                <option value="mini">Guacharito</option>
+            </select>
+        </div>
+        <div class="header-actions">
+            <button class="btn-header btn-limpiar" onclick="limpiarTodo()">Limpiar Filtro</button>
+            <button class="btn-header btn-inicio" onclick="volverAlInicio()">Inicio</button>
+        </div>
+    </header>
+
+    <div class="contenedor-app">
+        <div class="barra-estado">
+            <div id="estado-seleccion" class="estado-seleccion">
+                Haz clic en un número de una columna y luego en otro de otra columna para trazar un vector.
+            </div>
+            <div id="estado-datos">Cargando historial...</div>
+        </div>
+
+        <!-- 3 COLUMNAS DE FECHA (08:00 AM a 07:00 PM) + 4TA COLUMNA VECTOR AUTO -->
+        <section class="seccion-fechas-wrap" id="seccion-fechas-wrap">
+            <div class="grid-principal" id="grid-principal">
+                <svg id="svg-vectores"></svg>
+
+                <!-- Columna Fecha #1 -->
+                <div class="columna-fecha" id="col-fecha-0">
+                    <div class="cabecera-columna">
+                        <div class="cabecera-titulo">FECHA #1</div>
+                        <input type="date" id="fecha-0" class="input-fecha" onchange="alCambiarFecha(0, this.value)">
+                        <div class="subinfo-cierre" id="cierre-info-0">Cierre 07:00 PM: --</div>
+                    </div>
+                    <div class="lista-numeros-hora" id="lista-col-0"></div>
+                </div>
+
+                <!-- Columna Fecha #2 -->
+                <div class="columna-fecha" id="col-fecha-1">
+                    <div class="cabecera-columna">
+                        <div class="cabecera-titulo">FECHA #2</div>
+                        <input type="date" id="fecha-1" class="input-fecha" onchange="alCambiarFecha(1, this.value)">
+                        <div class="subinfo-cierre" id="cierre-info-1">Cierre 07:00 PM: --</div>
+                    </div>
+                    <div class="lista-numeros-hora" id="lista-col-1"></div>
+                </div>
+
+                <!-- Columna Fecha #3 -->
+                <div class="columna-fecha" id="col-fecha-2">
+                    <div class="cabecera-columna">
+                        <div class="cabecera-titulo">FECHA #3</div>
+                        <input type="date" id="fecha-2" class="input-fecha" onchange="alCambiarFecha(2, this.value)">
+                        <div class="subinfo-cierre" id="cierre-info-2">Cierre 07:00 PM: --</div>
+                    </div>
+                    <div class="lista-numeros-hora" id="lista-col-2"></div>
+                </div>
+
+                <!-- Cuarta Columna: Vector Auto -->
+                <div class="columna-vector-auto" id="col-vector-auto">
+                    <div class="cabecera-vector-auto">
+                        <div class="titulo-va">VECTOR AUTO</div>
+                        <div class="sub-va" id="sub-vector-auto">Repite en ≥ 2 fechas (incl. inversos)</div>
+                    </div>
+                    <div class="lista-vector-auto" id="lista-vector-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN INFERIOR: APERTURA (FILAS 8, 9, 10, 11) + TOP 4 -->
+        <section class="seccion-apertura">
+            <div class="apertura-header-bar">
+                <div class="apertura-titulo">APERTURA</div>
+                <div class="apertura-sub" id="apertura-resumen-texto">
+                    Basado en el cierre (07:00 PM) de cada fecha → apertura del día siguiente (8=08:00 AM, 9=09:00 AM, 10=10:00 AM, 11=11:00 AM)
+                </div>
+            </div>
+
+            <div class="grid-apertura">
+                <!-- Apertura Fecha #1 -->
+                <div class="columna-apertura">
+                    <div class="cabecera-apertura">
+                        <div class="ap-col-titulo">APERTURA FECHA #1</div>
+                        <div class="ap-col-meta" id="ap-meta-0">Esperando cierre...</div>
+                    </div>
+                    <div id="ap-filas-0"></div>
+                </div>
+
+                <!-- Apertura Fecha #2 -->
+                <div class="columna-apertura">
+                    <div class="cabecera-apertura">
+                        <div class="ap-col-titulo">APERTURA FECHA #2</div>
+                        <div class="ap-col-meta" id="ap-meta-1">Esperando cierre...</div>
+                    </div>
+                    <div id="ap-filas-1"></div>
+                </div>
+
+                <!-- Apertura Fecha #3 -->
+                <div class="columna-apertura">
+                    <div class="cabecera-apertura">
+                        <div class="ap-col-titulo">APERTURA FECHA #3</div>
+                        <div class="ap-col-meta" id="ap-meta-2">Esperando cierre...</div>
+                    </div>
+                    <div id="ap-filas-2"></div>
+                </div>
+            </div>
+
+            <div class="bloque-top4">
+                <div class="top4-label">TOP 4:</div>
+                <div class="top4-bolas" id="top4-apertura-contenedor">
+                    <span style="color:#94a3b8; font-size:0.85rem;">Sin datos de apertura aún</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ESPACIO DE NÚMEROS POR CRUCE DE VECTOR MANUAL -->
+        <section class="bloque-manual">
+            <div class="manual-titulo">
+                <span>NUMEROS X CRUCE VECTOR MANUAL</span>
+                <span class="manual-hint">Autoguardado al enlazar vectores · También puedes editar manualmente</span>
+            </div>
+            <textarea
+                id="area-vector-manual"
+                class="area-vector-manual"
+                placeholder="Aquí se autoguardan los números y cruces de tus vectores manuales..."
+                oninput="guardarManualEnStorage()"
+            ></textarea>
+        </section>
+    </div>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN DE LOTERÍAS Y HORAS
+        // ==========================================
+        const CONFIG_LOTERIAS = {
+            lotto: { nombre: 'Lotto Act', maxNum: 36 },
+            gua:   { nombre: 'Guacharo', maxNum: 99 },
+            mini:  { nombre: 'Guacharito', maxNum: 75 }
+        };
+
+        // Jornada completa: 08:00 AM a 07:00 PM (12 sorteos)
+        const HORAS_JORNADA = [
+            "08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM",
+            "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM",
+            "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"
+        ];
+
+        // Filas 8, 9, 10, 11 de Apertura (08:00 AM a 11:00 AM)
+        const HORAS_APERTURA = [
+            { fila: 8,  hora: "08:00 AM" },
+            { fila: 9,  hora: "09:00 AM" },
+            { fila: 10, hora: "10:00 AM" },
+            { fila: 11, hora: "11:00 AM" }
+        ];
+
+        // Paleta de colores diferenciados para vectores manuales
+        const PALETA_VECTORES = [
+            { hex: "#00f0ff", bg: "rgba(0, 240, 255, 0.22)", txt: "#ffffff" },
+            { hex: "#ffeb3b", bg: "rgba(255, 235, 59, 0.22)", txt: "#fff59d" },
+            { hex: "#ff00cc", bg: "rgba(255, 0, 204, 0.22)", txt: "#ff80e5" },
+            { hex: "#ff6d00", bg: "rgba(255, 109, 0, 0.24)", txt: "#ffb74d" },
+            { hex: "#76ff03", bg: "rgba(118, 255, 3, 0.22)", txt: "#ccff90" },
+            { hex: "#40c4ff", bg: "rgba(64, 196, 255, 0.22)", txt: "#b3e5fc" },
+            { hex: "#ff5252", bg: "rgba(255, 82, 82, 0.22)",  txt: "#ff8a80" },
+            { hex: "#ea80fc", bg: "rgba(234, 128, 252, 0.22)", txt: "#f3e5f5" }
+        ];
+
+        let datosLoteria = { lotto: [], gua: [], mini: [] };
+        let loteriaActual = 'lotto';
+        let fechasSeleccionadas = ['', '', ''];
+        let primerNodoSeleccionado = null; // { col, fila, numero }
+        let vectoresManuales = []; // { id, origen: {col, fila, numero}, destino: {col, fila, numero}, colorIdx }
+        let mapaColorPorNumero = {}; // { "12": 0, "21": 0 ... } para mantener mismo color en mismos números / inversos
+
+        // ==========================================
+        // NAVEGACIÓN Y UTILIDADES
+        // ==========================================
+        function volverAlInicio() {
+            window.location.href = 'index.html';
+        }
+
+        function claveStorageManual() {
+            return `jarvis_vector_manual_${loteriaActual}`;
+        }
+
+        function guardarManualEnStorage() {
+            const area = document.getElementById('area-vector-manual');
+            localStorage.setItem(claveStorageManual(), area.value);
+        }
+
+        function cargarManualDesdeStorage() {
+            const area = document.getElementById('area-vector-manual');
+            area.value = localStorage.getItem(claveStorageManual()) || '';
+        }
+
+        function limpiarTodo() {
+            primerNodoSeleccionado = null;
+            vectoresManuales = [];
+            mapaColorPorNumero = {};
+            document.getElementById('area-vector-manual').value = '';
+            localStorage.removeItem(claveStorageManual());
+            actualizarEstadoSeleccion();
+            renderizarTodo();
+        }
+
+        function claveFechaCanon(fechaStr) {
+            if (!fechaStr) return '';
+            const s = fechaStr.toString().trim();
+            const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+            if (iso) {
+                return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+            }
+            const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+            if (dmy) {
+                return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+            }
+            return s;
+        }
+
+        function obtenerFechaDiaSiguiente(fechaCanon) {
+            if (!fechaCanon) return '';
+            const partes = fechaCanon.split('-');
+            if (partes.length !== 3) return '';
+            const y = parseInt(partes[0], 10);
+            const m = parseInt(partes[1], 10) - 1;
+            const d = parseInt(partes[2], 10);
+            const dt = new Date(y, m, d + 1);
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+
+        function normalizarHora(horaStr) {
+            if (!horaStr) return '';
+            const m = horaStr.toString().trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+            if (!m) return horaStr.toString().trim().toUpperCase();
+            const h = String(parseInt(m[1], 10)).padStart(2, '0');
+            const min = m[2];
+            const ampm = m[3].toUpperCase();
+            return `${h}:${min} ${ampm}`;
+        }
+
+        function formatearNumero(val) {
+            if (val === null || val === undefined || val === '') return '--';
+            const str = val.toString().trim();
+            if (str === '??') return '??';
+            if (/^\d+$/.test(str)) {
+                return parseInt(str, 10).toString().padStart(2, '0');
+            }
+            return str;
+        }
+
+        function obtenerInverso(numStr) {
+            if (!/^\d{2}$/.test(numStr)) return null;
+            const inv = numStr[1] + numStr[0];
+            return inv !== numStr ? inv : null;
+        }
+
+        // ==========================================
+        // CARGA DE DATOS JSON
+        // ==========================================
+        async function cargarHistoriales() {
+            const estadoDatos = document.getElementById('estado-datos');
+            try {
+                const [resLotto, resGua, resMini] = await Promise.all([
+                    fetch('mapeo_lotto.json', { cache: 'no-store' }).then(r => r.json()),
+                    fetch('mapeo_gua.json', { cache: 'no-store' }).then(r => r.json()),
+                    fetch('mapeo_mini.json', { cache: 'no-store' }).then(r => r.json())
+                ]);
+                datosLoteria.lotto = Array.isArray(resLotto) ? resLotto : [];
+                datosLoteria.gua   = Array.isArray(resGua) ? resGua : [];
+                datosLoteria.mini  = Array.isArray(resMini) ? resMini : [];
+
+                const params = new URLSearchParams(window.location.search);
+                const lotParam = (params.get('loteria') || '').toLowerCase();
+                if (CONFIG_LOTERIAS[lotParam]) {
+                    loteriaActual = lotParam;
+                    document.getElementById('select-loteria').value = lotParam;
+                }
+
+                inicializarFechasPorDefecto();
+                cargarManualDesdeStorage();
+                estadoDatos.innerText = `Historial cargado (${CONFIG_LOTERIAS[loteriaActual].nombre})`;
+                renderizarTodo();
+            } catch (err) {
+                console.error("Error cargando JSON:", err);
+                estadoDatos.innerText = "Error cargando archivos JSON locales.";
+            }
+        }
+
+        function inicializarFechasPorDefecto() {
+            const lista = datosLoteria[loteriaActual] || [];
+            const fechasUnicas = [];
+            const vistas = new Set();
+
+            // Ordenar fechas únicas de más reciente a más antigua o las últimas 3 disponibles
+            for (let i = lista.length - 1; i >= 0; i--) {
+                const fCanon = claveFechaCanon(lista[i].fecha);
+                if (fCanon && !vistas.has(fCanon)) {
+                    vistas.add(fCanon);
+                    fechasUnicas.push(fCanon);
+                }
+            }
+            fechasUnicas.sort((a, b) => b.localeCompare(a));
+
+            for (let c = 0; c < 3; c++) {
+                const fDef = fechasUnicas[c] || '';
+                fechasSeleccionadas[c] = fDef;
+                document.getElementById(`fecha-${c}`).value = fDef;
+            }
+        }
+
+        function cambiarLoteria(nuevaLoteria) {
+            if (!CONFIG_LOTERIAS[nuevaLoteria]) return;
+            loteriaActual = nuevaLoteria;
+            primerNodoSeleccionado = null;
+            vectoresManuales = [];
+            mapaColorPorNumero = {};
+            cargarManualDesdeStorage();
+            document.getElementById('estado-datos').innerText =
+                `Lotería: ${CONFIG_LOTERIAS[loteriaActual].nombre} (Máx: ${CONFIG_LOTERIAS[loteriaActual].maxNum})`;
+            actualizarEstadoSeleccion();
+            renderizarTodo();
+        }
+
+        function alCambiarFecha(colIndex, valorFecha) {
+            fechasSeleccionadas[colIndex] = claveFechaCanon(valorFecha);
+            primerNodoSeleccionado = null;
+            actualizarEstadoSeleccion();
+            renderizarTodo();
+        }
+
+        // ==========================================
+        // CONSULTA DE SORTEOS POR FECHA Y HORA
+        // ==========================================
+        function obtenerSorteoFechaHora(fechaCanon, horaObjetivo) {
+            if (!fechaCanon) return null;
+            const lista = datosLoteria[loteriaActual] || [];
+            const horaNorm = normalizarHora(horaObjetivo);
+
+            for (let i = lista.length - 1; i >= 0; i--) {
+                const reg = lista[i];
+                if (claveFechaCanon(reg.fecha) === fechaCanon && normalizarHora(reg.hora) === horaNorm) {
+                    return reg;
+                }
+            }
+            return null;
+        }
+
+        function obtenerColumnaJornada(fechaCanon) {
+            return HORAS_JORNADA.map((hora, idx) => {
+                const reg = obtenerSorteoFechaHora(fechaCanon, hora);
+                const numFmt = reg ? formatearNumero(reg.numero) : '--';
+                return {
+                    fila: idx,
+                    hora,
+                    numero: numFmt
+                };
+            });
+        }
+
+        // ==========================================
+        // CUARTA COLUMNA: VECTOR AUTO (REPETICIÓN + INVERSO)
+        // ==========================================
+        function calcularVectorAuto(columnasDatos) {
+            const maxNum = CONFIG_LOTERIAS[loteriaActual].maxNum;
+            // Por cada columna (0, 1, 2), recolectar números válidos dentro del rango de la lotería
+            const setsPorCol = columnasDatos.map(colItems => {
+                const s = new Set();
+                colItems.forEach(item => {
+                    if (/^\d+$/.test(item.numero)) {
+                        const nInt = parseInt(item.numero, 10);
+                        if (nInt >= 0 && nInt <= maxNum) {
+                            s.add(nInt.toString().padStart(2, '0'));
+                        }
+                    }
+                });
+                return s;
+            });
+
+            // Reunir todos los números candidatos presentes en las 3 columnas
+            const candidatos = new Set();
+            setsPorCol.forEach(s => s.forEach(num => candidatos.add(num)));
+
+            const hallazgos = [];
+
+            candidatos.forEach(num => {
+                const inv = obtenerInverso(num);
+                const invValido = inv && parseInt(inv, 10) <= maxNum;
+
+                const columnasCoincidentes = [];
+                let repeticionesExactas = 0;
+                let repeticionesInverso = 0;
+
+                for (let c = 0; c < 3; c++) {
+                    const tieneExacto = setsPorCol[c].has(num);
+                    const tieneInv = invValido && setsPorCol[c].has(inv);
+
+                    if (tieneExacto || tieneInv) {
+                        columnasCoincidentes.push(c + 1);
+                        if (tieneExacto) repeticionesExactas++;
+                        if (tieneInv) repeticionesInverso++;
+                    }
+                }
+
+                // Se muestra si aparece en al menos 2 columnas (exacto o inverso)
+                if (columnasCoincidentes.length >= 2) {
+                    hallazgos.push({
+                        numero: num,
+                        inverso: invValido ? inv : null,
+                        columnas: columnasCoincidentes,
+                        totalCols: columnasCoincidentes.length,
+                        peso: repeticionesExactas * 2 + repeticionesInverso
+                    });
+                }
+            });
+
+            hallazgos.sort((a, b) => {
+                if (b.totalCols !== a.totalCols) return b.totalCols - a.totalCols;
+                if (b.peso !== a.peso) return b.peso - a.peso;
+                return parseInt(a.numero, 10) - parseInt(b.numero, 10);
+            });
+
+            return hallazgos;
+        }
+
+        function renderizarVectorAuto(columnasDatos) {
+            const contenedor = document.getElementById('lista-vector-auto');
+            const hallazgos = calcularVectorAuto(columnasDatos);
+
+            if (hallazgos.length === 0) {
+                contenedor.innerHTML = `<div class="sin-datos-va">Sin repeticiones ni inversos en ≥ 2 fechas</div>`;
+                return;
+            }
+
+            contenedor.innerHTML = hallazgos.map(h => {
+                const invTexto = h.inverso ? ` · Inv: <b>${h.inverso}</b>` : '';
+                return `
+                    <div class="item-vector-auto">
+                        <div class="va-numero">[${h.numero}]${h.inverso ? ` ↔ [${h.inverso}]` : ''}</div>
+                        <div class="va-detalle">Cols: ${h.columnas.join(', ')}${invTexto}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // VECTORES MANUALES CON COLORES Y AUTOGUARDADO
+        // ==========================================
+        function obtenerColorParaNumero(numStr) {
+            if (mapaColorPorNumero[numStr] !== undefined) {
+                return mapaColorPorNumero[numStr];
+            }
+            const inv = obtenerInverso(numStr);
+            if (inv && mapaColorPorNumero[inv] !== undefined) {
+                mapaColorPorNumero[numStr] = mapaColorPorNumero[inv];
+                return mapaColorPorNumero[inv];
+            }
+            const nuevoIdx = Object.keys(mapaColorPorNumero).length % PALETA_VECTORES.length;
+            mapaColorPorNumero[numStr] = nuevoIdx;
+            if (inv) {
+                mapaColorPorNumero[inv] = nuevoIdx;
+            }
+            return nuevoIdx;
+        }
+
+        function actualizarEstadoSeleccion() {
+            const el = document.getElementById('estado-seleccion');
+            if (!primerNodoSeleccionado) {
+                el.innerText = "Haz clic en un número de una columna y luego en otro de otra columna para trazar un vector.";
+            } else {
+                el.innerText = `Origen [${primerNodoSeleccionado.numero}] en Col #${primerNodoSeleccionado.col + 1} → Selecciona el destino en otra columna.`;
+            }
+        }
+
+        function manejarClickCelda(col, fila, numero) {
+            if (!/^\d+$/.test(numero)) return;
+
+            if (!primerNodoSeleccionado) {
+                primerNodoSeleccionado = { col, fila, numero };
+                actualizarEstadoSeleccion();
+                renderizarGrillaFechas(obtenerDatosTresColumnas());
+                return;
+            }
+
+            // Si hace clic en la misma celda, deselecciona
+            if (primerNodoSeleccionado.col === col && primerNodoSeleccionado.fila === fila) {
+                primerNodoSeleccionado = null;
+                actualizarEstadoSeleccion();
+                renderizarGrillaFechas(obtenerDatosTresColumnas());
+                return;
+            }
+
+            // Si hace clic en la misma columna, actualiza el origen
+            if (primerNodoSeleccionado.col === col) {
+                primerNodoSeleccionado = { col, fila, numero };
+                actualizarEstadoSeleccion();
+                renderizarGrillaFechas(obtenerDatosTresColumnas());
+                return;
+            }
+
+            const origen = primerNodoSeleccionado;
+            const destino = { col, fila, numero };
+            const colorIdx = obtenerColorParaNumero(origen.numero);
+            obtenerColorParaNumero(destino.numero);
+
+            const idPar = `${origen.col}-${origen.fila}_${destino.col}-${destino.fila}`;
+            const idReverso = `${destino.col}-${destino.fila}_${origen.col}-${origen.fila}`;
+            const existeIdx = vectoresManuales.findIndex(v => v.id === idPar || v.id === idReverso);
+
+            if (existeIdx >= 0) {
+                vectoresManuales.splice(existeIdx, 1);
+            } else {
+                vectoresManuales.push({
+                    id: idPar,
+                    origen,
+                    destino,
+                    colorIdx
+                });
+                autoguardarCruceManual(origen, destino);
+            }
+
+            primerNodoSeleccionado = null;
+            actualizarEstadoSeleccion();
+            renderizarGrillaFechas(obtenerDatosTresColumnas());
+        }
+
+        function autoguardarCruceManual(origen, destino) {
+            const area = document.getElementById('area-vector-manual');
+            const actual = area.value.trim();
+            const parTexto = `[${origen.numero}] ↔ [${destino.numero}] (C${origen.col + 1}→C${destino.col + 1})`;
+
+            const tokensExistentes = actual
+                ? actual.split(/\s*\|\s*|\n+/).map(t => t.trim()).filter(Boolean)
+                : [];
+
+            if (!tokensExistentes.includes(parTexto)) {
+                tokensExistentes.push(parTexto);
+            }
+
+            area.value = tokensExistentes.join(' | ');
+            guardarManualEnStorage();
+        }
+
+        function obtenerEstilosPorCelda() {
+            const estilos = new Map(); // "col-fila" -> { colorIdx, esSeleccion }
+
+            vectoresManuales.forEach(vec => {
+                const k1 = `${vec.origen.col}-${vec.origen.fila}`;
+                const k2 = `${vec.destino.col}-${vec.destino.fila}`;
+                estilos.set(k1, { colorIdx: vec.colorIdx, esSeleccion: false });
+                estilos.set(k2, { colorIdx: vec.colorIdx, esSeleccion: false });
+            });
+
+            if (primerNodoSeleccionado) {
+                const kSel = `${primerNodoSeleccionado.col}-${primerNodoSeleccionado.fila}`;
+                const cIdx = obtenerColorParaNumero(primerNodoSeleccionado.numero);
+                estilos.set(kSel, { colorIdx: cIdx, esSeleccion: true });
+            }
+
+            return estilos;
+        }
+
+        function dibujarLineasSVG() {
+            const svg = document.getElementById('svg-vectores');
+            const grid = document.getElementById('grid-principal');
+            if (!svg || !grid) return;
+
+            const rectGrid = grid.getBoundingClientRect();
+            svg.setAttribute('viewBox', `0 0 ${rectGrid.width} ${rectGrid.height}`);
+            svg.innerHTML = '';
+
+            vectoresManuales.forEach(vec => {
+                const elA = document.getElementById(`celda-${vec.origen.col}-${vec.origen.fila}`);
+                const elB = document.getElementById(`celda-${vec.destino.col}-${vec.destino.fila}`);
+                if (!elA || !elB) return;
+
+                const rA = elA.getBoundingClientRect();
+                const rB = elB.getBoundingClientRect();
+
+                const x1 = (rA.left + rA.right) / 2 - rectGrid.left;
+                const y1 = (rA.top + rA.bottom) / 2 - rectGrid.top;
+                const x2 = (rB.left + rB.right) / 2 - rectGrid.left;
+                const y2 = (rB.top + rB.bottom) / 2 - rectGrid.top;
+
+                const colorHex = PALETA_VECTORES[vec.colorIdx % PALETA_VECTORES.length].hex;
+
+                const linea = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                linea.setAttribute('x1', x1);
+                linea.setAttribute('y1', y1);
+                linea.setAttribute('x2', x2);
+                linea.setAttribute('y2', y2);
+                linea.setAttribute('stroke', colorHex);
+                linea.setAttribute('stroke-width', '2.5');
+                linea.setAttribute('stroke-dasharray', '5,3');
+                linea.setAttribute('opacity', '0.88');
+                svg.appendChild(linea);
+            });
+        }
+
+        // ==========================================
+        // BLOQUE INFERIOR: APERTURA POR CIERRE (07:00 PM) + TOP 4
+        // ==========================================
+        function calcularAperturaPorCierre(fechaCanon) {
+            if (!fechaCanon) {
+                return {
+                    cierreNum: '--',
+                    fechaApertura: '',
+                    coincidenciasCierre: 0,
+                    filas: HORAS_APERTURA.map(h => ({ fila: h.fila, hora: h.hora, numero: '--' }))
+                };
+            }
+
+            const regCierre = obtenerSorteoFechaHora(fechaCanon, "07:00 PM");
+            const cierreNum = regCierre ? formatearNumero(regCierre.numero) : '--';
+            const fechaSig = obtenerFechaDiaSiguiente(fechaCanon);
+
+            // Buscar en segundo plano en el historial todas las veces que cierreNum cerró a las 07:00 PM
+            const lista = datosLoteria[loteriaActual] || [];
+            const fechasConMismoCierre = [];
+            const vistasFechas = new Set();
+
+            if (/^\d+$/.test(cierreNum)) {
+                const cierreInt = parseInt(cierreNum, 10);
+                for (let i = lista.length - 1; i >= 0; i--) {
+                    const reg = lista[i];
+                    if (normalizarHora(reg.hora) === "07:00 PM" && /^\d+$/.test((reg.numero ?? '').toString().trim())) {
+                        if (parseInt(reg.numero, 10) === cierreInt) {
+                            const fC = claveFechaCanon(reg.fecha);
+                            const fSigCand = obtenerFechaDiaSiguiente(fC);
+                            if (fSigCand && !vistasFechas.has(fSigCand)) {
+                                vistasFechas.add(fSigCand);
+                                fechasConMismoCierre.push(fSigCand);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Prioridad: día siguiente exacto de la fecha seleccionada; si no tiene registros, usar histórico de ese cierre
+            const filas = HORAS_APERTURA.map(hObj => {
+                let regAp = obtenerSorteoFechaHora(fechaSig, hObj.hora);
+                if (!regAp && fechasConMismoCierre.length > 0) {
+                    for (const fCand of fechasConMismoCierre) {
+                        const candReg = obtenerSorteoFechaHora(fCand, hObj.hora);
+                        if (candReg && /^\d+$/.test((candReg.numero ?? '').toString().trim())) {
+                            regAp = candReg;
+                            break;
+                        }
+                    }
+                }
+                return {
+                    fila: hObj.fila,
+                    hora: hObj.hora,
+                    numero: regAp ? formatearNumero(regAp.numero) : '--'
+                };
+            });
+
+            return {
+                cierreNum,
+                fechaApertura: fechaSig,
+                coincidenciasCierre: fechasConMismoCierre.length,
+                filas
+            };
+        }
+
+        function renderizarAperturaYTop4() {
+            const conteoTotal = {};
+            const datosAperturaCols = [];
+
+            for (let c = 0; c < 3; c++) {
+                const ap = calcularAperturaPorCierre(fechasSeleccionadas[c]);
+                datosAperturaCols.push(ap);
+
+                document.getElementById(`cierre-info-${c}`).innerText = `Cierre 07:00 PM: ${ap.cierreNum}`;
+
+                const metaEl = document.getElementById(`ap-meta-${c}`);
+                if (!fechasSeleccionadas[c]) {
+                    metaEl.innerText = "Sin fecha seleccionada";
+                } else {
+                    metaEl.innerText = `Cierre [${ap.cierreNum}] → Día sig: ${ap.fechaApertura || '--'} (${ap.coincidenciasCierre} hist.)`;
+                }
+
+                const filasCont = document.getElementById(`ap-filas-${c}`);
+                filasCont.innerHTML = ap.filas.map(fItem => {
+                    if (/^\d+$/.test(fItem.numero)) {
+                        const nKey = parseInt(fItem.numero, 10).toString().padStart(2, '0');
+                        conteoTotal[nKey] = (conteoTotal[nKey] || 0) + 1;
+                    }
+                    return `
+                        <div class="fila-apertura-hora">
+                            <div class="etiqueta-fila-hora">${fItem.fila}</div>
+                            <div class="caja-apertura-num">${fItem.numero}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const top4 = Object.entries(conteoTotal)
+                .sort((a, b) => b[1] - a[1] || parseInt(a[0], 10) - parseInt(b[0], 10))
+                .slice(0, 4);
+
+            const top4Cont = document.getElementById('top4-apertura-contenedor');
+            if (top4.length === 0) {
+                top4Cont.innerHTML = `<span style="color:#94a3b8; font-size:0.85rem;">Sin números numéricos en apertura</span>`;
+                return;
+            }
+
+            top4Cont.innerHTML = top4.map(([num, veces]) => `
+                <div class="chip-top4">[${num}]<span>×${veces}</span></div>
+            `).join('');
+        }
+
+        // ==========================================
+        // RENDER GENERAL
+        // ==========================================
+        function obtenerDatosTresColumnas() {
+            return [
+                obtenerColumnaJornada(fechasSeleccionadas[0]),
+                obtenerColumnaJornada(fechasSeleccionadas[1]),
+                obtenerColumnaJornada(fechasSeleccionadas[2])
+            ];
+        }
+
+        function renderizarGrillaFechas(columnasDatos) {
+            const estilos = obtenerEstilosPorCelda();
+
+            for (let c = 0; c < 3; c++) {
+                const listaEl = document.getElementById(`lista-col-${c}`);
+                const items = columnasDatos[c];
+
+                listaEl.innerHTML = items.map(item => {
+                    const esValido = /^\d+$/.test(item.numero);
+                    const clave = `${c}-${item.fila}`;
+                    const est = estilos.get(clave);
+                    const esCierre = item.fila === items.length - 1;
+
+                    let estiloInline = '';
+                    let clases = ['celda-numero'];
+                    if (!esValido) clases.push('vacio');
+                    if (esCierre) clases.push('es-cierre-7pm');
+
+                    if (est) {
+                        const pal = PALETA_VECTORES[est.colorIdx % PALETA_VECTORES.length];
+                        estiloInline = `style="background-color:${pal.bg}; border-color:${pal.hex}; color:${pal.txt};"`;
+                        if (est.esSeleccion) clases.push('seleccion-activa');
+                    }
+
+                    const handler = esValido
+                        ? `onclick="manejarClickCelda(${c}, ${item.fila}, '${item.numero}')"`
+                        : '';
+
+                    return `<div id="celda-${c}-${item.fila}" class="${clases.join(' ')}" ${estiloInline} ${handler}>${item.numero}</div>`;
+                }).join('');
+            }
+
+            requestAnimationFrame(dibujarLineasSVG);
+        }
+
+        function renderizarTodo() {
+            const columnasDatos = obtenerDatosTresColumnas();
+            renderizarGrillaFechas(columnasDatos);
+            renderizarVectorAuto(columnasDatos);
+            renderizarAperturaYTop4();
+        }
+
+        window.addEventListener('resize', () => {
+            requestAnimationFrame(dibujarLineasSVG);
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            actualizarEstadoSeleccion();
+            cargarHistoriales();
+        });
+    </script>
+</body>
+</html>
