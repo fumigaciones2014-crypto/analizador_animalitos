@@ -317,9 +317,10 @@
                 </div>
 
                 <div class="toolbar">
-                    <select id="select-filtro" onchange="aplicarFiltros()">
+                    <select id="select-filtro" onchange="manejarCambioSelectorFiltro()">
                         <option value="reciente">Más Recientes</option>
                         <option value="numero">Ordenar por Número</option>
+                        <option value="fecha">Por Fecha</option>
                         <option value="global">Global (Cruces)</option>
                     </select>
                     <input type="text" id="input-buscar" placeholder="N° (ej: 20) o Animal..." oninput="aplicarFiltros()">
@@ -910,6 +911,79 @@
             }
         }
 
+        function manejarCambioSelectorFiltro() {
+            const orden = document.getElementById('select-filtro').value;
+            const inputBuscar = document.getElementById('input-buscar');
+            if (orden === 'fecha') {
+                inputBuscar.placeholder = "Fecha (ej: 07-11 o 07-11-2026)...";
+            } else {
+                inputBuscar.placeholder = "N° (ej: 20) o Animal...";
+            }
+            aplicarFiltros();
+        }
+
+        function normalizarPatronesFecha(fechaStr) {
+            if (!fechaStr) return [];
+            const s = fechaStr.toString().trim().replace(/\//g, '-');
+            const variantes = new Set([s]);
+
+            const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+            if (iso) {
+                const y = iso[1];
+                const m2 = iso[2].padStart(2, '0');
+                const d2 = iso[3].padStart(2, '0');
+                const m1 = parseInt(iso[2], 10).toString();
+                const d1 = parseInt(iso[3], 10).toString();
+                variantes.add(`${y}-${m2}-${d2}`);
+                variantes.add(`${d2}-${m2}-${y}`);
+                variantes.add(`${d2}-${m2}`);
+                variantes.add(`${m2}-${d2}`);
+                variantes.add(`${d1}-${m1}`);
+                variantes.add(`${m1}-${d1}`);
+            }
+
+            const dmy = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+            if (dmy) {
+                const d2 = dmy[1].padStart(2, '0');
+                const m2 = dmy[2].padStart(2, '0');
+                const y = dmy[3];
+                const d1 = parseInt(dmy[1], 10).toString();
+                const m1 = parseInt(dmy[2], 10).toString();
+                variantes.add(`${d2}-${m2}-${y}`);
+                variantes.add(`${y}-${m2}-${d2}`);
+                variantes.add(`${d2}-${m2}`);
+                variantes.add(`${m2}-${d2}`);
+                variantes.add(`${d1}-${m1}`);
+                variantes.add(`${m1}-${d1}`);
+            }
+
+            const dm = s.match(/^(\d{1,2})-(\d{1,2})$/);
+            if (dm) {
+                const p1_2 = dm[1].padStart(2, '0');
+                const p2_2 = dm[2].padStart(2, '0');
+                const p1_1 = parseInt(dm[1], 10).toString();
+                const p2_1 = parseInt(dm[2], 10).toString();
+                variantes.add(`${p1_2}-${p2_2}`);
+                variantes.add(`${p2_2}-${p1_2}`);
+                variantes.add(`${p1_1}-${p2_1}`);
+                variantes.add(`${p2_1}-${p1_1}`);
+            }
+
+            return Array.from(variantes);
+        }
+
+        function coincideFechaRegistro(fechaRegistro, consultaFecha) {
+            const q = (consultaFecha || '').trim().replace(/\//g, '-');
+            if (!q) return true;
+            const variantesReg = normalizarPatronesFecha(fechaRegistro);
+            const variantesQuery = normalizarPatronesFecha(q);
+
+            if (variantesReg.some(vr => variantesQuery.includes(vr))) {
+                return true;
+            }
+            return (fechaRegistro || '').toString().trim().toUpperCase().includes(q.toUpperCase());
+        }
+
         function parsearCriteriosBusqueda(textoBusqueda) {
             const partes = textoBusqueda
                 .split(',')
@@ -1369,6 +1443,36 @@
 
             actualizarResumenApertura([], null);
 
+            if (orden === 'fecha') {
+                const rawTokens = textoBusqueda.split(',').map(p => p.trim()).filter(Boolean);
+                const consultaFecha = rawTokens.length > 0 ? rawTokens[0] : '';
+                const subCriterios = parsearCriteriosBusqueda(rawTokens.slice(1).join(','));
+                criteriosActivos = subCriterios;
+
+                const fuenteLot = loteriaActual === 'lotto' ? datosLotto : (loteriaActual === 'gua' ? datosGuacharo : datosMini);
+                const jornadasFuente = indexarJornadasPorFecha(fuenteLot);
+
+                const filtradosFecha = [];
+                fuenteLot.forEach(reg => {
+                    if (!coincideFechaRegistro(reg.fecha, consultaFecha)) return;
+                    if (subCriterios.partes.length > 0 && !coincideRegistroConCriterios(reg, subCriterios)) return;
+
+                    const fKey = claveFechaCanon(reg.fecha);
+                    const jDia = jornadasFuente.get(fKey);
+                    filtradosFecha.push({
+                        data: reg,
+                        esVecindario: false,
+                        enCurso: jDia ? jDia.enCurso : false,
+                        origen: loteriaActual
+                    });
+                });
+
+                filtradosFecha.sort((a, b) => timestampRegistro(b.data) - timestampRegistro(a.data));
+                datosFiltradosActuales = filtradosFecha;
+                renderizarTabla(filtradosFecha, loteriaActual);
+                return;
+            }
+
             if (orden === 'global') {
                 let resultadosGlobales = [];
                 const loterias = [
@@ -1471,6 +1575,7 @@
         function limpiarFiltros() {
             document.getElementById('input-buscar').value = '';
             document.getElementById('select-filtro').value = 'reciente';
+            document.getElementById('input-buscar').placeholder = "N° (ej: 20) o Animal...";
             filtroAperturaActivo = false;
             document.getElementById('btn-apertura').classList.remove('btn-apertura-activa');
             aplicarFiltros();
