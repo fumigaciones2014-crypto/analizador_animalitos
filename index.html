@@ -105,8 +105,11 @@
         
         .table-container { flex-grow: 1; overflow-y: auto; background-color: var(--bg-tabla); margin-bottom: 10px; }
         table { width: 100%; border-collapse: collapse; text-align: center; }
-        th { background-color: #111; padding: 12px; position: sticky; top: 0; font-size: 0.9rem; }
+        th { background-color: #111; padding: 12px; position: sticky; top: 0; font-size: 0.9rem; z-index: 2; }
         td { padding: 10px; border-bottom: 1px solid #333; }
+        tr.separador-fecha-dia td {
+            border-bottom: 2px dashed #3b82f6;
+        }
         .num-verde { color: var(--text-verde); font-weight: bold; }
         .btn-ver { padding: 5px 15px; background-color: var(--btn-gris); border: none; border-radius: 4px; color: white; cursor: pointer; }
         
@@ -1202,9 +1205,23 @@
                 return;
             }
 
-            datosAMostrar.forEach(item => {
+            datosAMostrar.forEach((item, idx) => {
                 const registro = item.data || item; 
                 const tr = document.createElement('tr');
+                const fechaActualKey = claveFechaCanon(registro.fecha);
+                const origenActual = item.origen || loteriaActual;
+
+                if (idx < datosAMostrar.length - 1) {
+                    const sigItem = datosAMostrar[idx + 1];
+                    const sigReg = sigItem.data || sigItem;
+                    const sigFechaKey = claveFechaCanon(sigReg.fecha);
+                    const sigOrigen = sigItem.origen || loteriaActual;
+
+                    if (fechaActualKey !== sigFechaKey || (loteriaOrigen === 'global' && origenActual !== sigOrigen)) {
+                        tr.classList.add('separador-fecha-dia');
+                    }
+                }
+
                 const fechaParts = registro.fecha.split('-');
                 const fechaCorta = fechaParts.length === 3
                     ? (fechaParts[0].length === 4 ? `${fechaParts[2]}-${fechaParts[1]}` : `${fechaParts[0]}-${fechaParts[1]}`)
