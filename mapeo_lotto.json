@@ -17704,5 +17704,17 @@
         "hora": "04:00 PM",
         "animal": "PAVO",
         "numero": "17"
+    },
+    {
+        "fecha": "2026-12-08",
+        "hora": "05:00 PM",
+        "animal": "ALACRAN",
+        "numero": "04"
+    },
+    {
+        "fecha": "2026-12-08",
+        "hora": "06:00 PM",
+        "animal": "IGUANA",
+        "numero": "24"
     }
 ]
