@@ -373,6 +373,7 @@
             <button class="btn-menu bg-amarillo" onclick="window.location.href='atrasados.html'">Atrasados</button>
             <button class="btn-menu bg-naranja" onclick="window.location.href='funcion7.html'">Ruleta x N°</button>
             <button class="btn-menu bg-naranja" onclick="window.location.href='funcion8.html'">Ruleta x N° 2</button>
+            <button class="btn-menu bg-naranja" onclick="abrirPorFecha()">Por Fecha</button>
             
             <div id="caja-suerte-fija">
                 <h3>🍀 TU SUERTE VIGENTE</h3>
@@ -463,6 +464,14 @@
         const HORAS_JORNADA_MIN = 8 * 60;      // 08:00 AM
         const HORAS_JORNADA_MAX = 19 * 60;     // 07:00 PM
         const HORA_CIERRE_MIN = 19 * 60;       // 07:00 PM
+
+        // ==========================================
+        // NAVEGACIÓN A MÓDULO APERTURA POR FECHA
+        // ==========================================
+        function abrirPorFecha() {
+            const lotParam = encodeURIComponent(loteriaActual || 'lotto');
+            window.location.href = `apertura.html?loteria=${lotParam}`;
+        }
 
         // ==========================================
         // UTILIDAD COPIAR PAGO MÓVIL
