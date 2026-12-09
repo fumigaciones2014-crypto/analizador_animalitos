@@ -433,6 +433,25 @@
             font-size: 0.95rem;
             font-weight: 800;
             color: var(--acento-cyan);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .caja-apertura-num:hover {
+            border-color: var(--acento-cyan);
+            transform: scale(1.01);
+        }
+
+        .caja-apertura-num.vacio {
+            color: #64748b;
+            font-weight: 600;
+            cursor: default;
+        }
+
+        .caja-apertura-num.vacio:hover {
+            border-color: #2b3f5e;
+            transform: none;
         }
 
         /* --- TOP 4 APERTURA --- */
@@ -472,6 +491,12 @@
             font-weight: 800;
         }
 
+        .chip-top4.dia-siguiente {
+            background-color: #1c1633;
+            border: 1px solid #c084fc;
+            color: #e9d5ff;
+        }
+
         .chip-top4 span {
             color: #cbd5e1;
             font-size: 0.75rem;
@@ -479,56 +504,77 @@
             margin-left: 4px;
         }
 
-        /* --- NÚMEROS X CRUCE VECTOR MANUAL --- */
-        .bloque-manual {
+        /* --- MATRIZ DÍA SIGUIENTE (#1.1, #2.1, #3.1) --- */
+        .bloque-dia-siguiente {
             background-color: var(--bg-panel);
             border: 1px solid var(--borde-panel);
             border-radius: 10px;
             padding: 12px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 12px;
         }
 
-        .manual-titulo {
-            font-size: 0.9rem;
-            font-weight: 800;
-            color: var(--acento-cyan);
-            letter-spacing: 0.5px;
+        .dia-sig-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 10px;
             flex-wrap: wrap;
-            gap: 8px;
         }
 
-        .manual-hint {
-            font-size: 0.74rem;
+        .dia-sig-titulo {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #f472b6;
+            letter-spacing: 0.6px;
+        }
+
+        .dia-sig-sub {
+            font-size: 0.78rem;
             color: var(--texto-muted);
-            font-weight: 500;
         }
 
-        .area-vector-manual {
-            width: 100%;
-            min-height: 78px;
-            background-color: #090e1a;
-            color: #ffffff;
-            border: 1px solid #33486b;
+        .grid-dia-siguiente {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .columna-dia-sig {
+            background-color: #0d1424;
+            border: 1px solid #24344d;
             border-radius: 8px;
-            padding: 10px 12px;
-            font-size: 0.95rem;
-            font-weight: 700;
-            line-height: 1.45;
-            resize: vertical;
-            outline: none;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
-        .area-vector-manual:focus {
-            border-color: var(--acento-cyan);
+        .cabecera-dia-sig {
+            background-color: #1d1630;
+            border: 1px solid #4c2d73;
+            border-radius: 6px;
+            padding: 7px 8px;
+            text-align: center;
+        }
+
+        .cabecera-dia-sig .titulo-ds {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #e879f9;
+        }
+
+        .cabecera-dia-sig .fecha-ds {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--acento-amarillo);
+            margin-top: 3px;
         }
 
         @media (max-width: 768px) {
-            .grid-apertura {
+            .grid-apertura,
+            .grid-dia-siguiente {
                 grid-template-columns: 1fr;
             }
             .titulo-principal {
@@ -558,7 +604,7 @@
     <div class="contenedor-app">
         <div class="barra-estado">
             <div id="estado-seleccion" class="estado-seleccion">
-                Haz clic en un número de una columna y luego en otro de otra columna para trazar un vector.
+                Modo Vector ON: haz clic en un número de una columna y luego en otro de otra columna para trazar un vector.
             </div>
             <div id="estado-datos">Cargando historial...</div>
         </div>
@@ -609,12 +655,12 @@
             </div>
         </section>
 
-        <!-- SECCIÓN INFERIOR: APERTURA (FILAS 8, 9, 10, 11) + TOP 4 -->
+        <!-- SECCIÓN INFERIOR: APERTURA (FILAS 8, 9, 10, 11) + TOP 4 APERTURA -->
         <section class="seccion-apertura">
             <div class="apertura-header-bar">
                 <div class="apertura-titulo">APERTURA</div>
                 <div class="apertura-sub" id="apertura-resumen-texto">
-                    Basado en el cierre (07:00 PM) de cada fecha → apertura del día siguiente (8=08:00 AM, 9=09:00 AM, 10=10:00 AM, 11=11:00 AM)
+                    Clic en cualquier número de apertura para marcar coincidencias en las demás filas · 8=08:00 AM, 9=09:00 AM, 10=10:00 AM, 11=11:00 AM
                 </div>
             </div>
 
@@ -648,25 +694,55 @@
             </div>
 
             <div class="bloque-top4">
-                <div class="top4-label">TOP 4:</div>
+                <div class="top4-label">TOP 4 APERTURA (12 NÚMEROS):</div>
                 <div class="top4-bolas" id="top4-apertura-contenedor">
                     <span style="color:#94a3b8; font-size:0.85rem;">Sin datos de apertura aún</span>
                 </div>
             </div>
         </section>
 
-        <!-- ESPACIO DE NÚMEROS POR CRUCE DE VECTOR MANUAL -->
-        <section class="bloque-manual">
-            <div class="manual-titulo">
-                <span>NUMEROS X CRUCE VECTOR MANUAL</span>
-                <span class="manual-hint">Autoguardado al enlazar vectores · También puedes editar manualmente</span>
+        <!-- MATRIZ DÍA SIGUIENTE (#1.1, #2.1, #3.1) + TOP 4 DÍA SIGUIENTE (36 NÚMEROS) -->
+        <section class="bloque-dia-siguiente">
+            <div class="dia-sig-header">
+                <div class="dia-sig-titulo">JORNADA DÍA SIGUIENTE (#1.1 · #2.1 · #3.1)</div>
+                <div class="dia-sig-sub">08:00 AM a 07:00 PM de cada día posterior al cierre · TOP 4 sobre los 36 sorteos</div>
             </div>
-            <textarea
-                id="area-vector-manual"
-                class="area-vector-manual"
-                placeholder="Aquí se autoguardan los números y cruces de tus vectores manuales..."
-                oninput="guardarManualEnStorage()"
-            ></textarea>
+
+            <div class="grid-dia-siguiente">
+                <!-- Columna #1.1 -->
+                <div class="columna-dia-sig">
+                    <div class="cabecera-dia-sig">
+                        <div class="titulo-ds">FECHA #1.1</div>
+                        <div class="fecha-ds" id="fecha-ds-0">--/--/----</div>
+                    </div>
+                    <div class="lista-numeros-hora" id="lista-ds-0"></div>
+                </div>
+
+                <!-- Columna #2.1 -->
+                <div class="columna-dia-sig">
+                    <div class="cabecera-dia-sig">
+                        <div class="titulo-ds">FECHA #2.1</div>
+                        <div class="fecha-ds" id="fecha-ds-1">--/--/----</div>
+                    </div>
+                    <div class="lista-numeros-hora" id="lista-ds-1"></div>
+                </div>
+
+                <!-- Columna #3.1 -->
+                <div class="columna-dia-sig">
+                    <div class="cabecera-dia-sig">
+                        <div class="titulo-ds">FECHA #3.1</div>
+                        <div class="fecha-ds" id="fecha-ds-2">--/--/----</div>
+                    </div>
+                    <div class="lista-numeros-hora" id="lista-ds-2"></div>
+                </div>
+            </div>
+
+            <div class="bloque-top4">
+                <div class="top4-label">TOP 4 DÍA SIGUIENTE (36 NÚMEROS):</div>
+                <div class="top4-bolas" id="top4-dia-siguiente-contenedor">
+                    <span style="color:#94a3b8; font-size:0.85rem;">Sin datos del día siguiente aún</span>
+                </div>
+            </div>
         </section>
     </div>
 
@@ -695,7 +771,7 @@
             { fila: 11, hora: "11:00 AM" }
         ];
 
-        // Paleta de colores diferenciados para vectores y marcadores en modo OFF
+        // Paleta de colores diferenciados para vectores, modo OFF y coincidencias en Apertura
         const PALETA_VECTORES = [
             { hex: "#00f0ff", bg: "rgba(0, 240, 255, 0.24)", txt: "#ffffff" },
             { hex: "#ffeb3b", bg: "rgba(255, 235, 59, 0.24)", txt: "#fff59d" },
@@ -715,8 +791,9 @@
         let vectorActivo = true;
         let primerNodoSeleccionado = null; // { col, fila, numero }
         let vectoresManuales = []; // { id, origen: {col, fila, numero}, destino: {col, fila, numero}, colorIdx }
-        let mapaColorPorNumero = {}; // { "12": 0, "21": 0 ... } para mantener mismo color en mismos números / inversos
-        let marcasModoOff = {}; // { "12": 0, "24": 1 ... } números seleccionados en modo OFF -> índice en PALETA_VECTORES
+        let mapaColorPorNumero = {}; // { "12": 0, "21": 0 ... }
+        let marcasModoOff = {}; // { "12": 0, "24": 1 ... }
+        let marcasApertura = {}; // { "26": 0, "08": 1 ... } coincidencias resaltadas en filas de Apertura
 
         // ==========================================
         // NAVEGACIÓN Y UTILIDADES
@@ -725,27 +802,12 @@
             window.location.href = 'index.html';
         }
 
-        function claveStorageManual() {
-            return `jarvis_vector_manual_${loteriaActual}`;
-        }
-
-        function guardarManualEnStorage() {
-            const area = document.getElementById('area-vector-manual');
-            localStorage.setItem(claveStorageManual(), area.value);
-        }
-
-        function cargarManualDesdeStorage() {
-            const area = document.getElementById('area-vector-manual');
-            area.value = localStorage.getItem(claveStorageManual()) || '';
-        }
-
         function limpiarTodo() {
             primerNodoSeleccionado = null;
             vectoresManuales = [];
             mapaColorPorNumero = {};
             marcasModoOff = {};
-            document.getElementById('area-vector-manual').value = '';
-            localStorage.removeItem(claveStorageManual());
+            marcasApertura = {};
             actualizarBotonVectorUI();
             actualizarEstadoSeleccion();
             renderizarTodo();
@@ -783,6 +845,15 @@
                 return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
             }
             return s;
+        }
+
+        function formatearFechaVisible(fechaCanon) {
+            if (!fechaCanon) return '--/--/----';
+            const partes = fechaCanon.split('-');
+            if (partes.length === 3) {
+                return `${partes[2]}/${partes[1]}/${partes[0]}`;
+            }
+            return fechaCanon;
         }
 
         function obtenerFechaDiaSiguiente(fechaCanon) {
@@ -823,7 +894,7 @@
         }
 
         // ==========================================
-        // CARGA DE DATOS JSON
+        // CARGA DE DATOS JSON Y SELECCIÓN IDEAL DE 3 FECHAS
         // ==========================================
         async function cargarHistoriales() {
             const estadoDatos = document.getElementById('estado-datos');
@@ -844,8 +915,7 @@
                     document.getElementById('select-loteria').value = lotParam;
                 }
 
-                inicializarFechasPorDefecto();
-                cargarManualDesdeStorage();
+                seleccionarTresFechasIdeales();
                 estadoDatos.innerText = `Historial cargado (${CONFIG_LOTERIAS[loteriaActual].nombre})`;
                 renderizarTodo();
             } catch (err) {
@@ -854,24 +924,64 @@
             }
         }
 
-        function inicializarFechasPorDefecto() {
+        function seleccionarTresFechasIdeales() {
             const lista = datosLoteria[loteriaActual] || [];
-            const fechasUnicas = [];
-            const vistas = new Set();
+            const mapaFechas = new Map();
 
-            for (let i = lista.length - 1; i >= 0; i--) {
-                const fCanon = claveFechaCanon(lista[i].fecha);
-                if (fCanon && !vistas.has(fCanon)) {
-                    vistas.add(fCanon);
-                    fechasUnicas.push(fCanon);
+            lista.forEach(reg => {
+                const fCanon = claveFechaCanon(reg.fecha);
+                if (!fCanon) return;
+                if (!mapaFechas.has(fCanon)) {
+                    mapaFechas.set(fCanon, []);
+                }
+                mapaFechas.get(fCanon).push(reg);
+            });
+
+            // Fechas ordenadas de más reciente a más antigua
+            const fechasOrdenadas = Array.from(mapaFechas.keys()).sort((a, b) => b.localeCompare(a));
+            if (fechasOrdenadas.length === 0) {
+                fechasSeleccionadas = ['', '', ''];
+                for (let c = 0; c < 3; c++) document.getElementById(`fecha-${c}`).value = '';
+                return;
+            }
+
+            // Determinar cierre objetivo: cierre de la última fecha con 07:00 PM o de la fecha más reciente
+            let cierreObjetivo = null;
+            for (const fKey of fechasOrdenadas) {
+                const regCierre = obtenerSorteoFechaHora(fKey, "07:00 PM");
+                if (regCierre && /^\d+$/.test((regCierre.numero ?? '').toString().trim())) {
+                    cierreObjetivo = parseInt(regCierre.numero, 10).toString().padStart(2, '0');
+                    break;
                 }
             }
-            fechasUnicas.sort((a, b) => b.localeCompare(a));
+
+            const ideales = [];
+            if (cierreObjetivo !== null) {
+                // Buscar fechas anteriores (a partir del índice 1 para no repetir la fecha base actual) con mismo cierre 07:00 PM
+                for (let i = 1; i < fechasOrdenadas.length; i++) {
+                    const fKey = fechasOrdenadas[i];
+                    const regCierre = obtenerSorteoFechaHora(fKey, "07:00 PM");
+                    if (regCierre && /^\d+$/.test((regCierre.numero ?? '').toString().trim())) {
+                        const numC = parseInt(regCierre.numero, 10).toString().padStart(2, '0');
+                        if (numC === cierreObjetivo) {
+                            ideales.push(fKey);
+                        }
+                    }
+                    if (ideales.length === 3) break;
+                }
+            }
+
+            // Completar si no hubo 3 coincidencias exactas de cierre
+            for (let i = 0; i < fechasOrdenadas.length && ideales.length < 3; i++) {
+                const fKey = fechasOrdenadas[i];
+                if (!ideales.includes(fKey)) {
+                    ideales.push(fKey);
+                }
+            }
 
             for (let c = 0; c < 3; c++) {
-                const fDef = fechasUnicas[c] || '';
-                fechasSeleccionadas[c] = fDef;
-                document.getElementById(`fecha-${c}`).value = fDef;
+                fechasSeleccionadas[c] = ideales[c] || '';
+                document.getElementById(`fecha-${c}`).value = fechasSeleccionadas[c];
             }
         }
 
@@ -882,7 +992,8 @@
             vectoresManuales = [];
             mapaColorPorNumero = {};
             marcasModoOff = {};
-            cargarManualDesdeStorage();
+            marcasApertura = {};
+            seleccionarTresFechasIdeales();
             document.getElementById('estado-datos').innerText =
                 `Lotería: ${CONFIG_LOTERIAS[loteriaActual].nombre} (Máx: ${CONFIG_LOTERIAS[loteriaActual].maxNum})`;
             actualizarEstadoSeleccion();
@@ -1027,11 +1138,11 @@
             return nuevoIdx;
         }
 
-        function asignarColorModoOff(numStr) {
-            if (marcasModoOff[numStr] !== undefined) {
-                return marcasModoOff[numStr];
+        function asignarColorEnDiccionario(diccionario, numStr) {
+            if (diccionario[numStr] !== undefined) {
+                return diccionario[numStr];
             }
-            const usados = new Set(Object.values(marcasModoOff));
+            const usados = new Set(Object.values(diccionario));
             let elegido = -1;
             for (let i = 0; i < PALETA_VECTORES.length; i++) {
                 if (!usados.has(i)) {
@@ -1040,9 +1151,9 @@
                 }
             }
             if (elegido === -1) {
-                elegido = Object.keys(marcasModoOff).length % PALETA_VECTORES.length;
+                elegido = Object.keys(diccionario).length % PALETA_VECTORES.length;
             }
-            marcasModoOff[numStr] = elegido;
+            diccionario[numStr] = elegido;
             return elegido;
         }
 
@@ -1069,19 +1180,17 @@
             if (!/^\d+$/.test(numero)) return;
             const numNorm = parseInt(numero, 10).toString().padStart(2, '0');
 
-            // Modo OFF: marca o desmarca el número y resalta todos los iguales en todas las columnas
             if (!vectorActivo) {
                 if (marcasModoOff[numNorm] !== undefined) {
                     delete marcasModoOff[numNorm];
                 } else {
-                    asignarColorModoOff(numNorm);
+                    asignarColorEnDiccionario(marcasModoOff, numNorm);
                 }
                 actualizarEstadoSeleccion();
                 renderizarGrillaFechas(obtenerDatosTresColumnas());
                 return;
             }
 
-            // Modo ON: trazado de vectores entre columnas
             if (!primerNodoSeleccionado) {
                 primerNodoSeleccionado = { col, fila, numero: numNorm };
                 actualizarEstadoSeleccion();
@@ -1121,7 +1230,6 @@
                     destino,
                     colorIdx
                 });
-                autoguardarCruceManual(origen, destino);
             }
 
             primerNodoSeleccionado = null;
@@ -1129,27 +1237,21 @@
             renderizarGrillaFechas(obtenerDatosTresColumnas());
         }
 
-        function autoguardarCruceManual(origen, destino) {
-            const area = document.getElementById('area-vector-manual');
-            const actual = area.value.trim();
-            const parTexto = `[${origen.numero}] ↔ [${destino.numero}] (C${origen.col + 1}→C${destino.col + 1})`;
+        function manejarClickApertura(numero) {
+            if (!/^\d+$/.test(numero)) return;
+            const numNorm = parseInt(numero, 10).toString().padStart(2, '0');
 
-            const tokensExistentes = actual
-                ? actual.split(/\s*\|\s*|\n+/).map(t => t.trim()).filter(Boolean)
-                : [];
-
-            if (!tokensExistentes.includes(parTexto)) {
-                tokensExistentes.push(parTexto);
+            if (marcasApertura[numNorm] !== undefined) {
+                delete marcasApertura[numNorm];
+            } else {
+                asignarColorEnDiccionario(marcasApertura, numNorm);
             }
-
-            area.value = tokensExistentes.join(' | ');
-            guardarManualEnStorage();
+            renderizarAperturaYTop4();
         }
 
         function obtenerEstilosPorCelda(columnasDatos) {
-            const estilos = new Map(); // "col-fila" -> { colorIdx, esSeleccion }
+            const estilos = new Map();
 
-            // En modo OFF, cada número marcado resalta en todas las columnas donde aparezca igual
             if (!vectorActivo && Array.isArray(columnasDatos)) {
                 for (let c = 0; c < columnasDatos.length; c++) {
                     const items = columnasDatos[c] || [];
@@ -1168,7 +1270,6 @@
                 return estilos;
             }
 
-            // En modo ON, se aplican los colores de los vectores trazados y del nodo origen
             vectoresManuales.forEach(vec => {
                 const k1 = `${vec.origen.col}-${vec.origen.fila}`;
                 const k2 = `${vec.destino.col}-${vec.destino.fila}`;
@@ -1290,11 +1391,9 @@
 
         function renderizarAperturaYTop4() {
             const conteoTotal = {};
-            const datosAperturaCols = [];
 
             for (let c = 0; c < 3; c++) {
                 const ap = calcularAperturaPorCierre(fechasSeleccionadas[c]);
-                datosAperturaCols.push(ap);
 
                 document.getElementById(`cierre-info-${c}`).innerText = `Cierre 07:00 PM: ${ap.cierreNum}`;
 
@@ -1307,14 +1406,29 @@
 
                 const filasCont = document.getElementById(`ap-filas-${c}`);
                 filasCont.innerHTML = ap.filas.map(fItem => {
-                    if (/^\d+$/.test(fItem.numero)) {
-                        const nKey = parseInt(fItem.numero, 10).toString().padStart(2, '0');
-                        conteoTotal[nKey] = (conteoTotal[nKey] || 0) + 1;
+                    const esValido = /^\d+$/.test(fItem.numero);
+                    let numNorm = '--';
+                    let estiloInline = '';
+                    let clases = ['caja-apertura-num'];
+
+                    if (esValido) {
+                        numNorm = parseInt(fItem.numero, 10).toString().padStart(2, '0');
+                        conteoTotal[numNorm] = (conteoTotal[numNorm] || 0) + 1;
+
+                        if (marcasApertura[numNorm] !== undefined) {
+                            const pal = PALETA_VECTORES[marcasApertura[numNorm] % PALETA_VECTORES.length];
+                            estiloInline = `style="background-color:${pal.bg}; border-color:${pal.hex}; color:${pal.txt}; box-shadow: 0 0 10px ${pal.bg};"`;
+                        }
+                    } else {
+                        clases.push('vacio');
                     }
+
+                    const handler = esValido ? `onclick="manejarClickApertura('${numNorm}')"` : '';
+
                     return `
                         <div class="fila-apertura-hora">
                             <div class="etiqueta-fila-hora">${fItem.fila}</div>
-                            <div class="caja-apertura-num">${fItem.numero}</div>
+                            <div class="${clases.join(' ')}" ${estiloInline} ${handler}>${fItem.numero}</div>
                         </div>
                     `;
                 }).join('');
@@ -1332,6 +1446,74 @@
 
             top4Cont.innerHTML = top4.map(([num, veces]) => `
                 <div class="chip-top4">[${num}]<span>×${veces}</span></div>
+            `).join('');
+        }
+
+        // ==========================================
+        // MATRIZ DÍA SIGUIENTE (#1.1, #2.1, #3.1) + TOP 4 (36 NÚMEROS)
+        // ==========================================
+        function obtenerDatosDiaSiguienteTresColumnas() {
+            return fechasSeleccionadas.map(fBase => {
+                const fSig = obtenerFechaDiaSiguiente(fBase);
+                return {
+                    fechaSig: fSig,
+                    items: obtenerColumnaJornada(fSig)
+                };
+            });
+        }
+
+        function renderizarDiaSiguienteYTop4() {
+            const colsSig = obtenerDatosDiaSiguienteTresColumnas();
+            const estilos = obtenerEstilosPorCelda(colsSig.map(x => x.items));
+            const conteo36 = {};
+
+            for (let c = 0; c < 3; c++) {
+                const infoCol = colsSig[c];
+                document.getElementById(`fecha-ds-${c}`).innerText = formatearFechaVisible(infoCol.fechaSig);
+
+                const listaEl = document.getElementById(`lista-ds-${c}`);
+                listaEl.innerHTML = infoCol.items.map(item => {
+                    const esValido = /^\d+$/.test(item.numero);
+                    const clave = `${c}-${item.fila}`;
+                    const est = estilos.get(clave);
+                    const esCierre = item.fila === infoCol.items.length - 1;
+
+                    let estiloInline = '';
+                    let clases = ['celda-numero'];
+                    if (!esValido) clases.push('vacio');
+                    if (esCierre) clases.push('es-cierre-7pm');
+
+                    if (esValido) {
+                        const numNorm = parseInt(item.numero, 10).toString().padStart(2, '0');
+                        conteo36[numNorm] = (conteo36[numNorm] || 0) + 1;
+                    }
+
+                    if (est) {
+                        const pal = PALETA_VECTORES[est.colorIdx % PALETA_VECTORES.length];
+                        estiloInline = `style="background-color:${pal.bg}; border-color:${pal.hex}; color:${pal.txt};"`;
+                        if (est.esSeleccion) clases.push('seleccion-activa');
+                    }
+
+                    const handler = esValido
+                        ? `onclick="manejarClickCelda(${c}, ${item.fila}, '${item.numero}')"`
+                        : '';
+
+                    return `<div class="${clases.join(' ')}" ${estiloInline} ${handler}>${item.numero}</div>`;
+                }).join('');
+            }
+
+            const top4Dia = Object.entries(conteo36)
+                .sort((a, b) => b[1] - a[1] || parseInt(a[0], 10) - parseInt(b[0], 10))
+                .slice(0, 4);
+
+            const contTop4Dia = document.getElementById('top4-dia-siguiente-contenedor');
+            if (top4Dia.length === 0) {
+                contTop4Dia.innerHTML = `<span style="color:#94a3b8; font-size:0.85rem;">Sin números numéricos en el día siguiente</span>`;
+                return;
+            }
+
+            contTop4Dia.innerHTML = top4Dia.map(([num, veces]) => `
+                <div class="chip-top4 dia-siguiente">[${num}]<span>×${veces}</span></div>
             `).join('');
         }
 
@@ -1386,6 +1568,7 @@
             renderizarGrillaFechas(columnasDatos);
             renderizarVectorAuto(columnasDatos);
             renderizarAperturaYTop4();
+            renderizarDiaSiguienteYTop4();
         }
 
         window.addEventListener('resize', () => {
