@@ -629,6 +629,44 @@
             box-shadow: 0 0 10px rgba(0, 240, 255, 0.14);
         }
 
+        /* --- BLOQUE TOP NUMEROS CRUCES --- */
+        .bloque-cruces-top {
+            background-color: #121629;
+            border: 1px solid #581c87;
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cruces-top-titulo {
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: #f472b6;
+            letter-spacing: 0.6px;
+        }
+
+        .lista-cruces-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chip-cruce-top {
+            background-color: #241238;
+            border: 1px solid #e879f9;
+            color: var(--acento-verde);
+            border-radius: 6px;
+            padding: 5px 12px;
+            font-size: 0.95rem;
+            font-weight: 900;
+            box-shadow: 0 0 10px rgba(232, 121, 249, 0.18);
+        }
+
         @media (max-width: 768px) {
             .grid-apertura,
             .grid-dia-siguiente {
@@ -758,7 +796,7 @@
             </div>
         </section>
 
-        <!-- MATRIZ DÍA SIGUIENTE (#1.1, #2.1, #3.1) + TOP 4 DÍA SIGUIENTE + TRIPLETAS -->
+        <!-- MATRIZ DÍA SIGUIENTE (#1.1, #2.1, #3.1) + TOP 4 DÍA SIGUIENTE + TRIPLETAS + TOP NUMEROS CRUCES -->
         <section class="bloque-dia-siguiente">
             <div class="dia-sig-header">
                 <div class="dia-sig-titulo">JORNADA DÍA SIGUIENTE (#1.1 · #2.1 · #3.1)</div>
@@ -813,6 +851,12 @@
                 </div>
                 <div class="lista-tripletas-grid" id="contenedor-tripletas-sugeridas"></div>
             </div>
+
+            <!-- TOP NUMEROS CRUCES (CÁLCULO EN SEGUNDO PLANO MULTI-LOTERÍA) -->
+            <div class="bloque-cruces-top">
+                <div class="cruces-top-titulo">TOP NUMEROS CRUCES:</div>
+                <div class="lista-cruces-top" id="contenedor-top-numeros-cruces"></div>
+            </div>
         </section>
     </div>
 
@@ -826,14 +870,12 @@
             mini:  { nombre: 'Guacharito', maxNum: 75 }
         };
 
-        // Jornada completa: 08:00 AM a 07:00 PM (12 sorteos)
         const HORAS_JORNADA = [
             "08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM",
             "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM",
             "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"
         ];
 
-        // Filas 8, 9, 10, 11 de Apertura (08:00 AM a 11:00 AM)
         const HORAS_APERTURA = [
             { fila: 8,  hora: "08:00 AM" },
             { fila: 9,  hora: "09:00 AM" },
@@ -841,7 +883,6 @@
             { fila: 11, hora: "11:00 AM" }
         ];
 
-        // Paleta de colores diferenciados
         const PALETA_VECTORES = [
             { hex: "#00f0ff", bg: "rgba(0, 240, 255, 0.24)", txt: "#ffffff" },
             { hex: "#ffeb3b", bg: "rgba(255, 235, 59, 0.24)", txt: "#fff59d" },
@@ -966,6 +1007,14 @@
             return str;
         }
 
+        function esNumeroValidoParaLoteria(numStr, lotKey) {
+            if (!/^\d+$/.test(numStr)) return false;
+            const cfg = CONFIG_LOTERIAS[lotKey];
+            if (!cfg) return true;
+            const n = parseInt(numStr, 10);
+            return n >= 0 && n <= cfg.maxNum;
+        }
+
         function obtenerInverso(numStr) {
             if (!/^\d{2}$/.test(numStr)) return null;
             const inv = numStr[1] + numStr[0];
@@ -1003,38 +1052,48 @@
             }
         }
 
-        function fechaTieneDatosDiaSiguiente(fechaCanon) {
+        function obtenerSorteoEnLoteria(lotKey, fechaCanon, horaObjetivo) {
+            if (!fechaCanon) return null;
+            const lista = datosLoteria[lotKey] || [];
+            const horaNorm = normalizarHora(horaObjetivo);
+
+            for (let i = lista.length - 1; i >= 0; i--) {
+                const reg = lista[i];
+                if (claveFechaCanon(reg.fecha) === fechaCanon && normalizarHora(reg.hora) === horaNorm) {
+                    return reg;
+                }
+            }
+            return null;
+        }
+
+        function fechaTieneDatosDiaSiguienteEnLoteria(lotKey, fechaCanon) {
             const fSig = obtenerFechaDiaSiguiente(fechaCanon);
             if (!fSig) return false;
             return HORAS_APERTURA.some(hObj => {
-                const r = obtenerSorteoFechaHora(fSig, hObj.hora);
+                const r = obtenerSorteoEnLoteria(lotKey, fSig, hObj.hora);
                 return r && /^\d+$/.test((r.numero ?? '').toString().trim());
             });
         }
 
-        function seleccionarTresFechasIdeales() {
-            const lista = datosLoteria[loteriaActual] || [];
-            const mapaFechas = new Map();
+        function seleccionarTresFechasParaLoteria(lotKey) {
+            const lista = datosLoteria[lotKey] || [];
+            const vistasFechas = new Set();
+            const fechasOrdenadas = [];
 
-            lista.forEach(reg => {
-                const fCanon = claveFechaCanon(reg.fecha);
-                if (!fCanon) return;
-                if (!mapaFechas.has(fCanon)) {
-                    mapaFechas.set(fCanon, []);
+            for (let i = lista.length - 1; i >= 0; i--) {
+                const fCanon = claveFechaCanon(lista[i].fecha);
+                if (fCanon && !vistasFechas.has(fCanon)) {
+                    vistasFechas.add(fCanon);
+                    fechasOrdenadas.push(fCanon);
                 }
-                mapaFechas.get(fCanon).push(reg);
-            });
-
-            const fechasOrdenadas = Array.from(mapaFechas.keys()).sort((a, b) => b.localeCompare(a));
-            if (fechasOrdenadas.length === 0) {
-                fechasSeleccionadas = ['', '', ''];
-                for (let c = 0; c < 3; c++) document.getElementById(`fecha-${c}`).value = '';
-                return;
             }
+            fechasOrdenadas.sort((a, b) => b.localeCompare(a));
+
+            if (fechasOrdenadas.length === 0) return ['', '', ''];
 
             let cierreObjetivo = null;
             for (const fKey of fechasOrdenadas) {
-                const regCierre = obtenerSorteoFechaHora(fKey, "07:00 PM");
+                const regCierre = obtenerSorteoEnLoteria(lotKey, fKey, "07:00 PM");
                 if (regCierre && /^\d+$/.test((regCierre.numero ?? '').toString().trim())) {
                     cierreObjetivo = parseInt(regCierre.numero, 10).toString().padStart(2, '0');
                     break;
@@ -1043,13 +1102,12 @@
 
             const ideales = [];
             if (cierreObjetivo !== null) {
-                // Priorizar fechas anteriores con mismo cierre 07:00 PM que SÍ tengan día siguiente registrado
                 for (let i = 1; i < fechasOrdenadas.length; i++) {
                     const fKey = fechasOrdenadas[i];
-                    const regCierre = obtenerSorteoFechaHora(fKey, "07:00 PM");
+                    const regCierre = obtenerSorteoEnLoteria(lotKey, fKey, "07:00 PM");
                     if (regCierre && /^\d+$/.test((regCierre.numero ?? '').toString().trim())) {
                         const numC = parseInt(regCierre.numero, 10).toString().padStart(2, '0');
-                        if (numC === cierreObjetivo && fechaTieneDatosDiaSiguiente(fKey)) {
+                        if (numC === cierreObjetivo && fechaTieneDatosDiaSiguienteEnLoteria(lotKey, fKey)) {
                             ideales.push(fKey);
                         }
                     }
@@ -1057,15 +1115,13 @@
                 }
             }
 
-            // Completar con fechas anteriores que tengan día siguiente registrado si faltan
             for (let i = 1; i < fechasOrdenadas.length && ideales.length < 3; i++) {
                 const fKey = fechasOrdenadas[i];
-                if (!ideales.includes(fKey) && fechaTieneDatosDiaSiguiente(fKey)) {
+                if (!ideales.includes(fKey) && fechaTieneDatosDiaSiguienteEnLoteria(lotKey, fKey)) {
                     ideales.push(fKey);
                 }
             }
 
-            // Último recurso si el historial es muy corto
             for (let i = 0; i < fechasOrdenadas.length && ideales.length < 3; i++) {
                 const fKey = fechasOrdenadas[i];
                 if (!ideales.includes(fKey)) {
@@ -1073,6 +1129,11 @@
                 }
             }
 
+            return [ideales[0] || '', ideales[1] || '', ideales[2] || ''];
+        }
+
+        function seleccionarTresFechasIdeales() {
+            const ideales = seleccionarTresFechasParaLoteria(loteriaActual);
             for (let c = 0; c < 3; c++) {
                 fechasSeleccionadas[c] = ideales[c] || '';
                 document.getElementById(`fecha-${c}`).value = fechasSeleccionadas[c];
@@ -1106,22 +1167,12 @@
         // CONSULTA DE SORTEOS POR FECHA Y HORA
         // ==========================================
         function obtenerSorteoFechaHora(fechaCanon, horaObjetivo) {
-            if (!fechaCanon) return null;
-            const lista = datosLoteria[loteriaActual] || [];
-            const horaNorm = normalizarHora(horaObjetivo);
-
-            for (let i = lista.length - 1; i >= 0; i--) {
-                const reg = lista[i];
-                if (claveFechaCanon(reg.fecha) === fechaCanon && normalizarHora(reg.hora) === horaNorm) {
-                    return reg;
-                }
-            }
-            return null;
+            return obtenerSorteoEnLoteria(loteriaActual, fechaCanon, horaObjetivo);
         }
 
-        function obtenerColumnaJornada(fechaCanon) {
+        function obtenerColumnaJornadaEnLoteria(lotKey, fechaCanon) {
             return HORAS_JORNADA.map((hora, idx) => {
-                const reg = obtenerSorteoFechaHora(fechaCanon, hora);
+                const reg = obtenerSorteoEnLoteria(lotKey, fechaCanon, hora);
                 const numFmt = reg ? formatearNumero(reg.numero) : '--';
                 return {
                     fila: idx,
@@ -1129,6 +1180,10 @@
                     numero: numFmt
                 };
             });
+        }
+
+        function obtenerColumnaJornada(fechaCanon) {
+            return obtenerColumnaJornadaEnLoteria(loteriaActual, fechaCanon);
         }
 
         // ==========================================
@@ -1435,7 +1490,7 @@
         // ==========================================
         // BLOQUE INFERIOR: APERTURA REAL DEL DÍA SIGUIENTE + TOP 4
         // ==========================================
-        function calcularAperturaPorCierre(fechaCanon) {
+        function calcularAperturaPorCierreEnLoteria(lotKey, fechaCanon) {
             if (!fechaCanon) {
                 return {
                     cierreNum: '--',
@@ -1445,14 +1500,13 @@
                 };
             }
 
-            const regCierre = obtenerSorteoFechaHora(fechaCanon, "07:00 PM");
+            const regCierre = obtenerSorteoEnLoteria(lotKey, fechaCanon, "07:00 PM");
             const cierreNum = regCierre ? formatearNumero(regCierre.numero) : '--';
             const fechaSig = obtenerFechaDiaSiguiente(fechaCanon);
 
-            // Consultar EXCLUSIVAMENTE los datos reales de fechaSig (sin copiar ni inventar de otras fechas)
             let encontrados = 0;
             const filas = HORAS_APERTURA.map(hObj => {
-                const regAp = obtenerSorteoFechaHora(fechaSig, hObj.hora);
+                const regAp = obtenerSorteoEnLoteria(lotKey, fechaSig, hObj.hora);
                 const numFmt = regAp ? formatearNumero(regAp.numero) : '--';
                 if (/^\d+$/.test(numFmt)) {
                     encontrados++;
@@ -1470,6 +1524,10 @@
                 tieneDatosReales: encontrados > 0,
                 filas
             };
+        }
+
+        function calcularAperturaPorCierre(fechaCanon) {
+            return calcularAperturaPorCierreEnLoteria(loteriaActual, fechaCanon);
         }
 
         function obtenerConteoApertura() {
@@ -1550,7 +1608,7 @@
         }
 
         // ==========================================
-        // MATRIZ DÍA SIGUIENTE (#1.1, #2.1, #3.1) + TOP 4 + TRIPLETAS
+        // MATRIZ DÍA SIGUIENTE (#1.1, #2.1, #3.1) + TOP 4 + TRIPLETAS + TOP NUMEROS CRUCES
         // ==========================================
         function obtenerDatosDiaSiguienteTresColumnas() {
             return fechasSeleccionadas.map(fBase => {
@@ -1643,6 +1701,100 @@
             return elegidas;
         }
 
+        // ==========================================
+        // CÁLCULO EN SEGUNDO PLANO: CRUCE ENTRE LOTTO ACT, GUACHARO Y GUACHARITO
+        // ==========================================
+        function calcularTopNumerosCrucesMultiLoteria() {
+            const clavesLot = ['lotto', 'gua', 'mini'];
+            const maxVisible = CONFIG_LOTERIAS[loteriaActual].maxNum;
+            const scoresCruces = {};
+            const loteriasPorNumero = {};
+
+            clavesLot.forEach(lotKey => {
+                const fechasIdealLot = seleccionarTresFechasParaLoteria(lotKey);
+                const conteoApLot = {};
+                const conteoDiaLot = {};
+
+                fechasIdealLot.forEach(fBase => {
+                    if (!fBase) return;
+                    const ap = calcularAperturaPorCierreEnLoteria(lotKey, fBase);
+                    ap.filas.forEach(fItem => {
+                        if (esNumeroValidoParaLoteria(fItem.numero, lotKey)) {
+                            const n = parseInt(fItem.numero, 10).toString().padStart(2, '0');
+                            conteoApLot[n] = (conteoApLot[n] || 0) + 1;
+                        }
+                    });
+
+                    const fSig = obtenerFechaDiaSiguiente(fBase);
+                    const jornadaSig = obtenerColumnaJornadaEnLoteria(lotKey, fSig);
+                    jornadaSig.forEach(jItem => {
+                        if (esNumeroValidoParaLoteria(jItem.numero, lotKey)) {
+                            const n = parseInt(jItem.numero, 10).toString().padStart(2, '0');
+                            conteoDiaLot[n] = (conteoDiaLot[n] || 0) + 1;
+                        }
+                    });
+                });
+
+                const topApLot = Object.entries(conteoApLot)
+                    .sort((a, b) => b[1] - a[1] || parseInt(a[0], 10) - parseInt(b[0], 10))
+                    .slice(0, 4);
+
+                const topDiaLot = Object.entries(conteoDiaLot)
+                    .sort((a, b) => b[1] - a[1] || parseInt(a[0], 10) - parseInt(b[0], 10))
+                    .slice(0, 4);
+
+                // Depurar y acumular pesos por lotería (apertura + jornada día siguiente)
+                topApLot.forEach(([num, veces], idx) => {
+                    const peso = (14 - idx * 2) + veces * 4;
+                    scoresCruces[num] = (scoresCruces[num] || 0) + peso;
+                    if (!loteriasPorNumero[num]) loteriasPorNumero[num] = new Set();
+                    loteriasPorNumero[num].add(lotKey);
+                });
+
+                topDiaLot.forEach(([num, veces], idx) => {
+                    const peso = (18 - idx * 2) + veces * 5;
+                    scoresCruces[num] = (scoresCruces[num] || 0) + peso;
+                    if (!loteriasPorNumero[num]) loteriasPorNumero[num] = new Set();
+                    loteriasPorNumero[num].add(lotKey);
+                });
+
+                // Aporte adicional depurado de frecuencias generales del día siguiente en esa lotería
+                Object.entries(conteoDiaLot).forEach(([num, veces]) => {
+                    if (veces >= 2) {
+                        scoresCruces[num] = (scoresCruces[num] || 0) + veces * 3;
+                        if (!loteriasPorNumero[num]) loteriasPorNumero[num] = new Set();
+                        loteriasPorNumero[num].add(lotKey);
+                    }
+                });
+            });
+
+            // Bono fuerte por convergencia entre 2 o 3 loterías
+            Object.entries(loteriasPorNumero).forEach(([num, setLots]) => {
+                if (setLots.size >= 2) {
+                    scoresCruces[num] = (scoresCruces[num] || 0) + setLots.size * 12;
+                }
+            });
+
+            return Object.entries(scoresCruces)
+                .filter(([num]) => parseInt(num, 10) <= maxVisible)
+                .sort((a, b) => b[1] - a[1] || parseInt(a[0], 10) - parseInt(b[0], 10))
+                .slice(0, 6)
+                .map(([num]) => num);
+        }
+
+        function renderizarTopNumerosCruces() {
+            const cont = document.getElementById('contenedor-top-numeros-cruces');
+            if (!cont) return;
+            const topCruces = calcularTopNumerosCrucesMultiLoteria();
+
+            if (topCruces.length === 0) {
+                cont.innerHTML = `<span style="color:#94a3b8; font-size:0.85rem;">--</span>`;
+                return;
+            }
+
+            cont.innerHTML = topCruces.map(num => `<div class="chip-cruce-top">[${num}]</div>`).join('');
+        }
+
         function renderizarDiaSiguienteYTop4() {
             const colsSig = obtenerDatosDiaSiguienteTresColumnas();
             const conteo36 = {};
@@ -1705,6 +1857,8 @@
             } else {
                 contTripletas.innerHTML = tripletas.map(t => `<div class="chip-tripleta">${t}</div>`).join('');
             }
+
+            renderizarTopNumerosCruces();
         }
 
         // ==========================================
