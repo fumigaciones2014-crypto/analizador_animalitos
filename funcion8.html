@@ -42,11 +42,32 @@
 
         .ruleta-container { display: flex; flex-direction: column; gap: 8px; background: #111; padding: 20px; border-radius: 12px; border: 2px solid #333; max-width: 600px; margin: 0 auto; width: 100%; box-sizing: border-box;}
         
-        .canvas-container { display: none; justify-content: center; align-items: stretch; gap: 18px; background: #0a0a0a; border: 2px solid #333; border-radius: 12px; padding: 18px; margin: 0 auto; max-width: 1460px; width: 100%; box-sizing: border-box; }
+        /* ALINEACIÓN SUPERIOR SIMÉTRICA ENTRE BARRA IZQUIERDA, MAPA FRACTAL Y BARRA DERECHA */
+        .canvas-container { display: none; justify-content: center; align-items: flex-start; gap: 18px; background: #0a0a0a; border: 2px solid #333; border-radius: 12px; padding: 18px; margin: 0 auto; max-width: 1460px; width: 100%; box-sizing: border-box; }
         
         .panel-izquierdo { display: flex; flex-direction: column; gap: 15px; width: 310px; flex-shrink: 0; }
         
-        .panel-derecho { display: flex; flex-direction: column; width: 315px; flex-shrink: 0; background: rgba(20, 20, 20, 0.95); border-radius: 8px; border: 1px solid #444; padding: 10px; overflow-y: auto; max-height: 920px; }
+        /* BARRA DERECHA CON ALTURA IGUALADA A LA IZQUIERDA Y SCROLL VERTICAL COMPLETO */
+        .panel-derecho { 
+            display: flex; 
+            flex-direction: column; 
+            width: 315px; 
+            flex-shrink: 0; 
+            background: rgba(20, 20, 20, 0.95); 
+            border-radius: 8px; 
+            border: 1px solid #444; 
+            padding: 10px 10px 30% 10px; 
+            box-sizing: border-box;
+            overflow-y: auto; 
+            max-height: 1120px; 
+            scrollbar-width: thin;
+            scrollbar-color: #00e676 #1a1a1a;
+        }
+        .panel-derecho::-webkit-scrollbar { width: 7px; }
+        .panel-derecho::-webkit-scrollbar-track { background: #161616; border-radius: 6px; }
+        .panel-derecho::-webkit-scrollbar-thumb { background: #37474f; border-radius: 6px; border: 1px solid #00e676; }
+        .panel-derecho::-webkit-scrollbar-thumb:hover { background: #00e676; }
+
         .panel-derecho h4 { margin: 0 0 10px 0; color: #ffcc00; font-size: 1rem; text-align: center; border-bottom: 1px solid #333; padding-bottom: 5px; }
         
         .historial-item { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px dashed #555; }
@@ -69,6 +90,7 @@
             margin-top: 12px;
             padding-top: 10px;
             border-top: 2px solid #444;
+            flex-shrink: 0;
         }
         .mesa-lateral-header {
             display: flex;
@@ -202,14 +224,16 @@
             font-size: 0.62rem;
         }
 
-        /* SECCIÓN DE TRIPLETAS FRACTALES (3 / 6 / 9 + PONDERACIÓN DE DÍA) */
+        /* SECCIÓN DE TRIPLETAS FRACTALES (3 / 6 / 9 + SCROLL AMIGABLE +30%) */
         .tripletas-box {
             margin-top: 12px;
-            padding: 9px;
+            margin-bottom: 24px;
+            padding: 9px 9px 18px 9px;
             background: rgba(14, 22, 28, 0.96);
             border: 1px solid #00e676;
             border-radius: 7px;
             box-shadow: 0 0 12px rgba(0, 230, 118, 0.18);
+            flex-shrink: 0;
         }
         .tripletas-header {
             display: flex;
@@ -244,6 +268,19 @@
             margin-bottom: 8px;
             line-height: 1.25;
         }
+        #tripletas-lista {
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 3px;
+            padding-bottom: 30%;
+            box-sizing: border-box;
+            scrollbar-width: thin;
+            scrollbar-color: #00e676 #11181f;
+        }
+        #tripletas-lista::-webkit-scrollbar { width: 5px; }
+        #tripletas-lista::-webkit-scrollbar-track { background: #11181f; border-radius: 4px; }
+        #tripletas-lista::-webkit-scrollbar-thumb { background: #00e676; border-radius: 4px; }
+
         .tripleta-card {
             background: #161d24;
             border: 1px solid #2e3b47;
@@ -416,7 +453,8 @@
 
         .grid-top-10 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; justify-items: center; margin-bottom: 10px; }
 
-        .canvas-wrapper { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 300px; position: relative; }
+        /* MAPA FRACTAL ALINEADO ARRIBA CON LAS BARRAS LATERALES */
+        .canvas-wrapper { flex-grow: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; min-width: 300px; position: relative; padding-top: 0; }
         canvas { background: #000; border-radius: 8px; box-shadow: inset 0 0 50px rgba(0,0,0,0.8); width: 100%; height: auto; max-width: 800px; touch-action: none; }
         canvas.vector-ready { cursor: crosshair; box-shadow: 0 0 20px rgba(0, 230, 118, 0.25), inset 0 0 50px rgba(0,0,0,0.8); }
 
@@ -428,6 +466,7 @@
             border-radius: 20px;
             font-size: 0.83rem;
             font-weight: bold;
+            margin-top: 0;
             margin-bottom: 10px;
             display: none;
             text-align: center;
@@ -656,7 +695,7 @@
 
         @media (max-width: 1180px) {
             .canvas-container { flex-direction: column; align-items: center; }
-            .panel-izquierdo, .panel-derecho { width: 100%; max-width: 600px; flex-direction: row; flex-wrap: wrap; justify-content: center; max-height: none; overflow-y: visible; }
+            .panel-izquierdo, .panel-derecho { width: 100%; max-width: 600px; flex-direction: row; flex-wrap: wrap; justify-content: center; height: auto !important; max-height: none !important; overflow-y: visible; padding-bottom: 24px; }
             .leyenda-fractal, .panel-recomendados { flex: 1; min-width: 280px; }
             .historial-item, .mesa-lateral-box, .tripletas-box { width: 100%; }
             .grid-top-10 { grid-template-columns: repeat(5, 1fr); }
@@ -718,7 +757,7 @@
     <div class="ruleta-container" id="ruleta-container"></div>
 
     <div class="canvas-container" id="canvas-container">
-        <div class="panel-izquierdo">
+        <div class="panel-izquierdo" id="panel-izquierdo">
             <!-- Panel de Información del Modo Vector + Cruce de Vectores -->
             <div class="panel-vector-info" id="panel-vector-info">
                 <h4>
@@ -869,6 +908,27 @@
         let numerosDesmarcadosManualmente = new Set();
         let ultimoNumeroMarcadoMesa = null;
         let tripletasCalculadasActuales = [];
+
+        // ═══════════════════════════════════════════════════════════════
+        // SINCRONIZACIÓN SIMÉTRICA DE ALTURA ENTRE BARRA IZQUIERDA Y DERECHA
+        // ═══════════════════════════════════════════════════════════════
+        function sincronizarAlturaBarraDerecha() {
+            const panelIzq = document.getElementById('panel-izquierdo');
+            const panelDer = document.getElementById('panel-historial');
+            if (!panelIzq || !panelDer) return;
+
+            if (window.innerWidth <= 1180) {
+                panelDer.style.height = 'auto';
+                panelDer.style.maxHeight = 'none';
+                return;
+            }
+
+            const alturaIzq = panelIzq.offsetHeight;
+            if (alturaIzq > 0) {
+                panelDer.style.height = `${alturaIzq}px`;
+                panelDer.style.maxHeight = `${alturaIzq}px`;
+            }
+        }
 
         // ═══════════════════════════════════════════════════════════════
         // VARIABLES DE ESTADO PARA EL MODO VECTOR DUAL (PRINCIPAL + SIMULADO)
@@ -1038,7 +1098,6 @@
             if (!horaStr) return 9999;
             const limpio = String(horaStr).trim().toUpperCase();
 
-            // Formato 12h: "04:00 PM", "08:00 AM", "12:30 PM"
             const match12 = limpio.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/);
             if (match12) {
                 let h = parseInt(match12[1], 10);
@@ -1049,7 +1108,6 @@
                 return h * 60 + m;
             }
 
-            // Formato 24h: "17:00", "08:00", "19:00"
             const match24 = limpio.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
             if (match24) {
                 const h = parseInt(match24[1], 10);
@@ -1093,6 +1151,7 @@
                 if (canvas) canvas.classList.add('vector-ready');
                 if (banner) banner.style.display = 'block';
                 if (panelInfo) panelInfo.style.display = 'block';
+                sincronizarAlturaBarraDerecha();
             }
         }
 
@@ -1112,7 +1171,6 @@
                     datosGlobales = await res.json();
                 }
 
-                // Filtrar registros que coinciden con la fecha del sistema y tienen número válido
                 const sorteosHoy = datosGlobales
                     .filter(reg => {
                         if (!reg || !reg.fecha) return false;
@@ -1129,7 +1187,6 @@
                         ordenOriginal: idx
                     }));
 
-                // Ordenar cronológicamente de 08:00 AM a 07:00 PM
                 sorteosHoy.sort((a, b) => {
                     if (a.minutos !== b.minutos) return a.minutos - b.minutos;
                     return a.ordenOriginal - b.ordenOriginal;
@@ -1140,7 +1197,6 @@
                     return;
                 }
 
-                // Reiniciar estado de secuencia/acumulación del día para cargarlo limpio paso a paso
                 historialSecuencia = [];
                 numerosMarcadosMesa.clear();
                 numerosMarcadosManualmente.clear();
@@ -1149,7 +1205,6 @@
                 acumuladorTripletasDia = {};
                 modoCargaDiaPonderadoActivo = true;
 
-                // Activar Secuencias ON y VECTOR ON automáticamente
                 activarSecuenciaSiNoEstaActiva();
                 activarVectorSiNoEstaActivo();
 
@@ -1157,7 +1212,6 @@
                 inputEl.value = '';
 
                 for (let i = 0; i < sorteosHoy.length; i++) {
-                    const numActual = sorteosHoy[i].num;
                     const secuenciaParcial = sorteosHoy.slice(0, i + 1).map(item => item.num);
                     inputEl.value = secuenciaParcial.join(', ') + ',';
 
@@ -1172,10 +1226,10 @@
                     }
                 }
 
-                // Al finalizar el último número del día, ponderar y renderizar las mejores tripletas acumuladas
                 modoCargaDiaPonderadoActivo = false;
                 renderizarTripletasPonderadasDelDia(sorteosHoy.length);
                 dibujarMiniMesaLateral();
+                sincronizarAlturaBarraDerecha();
 
             } catch (error) {
                 console.error("Error en CARGAR DIA:", error);
@@ -1336,6 +1390,11 @@
         function alCambiarCantidadTripletas() {
             const sel = document.getElementById('selector-cantidad-tripletas');
             cantidadTripletasSeleccionada = parseInt(sel.value, 10) || 3;
+            if (Object.keys(acumuladorTripletasDia).length > 0 && historialSecuencia.length > 0 && !modoCargaDiaPonderadoActivo) {
+                renderizarTripletasPonderadasDelDia(historialSecuencia.length);
+                dibujarMiniMesaLateral();
+                return;
+            }
             if (estadoFractalCache) {
                 generarTripletasFractales(cantidadTripletasSeleccionada);
                 dibujarMiniMesaLateral();
@@ -1457,7 +1516,6 @@
                     if (elegidos.length === 3) break;
                 }
 
-                // Completar si faltan números por filtro
                 if (elegidos.length < 3) {
                     for (let item of ordenHibrido) {
                         if (!elegidos.includes(item.num)) elegidos.push(item.num);
@@ -1483,7 +1541,6 @@
                 }
             }
 
-            // Acumular en segundo plano si estamos en CARGAR DIA
             if (opcionesAcumulacion && opcionesAcumulacion.esPasoCargaDia) {
                 const factorRecencia = 0.7 + ((opcionesAcumulacion.indicePasoDia + 1) / Math.max(opcionesAcumulacion.totalPasosDia, 1)) * 0.6;
                 generadasEnPaso.forEach(tr => {
@@ -1546,7 +1603,6 @@
                 return;
             }
 
-            // Ponderar cada tripleta acumulada por su peso fractal acumulado, frecuencia de aparición y cercanía al cierre del día
             const ponderadas = entradas
                 .map(item => {
                     const bonoFrecuencia = 1 + ((item.apariciones - 1) * 0.25);
@@ -1828,6 +1884,8 @@
                 limpiarSoloVectores(false);
             }
 
+            sincronizarAlturaBarraDerecha();
+
             if (estadoFractalCache) {
                 renderizarCanvasFractal();
             }
@@ -1846,6 +1904,7 @@
             };
             vectorInteractivo.crucesDetectados = [];
             actualizarPanelCruce();
+            sincronizarAlturaBarraDerecha();
             if (redibujar && estadoFractalCache) {
                 renderizarCanvasFractal();
             }
@@ -2052,6 +2111,7 @@
 
             if (!vectorInteractivo.angulosDetectados || vectorInteractivo.angulosDetectados.length === 0) {
                 listaCont.innerHTML = `<div style="color:#888;font-size:0.8rem;">No hay suficientes vértices históricos para calcular ángulos repetitivos.</div>`;
+                sincronizarAlturaBarraDerecha();
                 return;
             }
 
@@ -2081,6 +2141,7 @@
 
             listaCont.innerHTML = html;
             actualizarPanelCruce();
+            sincronizarAlturaBarraDerecha();
         }
 
         function actualizarPanelCruce() {
@@ -2090,6 +2151,7 @@
             const sim = vectorInteractivo.simulado;
             if (!sim || !sim.origen || !sim.puntoActual) {
                 cruceCont.innerHTML = '';
+                sincronizarAlturaBarraDerecha();
                 return;
             }
 
@@ -2100,6 +2162,7 @@
                 cruceCont.innerHTML = `<div class="cruce-alerta-box" style="border-color:#00e5ff; background:rgba(0,229,255,0.08);">
                     💠 <b>Vector Simulado (${simIdTxt}):</b> Sin cruce frontal con los vectores de <b>${ultIdTxt}</b> en esta dirección.
                 </div>`;
+                sincronizarAlturaBarraDerecha();
                 return;
             }
 
@@ -2118,6 +2181,7 @@
 
             html += `</div>`;
             cruceCont.innerHTML = html;
+            sincronizarAlturaBarraDerecha();
         }
 
         function resetSecuencia() {
@@ -2496,6 +2560,7 @@
             paneles.forEach(panel => {
                 if (panel) panel.innerHTML = html;
             });
+            sincronizarAlturaBarraDerecha();
         }
 
         function cambiarVista() {
@@ -2774,12 +2839,12 @@
                 limpiarSoloVectores(false);
                 calcularTop3AngulosVerdaderos(nodos, historialDatos, numerosBusqueda);
 
-                // Sincronizar la mesa lateral (marcando en rojo salidos/buscados) y proyectar tripletas (3/6/9)
                 sincronizarNumerosMarcadosMesa(numerosBusqueda);
                 generarTripletasFractales(cantidadTripletasSeleccionada, opcionesPaso);
                 dibujarMiniMesaLateral();
 
                 renderizarCanvasFractal();
+                sincronizarAlturaBarraDerecha();
 
             } catch (error) {
                 console.error(error); 
@@ -3406,6 +3471,7 @@
             };
             crearBolitas(fractales, bFractal, 'bolita-recomendada');
             crearBolitas(inmediatos, bInmediatas, 'bolita-inmediata');
+            sincronizarAlturaBarraDerecha();
         }
 
         function actualizarHistorialYFuerza(numActual, fractalesActuales, inmediatosActuales, todosLosNumeros) {
@@ -3571,7 +3637,11 @@
             } else {
                 panelPrediccion.style.display = 'none';
             }
+
+            sincronizarAlturaBarraDerecha();
         }
+
+        window.addEventListener('resize', sincronizarAlturaBarraDerecha);
 
         window.addEventListener('beforeunload', function() {
             contadorClicksUsuario = {};
@@ -3596,6 +3666,12 @@
             dibujarMiniMesaLateral();
             actualizarPanelRojos();
             sessionStorage.removeItem('jarvis_reload_attempts');
+
+            const panelIzq = document.getElementById('panel-izquierdo');
+            if (panelIzq && 'ResizeObserver' in window) {
+                const observer = new ResizeObserver(() => sincronizarAlturaBarraDerecha());
+                observer.observe(panelIzq);
+            }
         };
     </script>
 </body>
