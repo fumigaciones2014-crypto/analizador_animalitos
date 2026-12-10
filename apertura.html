@@ -949,6 +949,17 @@
       return Number.isNaN(n) ? null : n;
     }
 
+    function obtenerInversoEspejo(numStr) {
+      if (!numStr || numStr === "0" || numStr === "00") return null;
+      const pad = numStr.padStart(2, "0");
+      const inv = pad.split("").reverse().join("");
+      if (inv === pad) return null;
+      const maxVal = state.loteria === "gua" ? 75 : 36;
+      const val = parseInt(inv, 10);
+      if (Number.isNaN(val) || val > maxVal) return null;
+      return normalizarNumero(inv);
+    }
+
     function esEspejo(a, b) {
       if (!a || !b || a === b) return false;
       const padA = a.padStart(2, "0");
@@ -1374,6 +1385,8 @@
       return { doce, stats: statsUnicos, nucleo, desgloseSecuencia };
     }
 
+    // Armado de tripletas con tope estricto de máx. 2 apariciones globales por número (even en 9 tripletas)
+    // y cobertura Directo + Inverso (espejo) cuando el #1 del núcleo es dominante
     function generarTripletas(nucleo, limiteCantidad) {
       const poolNucleo = [...new Set(nucleo.map((x) => x.num))];
       const vectorTop = state.vectorAutoBg.map((x) => x.num).filter((n) => !poolNucleo.includes(n));
@@ -1387,64 +1400,99 @@
       const usadas = new Set();
 
       const getUso = (n) => usoPorNumero.get(n) || 0;
-      const sumarUso = (trio) => {
-        trio.forEach((n) => usoPorNumero.set(n, getUso(n) + 1));
+      const puedeUsarTrio = (trio) => {
+        if (new Set(trio).size < 3) return false;
+        const clave = [...trio].sort().join("-");
+        if (usadas.has(clave)) return false;
+        return trio.every((n) => getUso(n) < MAX_POR_NUMERO);
       };
 
-      for (let ronda = 0; ronda < poolNucleo.length && tripletas.length < limiteCantidad; ronda++) {
-        const baseA = poolNucleo[ronda];
-        if (getUso(baseA) >= MAX_POR_NUMERO) continue;
+      const registrarTrio = (trio, motivo) => {
+        const clave = [...trio].sort().join("-");
+        usadas.add(clave);
+        trio.forEach((n) => usoPorNumero.set(n, getUso(n) + 1));
 
-        for (let i = 0; i < candidatos.length && tripletas.length < limiteCantidad; i++) {
-          const baseB = candidatos[i];
-          if (baseB === baseA || getUso(baseB) >= MAX_POR_NUMERO) continue;
+        const pA = nucleo.find((x) => x.num === trio[0])?.pesoTotal ||
+          (state.vectorAutoBg.find((v) => v.num === trio[0])?.score * 1.4) || 18;
+        const pB = nucleo.find((x) => x.num === trio[1])?.pesoTotal ||
+          (state.vectorAutoBg.find((v) => v.num === trio[1])?.score * 1.4) || 16;
+        const pC = nucleo.find((x) => x.num === trio[2])?.pesoTotal ||
+          (state.vectorAutoBg.find((v) => v.num === trio[2])?.score * 1.4) || 15;
 
-          for (let j = 0; j < candidatos.length && tripletas.length < limiteCantidad; j++) {
-            const baseC = candidatos[j];
-            if (baseC === baseA || baseC === baseB || getUso(baseC) >= MAX_POR_NUMERO) continue;
+        tripletas.push({
+          nums: trio,
+          fuerza: (pA + pB + pC).toFixed(1),
+          motivo
+        });
+      };
 
-            const trio = [baseA, baseB, baseC];
-            const clave = [...trio].sort().join("-");
-            if (usadas.has(clave)) continue;
+      // 1) Si el #1 del núcleo tiene dominio fuerte, arma máx. 2 tripletas:
+      //    Tripleta #1 con su bloque fuerte directo y Tripleta #2 acoplando su inverso/espejo
+      if (nucleo.length >= 2) {
+        const lider = nucleo[0];
+        const segundo = nucleo[1];
+        const inversoLider = obtenerInversoEspejo(lider.num);
+        const esDominante = lider.pesoTotal >= segundo.pesoTotal * 1.15;
 
-            usadas.add(clave);
-            sumarUso(trio);
+        if (esDominante && tripletas.length < limiteCantidad) {
+          const comp1 = candidatos.find((n) => n !== lider.num && n !== segundo.num);
+          if (comp1) {
+            const trio1 = [lider.num, segundo.num, comp1];
+            if (puedeUsarTrio(trio1)) {
+              registrarTrio(trio1, `Líder directo (${lider.num}) + Núcleo (${segundo.num}, ${comp1})`);
+            }
+          }
 
-            const pA = nucleo.find((x) => x.num === baseA)?.pesoTotal || 20;
-            const pB = nucleo.find((x) => x.num === baseB)?.pesoTotal || 18;
-            const pC = nucleo.find((x) => x.num === baseC)?.pesoTotal ||
-              (state.vectorAutoBg.find((v) => v.num === baseC)?.score * 1.4) || 15;
-
-            tripletas.push({
-              nums: trio,
-              fuerza: (pA + pB + pC).toFixed(1),
-              motivo: `Rotación Núcleo (${baseA}, ${baseB}, ${baseC}) · máx 2x/num`
-            });
-            break;
+          if (inversoLider && inversoLider !== lider.num && tripletas.length < limiteCantidad) {
+            const comp2 = candidatos.find(
+              (n) => n !== lider.num && n !== inversoLider && getUso(n) < MAX_POR_NUMERO
+            );
+            if (comp2) {
+              const trio2 = [lider.num, inversoLider, comp2];
+              if (puedeUsarTrio(trio2)) {
+                registrarTrio(trio2, `Líder (${lider.num}) + Inverso (${inversoLider}) + Apoyo (${comp2})`);
+              }
+            }
           }
         }
       }
 
+      // 2) Rotación equilibrada por cada nodo del núcleo sin superar nunca 2 apariciones globales
+      for (let ronda = 0; ronda < 2 && tripletas.length < limiteCantidad; ronda++) {
+        for (let idxA = 0; idxA < poolNucleo.length && tripletas.length < limiteCantidad; idxA++) {
+          const baseA = poolNucleo[idxA];
+          if (getUso(baseA) >= MAX_POR_NUMERO) continue;
+
+          let armadaEnEsteTurno = false;
+          for (let idxB = 0; idxB < candidatos.length && !armadaEnEsteTurno; idxB++) {
+            const baseB = candidatos[idxB];
+            if (baseB === baseA || getUso(baseB) >= MAX_POR_NUMERO) continue;
+
+            for (let idxC = idxB + 1; idxC < candidatos.length; idxC++) {
+              const baseC = candidatos[idxC];
+              if (baseC === baseA || baseC === baseB || getUso(baseC) >= MAX_POR_NUMERO) continue;
+
+              const trio = [baseA, baseB, baseC];
+              if (puedeUsarTrio(trio)) {
+                registrarTrio(trio, `Rotación Núcleo (${trio.join(", ")}) · máx 2x/num`);
+                armadaEnEsteTurno = true;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // 3) Si aún faltan tripletas (ej. modo 9 Tripletas), completa con el resto de candidatos respetando tope 2x
       for (let i = 0; i < candidatos.length && tripletas.length < limiteCantidad; i++) {
+        if (getUso(candidatos[i]) >= MAX_POR_NUMERO) continue;
         for (let j = i + 1; j < candidatos.length && tripletas.length < limiteCantidad; j++) {
+          if (getUso(candidatos[j]) >= MAX_POR_NUMERO) continue;
           for (let k = j + 1; k < candidatos.length && tripletas.length < limiteCantidad; k++) {
             const trio = [candidatos[i], candidatos[j], candidatos[k]];
-            const clave = trio.join("-");
-            if (usadas.has(clave)) continue;
-            if (trio.some((n) => getUso(n) >= MAX_POR_NUMERO)) continue;
-
-            usadas.add(clave);
-            sumarUso(trio);
-
-            const pA = nucleo.find((x) => x.num === trio[0])?.pesoTotal || 16;
-            const pB = nucleo.find((x) => x.num === trio[1])?.pesoTotal || 15;
-            const pC = nucleo.find((x) => x.num === trio[2])?.pesoTotal || 14;
-
-            tripletas.push({
-              nums: trio,
-              fuerza: (pA + pB + pC).toFixed(1),
-              motivo: `Cruce balanceado (${trio.join(", ")}) + Vector Auto`
-            });
+            if (puedeUsarTrio(trio)) {
+              registrarTrio(trio, `Cruce balanceado (${trio.join(", ")}) · máx 2x/num`);
+            }
           }
         }
       }
@@ -1672,7 +1720,6 @@
       const tbody = document.getElementById("buscadorNodosBody");
       const resumen = document.getElementById("resumenBusquedaNodos");
 
-      // Separadores: coma o espacio (conservando el guion para vaciar fechas)
       const buscados = [...new Set(
         rawInput
           .split(/[\s,]+/)
