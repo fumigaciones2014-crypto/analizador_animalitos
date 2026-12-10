@@ -114,7 +114,7 @@
       gap: 5px;
     }
 
-    .zero-clear-input {
+    .dash-clear-input {
       width: 44px;
       text-align: center;
       font-weight: 700;
@@ -704,12 +704,11 @@
             <input type="date" id="fechaInput1" />
             <input
               type="text"
-              id="zeroClear1"
-              class="zero-clear-input"
-              inputmode="numeric"
-              maxlength="2"
-              placeholder="0"
-              title="Escribe 0 para dejar en blanco (Android / PC)"
+              id="dashClear1"
+              class="dash-clear-input"
+              maxlength="3"
+              placeholder="-"
+              title="Escribe - para dejar en blanco (Android / PC)"
             />
           </div>
         </div>
@@ -723,12 +722,11 @@
             <input type="date" id="fechaInput2" />
             <input
               type="text"
-              id="zeroClear2"
-              class="zero-clear-input"
-              inputmode="numeric"
-              maxlength="2"
-              placeholder="0"
-              title="Escribe 0 para dejar en blanco (Android / PC)"
+              id="dashClear2"
+              class="dash-clear-input"
+              maxlength="3"
+              placeholder="-"
+              title="Escribe - para dejar en blanco (Android / PC)"
             />
           </div>
         </div>
@@ -742,12 +740,11 @@
             <input type="date" id="fechaInput3" />
             <input
               type="text"
-              id="zeroClear3"
-              class="zero-clear-input"
-              inputmode="numeric"
-              maxlength="2"
-              placeholder="0"
-              title="Escribe 0 para dejar en blanco (Android / PC)"
+              id="dashClear3"
+              class="dash-clear-input"
+              maxlength="3"
+              placeholder="-"
+              title="Escribe - para dejar en blanco (Android / PC)"
             />
           </div>
         </div>
@@ -828,7 +825,7 @@
           type="text"
           id="buscadorNodosInput"
           class="node-search-input"
-          placeholder="Ej: 08, 52, 41 (separados por coma, espacio o guion)"
+          placeholder="Ej: 08, 52, 41 (separados por coma o espacio)"
         />
         <select id="modoBusquedaNodosSelect">
           <option value="ALGUNOS" selected>Coincide con ≥ 2 buscados</option>
@@ -1210,7 +1207,6 @@
       document.getElementById("cierreRefTexto").textContent = `Cierre 07:00 PM referencia: ${cierreRef}`;
     }
 
-    // Vector Auto en 2do plano ajustado por recencia y pulso reciente
     function ejecutarVectorAutoSegundoPlano() {
       const conteo = {};
       const recientes = state.sortedDates.slice(-12);
@@ -1267,7 +1263,6 @@
       return items;
     }
 
-    // Cruce 1 vs. 11 calibrado para mayor puntería en secuencia, espejo, co-ocurrencia y pulso reciente
     function analizarCruceUnoVsOnce() {
       const doce = obtenerDoceAperturas();
       const validos = doce.filter((item) => Boolean(item.num));
@@ -1379,7 +1374,6 @@
       return { doce, stats: statsUnicos, nucleo, desgloseSecuencia };
     }
 
-    // Armado de tripletas balanceado: ningún número base puede repetirse más de 2 veces
     function generarTripletas(nucleo, limiteCantidad) {
       const poolNucleo = [...new Set(nucleo.map((x) => x.num))];
       const vectorTop = state.vectorAutoBg.map((x) => x.num).filter((n) => !poolNucleo.includes(n));
@@ -1397,7 +1391,6 @@
         trio.forEach((n) => usoPorNumero.set(n, getUso(n) + 1));
       };
 
-      // Primera pasada: rota bases del núcleo con tope estricto de 2 apariciones por número
       for (let ronda = 0; ronda < poolNucleo.length && tripletas.length < limiteCantidad; ronda++) {
         const baseA = poolNucleo[ronda];
         if (getUso(baseA) >= MAX_POR_NUMERO) continue;
@@ -1432,7 +1425,6 @@
         }
       }
 
-      // Segunda pasada (si se piden 6 o 9 y aún faltan): completa sin repetir tripleta ni superar 2x
       for (let i = 0; i < candidatos.length && tripletas.length < limiteCantidad; i++) {
         for (let j = i + 1; j < candidatos.length && tripletas.length < limiteCantidad; j++) {
           for (let k = j + 1; k < candidatos.length && tripletas.length < limiteCantidad; k++) {
@@ -1463,9 +1455,9 @@
     function vaciarColumnaFecha(idx) {
       state.selectedDates[idx] = "";
       const inputEl = document.getElementById(`fechaInput${idx + 1}`);
-      const zeroEl = document.getElementById(`zeroClear${idx + 1}`);
+      const dashEl = document.getElementById(`dashClear${idx + 1}`);
       if (inputEl) inputEl.value = "";
-      if (zeroEl) zeroEl.value = "";
+      if (dashEl) dashEl.value = "";
       renderTodo();
       document.getElementById("estadoTexto").textContent = `FECHA #${idx + 1} dejada en blanco`;
     }
@@ -1573,10 +1565,10 @@
 
     function renderColumnaFecha(colIndex, isoDate, containerId, inputId) {
       const inputEl = document.getElementById(inputId);
-      const zeroEl = document.getElementById(`zeroClear${colIndex + 1}`);
+      const dashEl = document.getElementById(`dashClear${colIndex + 1}`);
       const listEl = document.getElementById(containerId);
       inputEl.value = isoDate || "";
-      if (zeroEl && !isoDate) zeroEl.value = "";
+      if (dashEl && !isoDate) dashEl.value = "";
       listEl.innerHTML = "";
 
       HORAS_JORNADA.forEach((hora, idx) => {
@@ -1680,9 +1672,10 @@
       const tbody = document.getElementById("buscadorNodosBody");
       const resumen = document.getElementById("resumenBusquedaNodos");
 
+      // Separadores: coma o espacio (conservando el guion para vaciar fechas)
       const buscados = [...new Set(
         rawInput
-          .split(/[\s,;-]+/)
+          .split(/[\s,]+/)
           .map((t) => normalizarNumero(t))
           .filter(Boolean)
       )];
@@ -1843,7 +1836,7 @@
     document.getElementById("limpiarFiltroBtn").addEventListener("click", () => {
       state.selectedDates = ["", "", ""];
       state.clickHighlightedNumbers.clear();
-      ["zeroClear1", "zeroClear2", "zeroClear3"].forEach((id) => {
+      ["dashClear1", "dashClear2", "dashClear3"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.value = "";
       });
@@ -1880,17 +1873,11 @@
         renderTodo();
       });
 
-      dateEl.addEventListener("keydown", (e) => {
-        if (e.key === "0" || e.key === "Delete" || e.key === "Backspace") {
-          vaciarColumnaFecha(idx);
-        }
-      });
-
-      const zeroEl = document.getElementById(`zeroClear${idx + 1}`);
-      if (zeroEl) {
-        zeroEl.addEventListener("input", (e) => {
+      const dashEl = document.getElementById(`dashClear${idx + 1}`);
+      if (dashEl) {
+        dashEl.addEventListener("input", (e) => {
           const val = String(e.target.value || "").trim();
-          if (val === "0" || val === "00") {
+          if (val === "-" || val === "--" || val === "---") {
             vaciarColumnaFecha(idx);
           }
         });
