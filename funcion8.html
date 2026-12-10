@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ARVIS - Ruleta x N° 2 (Motor Avanzado Unificado + Modo Vector Dual)</title>
+    <title>ARVIS - Ruleta x N° 2 (Motor Avanzado Unificado + Modo Vector Dual + Mesa & Tripletas)</title>
     <style>
         body { background-color: #1a1a1a; color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; display: flex; flex-direction: column; min-height: 100vh; box-sizing: border-box; }
         
@@ -38,25 +38,248 @@
 
         .ruleta-container { display: flex; flex-direction: column; gap: 8px; background: #111; padding: 20px; border-radius: 12px; border: 2px solid #333; max-width: 600px; margin: 0 auto; width: 100%; box-sizing: border-box;}
         
-        .canvas-container { display: none; justify-content: center; align-items: stretch; gap: 20px; background: #0a0a0a; border: 2px solid #333; border-radius: 12px; padding: 20px; margin: 0 auto; max-width: 1400px; width: 100%; box-sizing: border-box; }
+        .canvas-container { display: none; justify-content: center; align-items: stretch; gap: 18px; background: #0a0a0a; border: 2px solid #333; border-radius: 12px; padding: 18px; margin: 0 auto; max-width: 1460px; width: 100%; box-sizing: border-box; }
         
-        .panel-izquierdo { display: flex; flex-direction: column; gap: 15px; width: 320px; flex-shrink: 0; }
+        .panel-izquierdo { display: flex; flex-direction: column; gap: 15px; width: 310px; flex-shrink: 0; }
         
-        .panel-derecho { display: flex; flex-direction: column; width: 280px; flex-shrink: 0; background: rgba(20, 20, 20, 0.95); border-radius: 8px; border: 1px solid #444; padding: 10px; overflow-y: auto; max-height: 850px; }
+        .panel-derecho { display: flex; flex-direction: column; width: 315px; flex-shrink: 0; background: rgba(20, 20, 20, 0.95); border-radius: 8px; border: 1px solid #444; padding: 10px; overflow-y: auto; max-height: 920px; }
         .panel-derecho h4 { margin: 0 0 10px 0; color: #ffcc00; font-size: 1rem; text-align: center; border-bottom: 1px solid #333; padding-bottom: 5px; }
         
-        .historial-item { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px dashed #555; }
+        .historial-item { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px dashed #555; }
         .historial-item:last-child { border-bottom: none; }
-        .historial-numero { text-align: center; font-size: 1.2rem; font-weight: bold; color: #00ffcc; margin-bottom: 5px; background: #222; border-radius: 5px; padding: 2px;}
+        .historial-numero { text-align: center; font-size: 1.1rem; font-weight: bold; color: #00ffcc; margin-bottom: 5px; background: #222; border-radius: 5px; padding: 2px;}
         
         .bolitas-grid-historial { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-bottom: 5px; }
-        .bolita-mini { width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; border-radius: 50%; font-weight: bold; font-size: 0.8rem; position: relative; }
+        .bolita-mini { width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; border-radius: 50%; font-weight: bold; font-size: 0.78rem; position: relative; }
         .bolita-mini.amarilla { background-color: #ffcc00; color: #000; border: 1px solid #fff;}
         .bolita-mini.verde { background-color: #00ffcc; color: #000; border: 1px solid #fff;}
         .bolita-mini.confluencia { border: 2px solid #ff9100 !important; box-shadow: 0 0 8px #ff9100; }
         
         .acierto { border: 3px solid #ff00cc !important; box-shadow: 0 0 10px #ff00cc; transform: scale(1.1); z-index: 10; }
         .acierto::after { content: '✅'; position: absolute; top: -12px; right: -10px; font-size: 14px; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           MINI-MESA LATERAL DERECHA Y PANEL DE 4 TRIPLETAS FRACTALES
+           ═══════════════════════════════════════════════════════════════ */
+        .mesa-lateral-box {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 2px solid #444;
+        }
+        .mesa-lateral-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .mesa-lateral-header h5 {
+            margin: 0;
+            color: #00e5ff;
+            font-size: 0.88rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .btn-mini-limpiar {
+            background: #263238;
+            color: #ff8a80;
+            border: 1px solid #ff5252;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 0.68rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-mini-limpiar:hover {
+            background: #ff5252;
+            color: #fff;
+        }
+        .mesa-lateral-sub {
+            font-size: 0.72rem;
+            color: #aaa;
+            margin-bottom: 7px;
+            line-height: 1.25;
+            text-align: center;
+        }
+        .mini-mesa-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            background: #111;
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #333;
+        }
+        .mini-fila {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 3px;
+            border-radius: 4px;
+            border: 1px solid transparent;
+        }
+        .mini-fila.fila-salto-activo {
+            border-color: rgba(255, 23, 68, 0.75);
+            background: rgba(255, 23, 68, 0.12);
+        }
+        .mini-fila-tag {
+            width: 34px;
+            font-size: 0.64rem;
+            color: #90a4ae;
+            text-align: right;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .mini-fila.fila-salto-activo .mini-fila-tag {
+            color: #ff5252;
+        }
+        .mini-casillas {
+            display: flex;
+            gap: 2px;
+            flex-grow: 1;
+        }
+        .mini-celda {
+            flex: 1;
+            background: #3a3a3a;
+            color: #e0e0e0;
+            text-align: center;
+            padding: 4px 1px;
+            border-radius: 3px;
+            font-size: 0.72rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1px solid #262626;
+            transition: all 0.2s;
+            user-select: none;
+            position: relative;
+        }
+        .mini-celda:hover {
+            background: #555;
+            border-color: #888;
+        }
+        .mini-celda.vacia {
+            background: transparent !important;
+            border: 1px dashed #222 !important;
+            color: transparent !important;
+            cursor: default;
+            pointer-events: none;
+        }
+        /* NÚMERO MARCADO COMO SALIDO / EN BÚSQUEDA (FONDO ROJO) */
+        .mini-celda.marcado-rojo {
+            background-color: #d50000 !important;
+            color: #ffffff !important;
+            border: 1px solid #ff8a80 !important;
+            box-shadow: 0 0 8px rgba(255, 23, 68, 0.85);
+            text-shadow: 0 0 3px #000;
+        }
+        .mini-celda.ultimo-marcado {
+            background-color: #ff1744 !important;
+            border: 2px solid #ffd700 !important;
+            box-shadow: 0 0 12px #ff1744, 0 0 6px #ffd700;
+            transform: scale(1.06);
+            z-index: 3;
+        }
+        /* INDICADOR SUTIL DE NÚMERO SUGERIDO EN TRIPLETAS (NO SALIDO AÚN) */
+        .mini-celda.en-tripleta {
+            border-bottom: 2px solid #00e676 !important;
+            color: #b9f6ca;
+        }
+
+        .mini-grid-guacharo {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 2px;
+            background: #111;
+            padding: 5px;
+            border-radius: 6px;
+            border: 1px solid #333;
+        }
+        .mini-grid-guacharo .mini-celda {
+            padding: 3px 0;
+            font-size: 0.62rem;
+        }
+
+        /* SECCIÓN DE 4 TRIPLETAS FRACTALES (PRÓXIMAS 3 BOLITAS) */
+        .tripletas-box {
+            margin-top: 12px;
+            padding: 9px;
+            background: rgba(14, 22, 28, 0.96);
+            border: 1px solid #00e676;
+            border-radius: 7px;
+            box-shadow: 0 0 12px rgba(0, 230, 118, 0.18);
+        }
+        .tripletas-box h5 {
+            margin: 0 0 4px 0;
+            color: #00e676;
+            font-size: 0.86rem;
+            text-align: center;
+            border-bottom: 1px solid #263238;
+            padding-bottom: 4px;
+        }
+        .tripletas-desc {
+            font-size: 0.7rem;
+            color: #b0bec5;
+            text-align: center;
+            margin-bottom: 8px;
+            line-height: 1.25;
+        }
+        .tripleta-card {
+            background: #161d24;
+            border: 1px solid #2e3b47;
+            border-left: 3px solid #00e676;
+            border-radius: 5px;
+            padding: 6px 8px;
+            margin-bottom: 6px;
+        }
+        .tripleta-card:last-child {
+            margin-bottom: 0;
+        }
+        .tripleta-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        .tripleta-titulo {
+            font-size: 0.72rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .tripleta-confianza {
+            font-size: 0.66rem;
+            background: rgba(0, 230, 118, 0.15);
+            color: #00e676;
+            padding: 1px 5px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 230, 118, 0.4);
+            font-weight: bold;
+        }
+        .tripleta-bolas {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0;
+        }
+        .bola-tripleta {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #263238, #0d1318);
+            border: 2px solid #00e5ff;
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.35);
+        }
+        .tripleta-motivo {
+            font-size: 0.67rem;
+            color: #90a4ae;
+            text-align: center;
+            line-height: 1.2;
+        }
 
         .leyenda-fractal { background: rgba(20, 20, 20, 0.95); padding: 15px; border-radius: 8px; border: 1px solid #444; font-size: 0.9rem; box-shadow: 0 0 10px rgba(0,0,0,0.5); color: #ccc; }
         .leyenda-fractal h4 { margin: 0 0 10px 0; color: #00ffcc; font-size: 1.1rem; border-bottom: 1px solid #333; padding-bottom: 5px;}
@@ -405,11 +628,11 @@
         .grid-guacharo { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; width: 100%; max-width: 560px; margin: 0 auto; }
         .grid-guacharo .casilla { padding: 0; font-size: 0.85rem; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; }
 
-        @media (max-width: 1150px) {
+        @media (max-width: 1180px) {
             .canvas-container { flex-direction: column; align-items: center; }
             .panel-izquierdo, .panel-derecho { width: 100%; max-width: 600px; flex-direction: row; flex-wrap: wrap; justify-content: center; max-height: none; overflow-y: visible; }
             .leyenda-fractal, .panel-recomendados { flex: 1; min-width: 280px; }
-            .historial-item { width: 100%; }
+            .historial-item, .mesa-lateral-box, .tripletas-box { width: 100%; }
             .grid-top-10 { grid-template-columns: repeat(5, 1fr); }
         }
         @media (max-width: 768px) {
@@ -536,6 +759,31 @@
             <div id="historial-contenido" style="color: #888; text-align: center; font-size: 0.9rem;">
                 Ingresa secuencias separadas por coma para ver el historial aquí.
             </div>
+
+            <!-- DIBUJO DE MESA DE CONTROL DE SALTOS (MARCADO EN ROJO) -->
+            <div class="mesa-lateral-box" id="mesa-lateral-box">
+                <div class="mesa-lateral-header">
+                    <h5>🎯 Mesa de Saltos</h5>
+                    <button class="btn-mini-limpiar" onclick="limpiarMarcasMesaManual()" title="Limpiar marcas manuales">🧹 Limpiar</button>
+                </div>
+                <div class="mesa-lateral-sub" id="mesa-lateral-sub">
+                    Fondo <b style="color:#ff5252;">ROJO</b> = números salidos o en búsqueda (toca celdas para marcar/desmarcar).
+                </div>
+                <div id="mini-mesa-contenedor"></div>
+            </div>
+
+            <!-- 4 TRIPLETAS FRACTALES PARA PRÓXIMAS 3 BOLITAS (SOLO NÚMEROS NO MARCADOS) -->
+            <div class="tripletas-box" id="tripletas-box">
+                <h5>🔮 4 Tripletas Fractales (Próx. 3)</h5>
+                <div class="tripletas-desc">
+                    Combinaciones de 3 números <b>aún sin salir / sin marcar</b> según ángulos fractales y saltos de mesa:
+                </div>
+                <div id="tripletas-lista">
+                    <div style="color:#777; text-align:center; font-size:0.78rem; padding:6px;">
+                        Genera el mapa fractal para proyectar las 4 tripletas.
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -575,6 +823,13 @@
         let temporizadorSecuencia = null;
         let historialSecuencia = []; 
 
+        // Conjunto de números marcados en rojo en la mini-mesa lateral
+        let numerosMarcadosMesa = new Set();
+        let numerosMarcadosManualmente = new Set();
+        let numerosDesmarcadosManualmente = new Set();
+        let ultimoNumeroMarcadoMesa = null;
+        let tripletasCalculadasActuales = [];
+
         // ═══════════════════════════════════════════════════════════════
         // VARIABLES DE ESTADO PARA EL MODO VECTOR DUAL (PRINCIPAL + SIMULADO)
         // ═══════════════════════════════════════════════════════════════
@@ -590,7 +845,6 @@
             totalVerticesAnalizados: 0,
             angulosDetectados: [],  // Los 3 ángulos más repetitivos (margen 0.1% = ±0.36°)
             coincidenciaActual: null,
-            // Estado para el vector simulado desde cualquier otra bolita
             simulado: {
                 origen: null,       // { x, y, radio, id } de la bolita secundaria tocada
                 puntoActual: null,  // { x, y } hacia donde apunta el vector simulado
@@ -727,6 +981,341 @@
                     if (rowEl) rowEl.classList.add('fila-zona-caliente');
                 });
             }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // MINI-MESA EN BARRA LATERAL DERECHA Y CÁLCULO DE 4 TRIPLETAS
+        // ═══════════════════════════════════════════════════════════════
+        function obtenerUniversoNumerosVista() {
+            if (vistaActual === 'lotto') {
+                const set = new Set();
+                FILAS_RULETA_LOTTO.forEach(f => f.nums.forEach(n => set.add(n)));
+                return Array.from(set);
+            } else {
+                const set = new Set();
+                MATRIZ_GUACHARO.forEach(fila => {
+                    fila.forEach(val => {
+                        if (val !== "") {
+                            set.add(val === "00" ? 0 : parseInt(val));
+                        }
+                    });
+                });
+                return Array.from(set);
+            }
+        }
+
+        function sincronizarNumerosMarcadosMesa(numerosBusqueda = []) {
+            numerosMarcadosMesa.clear();
+
+            // 1. Números ingresados en la secuencia actual de búsqueda
+            numerosBusqueda.forEach(n => {
+                if (!isNaN(n) && !numerosDesmarcadosManualmente.has(n)) {
+                    numerosMarcadosMesa.add(n);
+                }
+            });
+
+            // 2. Números acumulados en el historial de secuencia de la sesión
+            historialSecuencia.forEach(item => {
+                if (!isNaN(item.num) && !numerosDesmarcadosManualmente.has(item.num)) {
+                    numerosMarcadosMesa.add(item.num);
+                }
+            });
+
+            // 3. Números que el usuario haya clickeado en la mesa principal
+            Object.keys(contadorClicksUsuario).forEach(k => {
+                const n = parseInt(k);
+                if (contadorClicksUsuario[n] > 0 && !numerosDesmarcadosManualmente.has(n)) {
+                    numerosMarcadosMesa.add(n);
+                }
+            });
+
+            // 4. Números marcados manualmente en la mini-mesa
+            numerosMarcadosManualmente.forEach(n => numerosMarcadosMesa.add(n));
+
+            if (numerosBusqueda.length > 0) {
+                ultimoNumeroMarcadoMesa = numerosBusqueda[numerosBusqueda.length - 1];
+            } else if (historialSecuencia.length > 0) {
+                ultimoNumeroMarcadoMesa = historialSecuencia[historialSecuencia.length - 1].num;
+            }
+        }
+
+        function toggleMarcaCeldaMiniMesa(num) {
+            const n = (num === "00") ? 0 : parseInt(num);
+            if (isNaN(n)) return;
+
+            if (numerosMarcadosMesa.has(n)) {
+                numerosMarcadosMesa.delete(n);
+                numerosMarcadosManualmente.delete(n);
+                numerosDesmarcadosManualmente.add(n);
+            } else {
+                numerosMarcadosMesa.add(n);
+                numerosDesmarcadosManualmente.delete(n);
+                numerosMarcadosManualmente.add(n);
+                ultimoNumeroMarcadoMesa = n;
+            }
+
+            if (estadoFractalCache) {
+                generar4TripletasFractales();
+            }
+            dibujarMiniMesaLateral();
+        }
+
+        function limpiarMarcasMesaManual() {
+            numerosMarcadosManualmente.clear();
+            numerosDesmarcadosManualmente.clear();
+            const inputVal = document.getElementById('input-numero').value.trim();
+            const nums = inputVal
+                ? inputVal.replace(/,\s*$/, '').split(',').map(x => parseInt(x.trim())).filter(x => !isNaN(x))
+                : [];
+            sincronizarNumerosMarcadosMesa(nums);
+            if (estadoFractalCache) {
+                generar4TripletasFractales();
+            }
+            dibujarMiniMesaLateral();
+        }
+
+        function formatearBolitaMesa(n) {
+            if (n === 0 && vistaActual !== 'lotto') return '00';
+            if (n === 0) return '0';
+            return n.toString().padStart(2, '0');
+        }
+
+        function dibujarMiniMesaLateral() {
+            const cont = document.getElementById('mini-mesa-contenedor');
+            if (!cont) return;
+
+            const setTripletas = new Set();
+            tripletasCalculadasActuales.forEach(tr => tr.numeros.forEach(n => setTripletas.add(n)));
+
+            if (vistaActual === 'lotto') {
+                let html = `<div class="mini-mesa-grid">`;
+                FILAS_RULETA_LOTTO.forEach((fila, idx) => {
+                    const marcadosEnFila = fila.nums.filter(n => numerosMarcadosMesa.has(n)).length;
+                    const claseFila = marcadosEnFila > 0 ? 'mini-fila fila-salto-activo' : 'mini-fila';
+                    html += `<div class="${claseFila}">
+                        <div class="mini-fila-tag">F${idx + 1} (${marcadosEnFila})</div>
+                        <div class="mini-casillas">`;
+                    fila.nums.forEach(num => {
+                        const esRojo = numerosMarcadosMesa.has(num);
+                        const esUltimo = (num === ultimoNumeroMarcadoMesa && esRojo);
+                        const esTripleta = (!esRojo && setTripletas.has(num));
+                        let cls = 'mini-celda';
+                        if (esRojo) cls += ' marcado-rojo';
+                        if (esUltimo) cls += ' ultimo-marcado';
+                        if (esTripleta) cls += ' en-tripleta';
+                        html += `<div class="${cls}" onclick="toggleMarcaCeldaMiniMesa(${num})" title="N° ${num} ${esRojo ? '(Marcado / Salido)' : '(Disponible)'}">${num}</div>`;
+                    });
+                    html += `</div></div>`;
+                });
+                html += `</div>`;
+                cont.innerHTML = html;
+            } else {
+                let html = `<div class="mini-grid-guacharo">`;
+                MATRIZ_GUACHARO.forEach(fila => {
+                    fila.forEach(val => {
+                        if (val === "") {
+                            html += `<div class="mini-celda vacia"></div>`;
+                        } else {
+                            const numVal = (val === "00") ? 0 : parseInt(val);
+                            const esRojo = numerosMarcadosMesa.has(numVal);
+                            const esUltimo = (numVal === ultimoNumeroMarcadoMesa && esRojo);
+                            const esTripleta = (!esRojo && setTripletas.has(numVal));
+                            let cls = 'mini-celda';
+                            if (esRojo) cls += ' marcado-rojo';
+                            if (esUltimo) cls += ' ultimo-marcado';
+                            if (esTripleta) cls += ' en-tripleta';
+                            html += `<div class="${cls}" onclick="toggleMarcaCeldaMiniMesa('${val}')" title="N° ${val} ${esRojo ? '(Marcado / Salido)' : '(Disponible)'}">${val}</div>`;
+                        }
+                    });
+                });
+                html += `</div>`;
+                cont.innerHTML = html;
+            }
+        }
+
+        /**
+         * Genera 4 tripletas (combinaciones de 3 números) que NO estén marcadas como salidos ni en búsqueda,
+         * cruzando los ángulos del mapa fractal, la atracción histórica/gap, el arrastre inmediato y los saltos de mesa.
+         */
+        function generar4TripletasFractales() {
+            const listaCont = document.getElementById('tripletas-lista');
+            if (!listaCont || !estadoFractalCache) return;
+
+            const { nodos, adyacentes, numeroPrincipal, recomendadosFractal, recomendadosInmediatos, listaVecinosLocales } = estadoFractalCache;
+            const universo = obtenerUniversoNumerosVista();
+
+            // Filtrar estrictamente los números que AÚN NO están marcados en rojo ni buscados
+            const disponibles = universo.filter(n => !numerosMarcadosMesa.has(n));
+
+            if (disponibles.length < 3) {
+                tripletasCalculadasActuales = [];
+                listaCont.innerHTML = `<div style="color:#ff8a80; text-align:center; font-size:0.76rem; padding:6px;">
+                    Quedan menos de 3 números disponibles sin marcar en la mesa.
+                </div>`;
+                return;
+            }
+
+            const nodoOrigen = nodos[numeroPrincipal];
+            const angulosTop3 = vectorInteractivo.angulosDetectados || [];
+
+            // Evaluar cada número disponible con un score multidimensional (Ángulos + Fractal + Saltos de Mesa)
+            const evaluados = disponibles.map(n => {
+                const nd = nodos[n] || { count: 0, gap: 0, x: 400, y: 400 };
+                let scoreAngular = 0;
+                let mejorAnguloColor = null;
+                let minDiffAngular = 999;
+
+                // 1. Proximidad angular a los 3 vectores fractales de salida del último número
+                if (nodoOrigen && n !== numeroPrincipal && angulosTop3.length > 0) {
+                    const angHaciaN = normalizarAnguloGrados(Math.atan2(nd.y - nodoOrigen.y, nd.x - nodoOrigen.x));
+                    angulosTop3.forEach((ang, idx) => {
+                        const diff = diferenciaAngularMinima(ang.anguloSalidaAbsDeg, angHaciaN);
+                        if (diff < minDiffAngular) {
+                            minDiffAngular = diff;
+                            mejorAnguloColor = ang.nombreColor;
+                        }
+                        if (diff <= 18) {
+                            const pesoRango = idx === 0 ? 1.35 : (idx === 1 ? 1.15 : 1.0);
+                            scoreAngular += ((18 - diff) / 18) * 45 * pesoRango;
+                        }
+                    });
+                }
+
+                // 2. Fuerza fractal y brecha sin salir (Gap)
+                const fuerzaConexion = (adyacentes[numeroPrincipal] && adyacentes[numeroPrincipal][n]) ? adyacentes[numeroPrincipal][n] : 0;
+                const recF = recomendadosFractal.find(r => r.num === n);
+                const scoreFractal = (recF ? recF.puntaje * 0.55 : 0) + (fuerzaConexion * 8) + Math.min(nd.gap || 0, 35);
+
+                // 3. Fuerza de arrastre inmediato
+                const recI = recomendadosInmediatos.find(r => r.num === n);
+                const loc = listaVecinosLocales.find(v => v.num === n);
+                const scoreInmediato = (recI ? recI.puntaje * 0.6 : 0) + (loc ? loc.postScore * 22 : 0);
+
+                // 4. Saltos de mesa: prioridad si comparte fila con números ya marcados (fila activa de saltos)
+                let scoreMesa = 0;
+                if (vistaActual === 'lotto') {
+                    const filaObj = FILAS_RULETA_LOTTO.find(f => f.nums.includes(n));
+                    if (filaObj) {
+                        const marcadosFila = filaObj.nums.filter(x => numerosMarcadosMesa.has(x)).length;
+                        if (marcadosFila > 0) {
+                            scoreMesa += 18 + (marcadosFila * 6);
+                        }
+                    }
+                } else {
+                    // En Guácharo, cercanía de fila/columna a números marcados
+                    MATRIZ_GUACHARO.forEach(fila => {
+                        const numsFila = fila.filter(v => v !== "").map(v => v === "00" ? 0 : parseInt(v));
+                        if (numsFila.includes(n)) {
+                            const marcadosFila = numsFila.filter(x => numerosMarcadosMesa.has(x)).length;
+                            if (marcadosFila > 0) scoreMesa += 14 + (marcadosFila * 4);
+                        }
+                    });
+                }
+
+                const scoreTotal = scoreAngular + scoreFractal + scoreInmediato + scoreMesa;
+
+                return {
+                    num: n,
+                    scoreAngular,
+                    scoreFractal,
+                    scoreInmediato,
+                    scoreMesa,
+                    scoreTotal,
+                    mejorAnguloColor,
+                    minDiffAngular,
+                    gap: nd.gap || 0
+                };
+            });
+
+            // Helper para construir una tripleta única de 3 números distintos
+            const firmasUsadas = new Set();
+            const construirTripleta = (listaOrdenada, titulo, motivoBase) => {
+                const elegidos = [];
+                for (let item of listaOrdenada) {
+                    if (!elegidos.includes(item.num)) {
+                        elegidos.push(item.num);
+                    }
+                    if (elegidos.length === 3) break;
+                }
+                if (elegidos.length < 3) return null;
+
+                const firma = [...elegidos].sort((a, b) => a - b).join('-');
+                if (firmasUsadas.has(firma)) {
+                    // Desplazar el 3er elemento para garantizar 4 tripletas distintas
+                    for (let alt of listaOrdenada) {
+                        if (!elegidos.slice(0, 2).includes(alt.num) && alt.num !== elegidos[2]) {
+                            const candidato = [elegidos[0], elegidos[1], alt.num];
+                            const nuevaFirma = [...candidato].sort((a, b) => a - b).join('-');
+                            if (!firmasUsadas.has(nuevaFirma)) {
+                                elegidos[2] = alt.num;
+                                firmasUsadas.add(nuevaFirma);
+                                break;
+                            }
+                        }
+                    }
+                } else {
+                    firmasUsadas.add(firma);
+                }
+
+                const sumaScores = elegidos.reduce((acc, num) => {
+                    const obj = evaluados.find(e => e.num === num);
+                    return acc + (obj ? obj.scoreTotal : 10);
+                }, 0);
+
+                return {
+                    titulo,
+                    numeros: elegidos,
+                    motivo: motivoBase,
+                    fuerza: sumaScores
+                };
+            };
+
+            const ordenAngular = [...evaluados].sort((a, b) => (b.scoreAngular + b.scoreFractal * 0.4) - (a.scoreAngular + a.scoreFractal * 0.4));
+            const ordenFractal = [...evaluados].sort((a, b) => (b.scoreFractal + b.scoreAngular * 0.3) - (a.scoreFractal + a.scoreAngular * 0.3));
+            const ordenInmediato = [...evaluados].sort((a, b) => (b.scoreInmediato + b.scoreMesa * 0.5) - (a.scoreInmediato + a.scoreMesa * 0.5));
+            const ordenHibrido = [...evaluados].sort((a, b) => b.scoreTotal - a.scoreTotal);
+
+            const t1 = construirTripleta(
+                ordenAngular,
+                'Tripleta #1 · Proyección Angular',
+                'Alineados con los 3 ángulos de disparo del mapa fractal'
+            );
+            const t2 = construirTripleta(
+                ordenFractal,
+                'Tripleta #2 · Presión Fractal + Gap',
+                'Mayor brecha sin salir y atracción histórica al objetivo'
+            );
+            const t3 = construirTripleta(
+                ordenInmediato,
+                'Tripleta #3 · Arrastre & Saltos Mesa',
+                'Arrastre posterior (+1..+4) en filas activas sin marcar'
+            );
+            const t4 = construirTripleta(
+                ordenHibrido,
+                'Tripleta #4 · Confluencia Global',
+                'Síntesis máxima entre ángulo fractal, gap y mesa limpia'
+            );
+
+            tripletasCalculadasActuales = [t1, t2, t3, t4].filter(Boolean);
+
+            const maxFuerza = Math.max(...tripletasCalculadasActuales.map(t => t.fuerza), 1);
+
+            let html = '';
+            tripletasCalculadasActuales.forEach(tr => {
+                const pct = Math.min(98, Math.max(62, Math.round((tr.fuerza / maxFuerza) * 94)));
+                html += `<div class="tripleta-card">
+                    <div class="tripleta-top">
+                        <span class="tripleta-titulo">${tr.titulo}</span>
+                        <span class="tripleta-confianza">Índice ${pct}%</span>
+                    </div>
+                    <div class="tripleta-bolas">
+                        ${tr.numeros.map(n => `<div class="bola-tripleta" title="Disponible (Sin marcar en mesa)">${formatearBolitaMesa(n)}</div>`).join('')}
+                    </div>
+                    <div class="tripleta-motivo">${tr.motivo}</div>
+                </div>`;
+            });
+
+            listaCont.innerHTML = html;
         }
 
         // ═══════════════════════════════════════════════════════════════
@@ -1001,13 +1590,6 @@
             return diff > 180 ? 360 - diff : diff;
         }
 
-        /**
-         * Calcula la intersección geométrica entre dos rayos:
-         * Rayo 1: pasa por A en dirección dirA (ángulo radA)
-         * Rayo 2: pasa por B en dirección dirB (ángulo radB)
-         * Retorna { x, y, t1, t2 } si ambos rayos avanzan hacia adelante (t1 > 0, t2 > 0)
-         * y se cruzan dentro del área visible del canvas.
-         */
         function calcularInterseccionRayos(ax, ay, radA, bx, by, radB) {
             const dx1 = Math.cos(radA);
             const dy1 = Math.sin(radA);
@@ -1015,7 +1597,6 @@
             const dy2 = Math.sin(radB);
 
             const denom = dx1 * dy2 - dy1 * dx2;
-            // Si son paralelos o casi paralelos (< 1.5°), no hay cruce definido
             if (Math.abs(denom) < 0.025) return null;
 
             const rx = bx - ax;
@@ -1024,13 +1605,11 @@
             const t1 = (rx * dy2 - ry * dx2) / denom;
             const t2 = (rx * dy1 - ry * dx1) / denom;
 
-            // Solo considerar intersecciones hacia adelante desde ambos orígenes
             if (t1 <= 8 || t2 <= 8) return null;
 
             const ix = ax + t1 * dx1;
             const iy = ay + t1 * dy1;
 
-            // Limitar al área útil del mapa (800x800 con margen)
             if (ix < 10 || ix > 790 || iy < 10 || iy > 790) return null;
 
             return { x: ix, y: iy, t1, t2 };
@@ -1277,6 +1856,12 @@
             
             contadorClicksUsuario = {};
             totalClicksUsuario = 0;
+            numerosMarcadosMesa.clear();
+            numerosMarcadosManualmente.clear();
+            numerosDesmarcadosManualmente.clear();
+            ultimoNumeroMarcadoMesa = null;
+            tripletasCalculadasActuales = [];
+
             document.querySelectorAll('.click-badge').forEach(b => b.remove());
             actualizarClicksPorFila();
 
@@ -1306,7 +1891,9 @@
             document.getElementById('ruleta-container').style.display = 'flex';
             document.getElementById('panel-rojos-ruleta-wrapper').style.display = 'block';
             document.getElementById('resultado-texto').style.display = 'none';
-            document.getElementById('panel-historial').innerHTML = '<h4>Historial de Secuencia</h4><div style="color: #888; text-align: center; font-size: 0.9rem;">Ingresa secuencias separadas por coma para ver el historial aquí.</div>';
+            document.getElementById('historial-contenido').innerHTML = 'Ingresa secuencias separadas por coma para ver el historial aquí.';
+            document.getElementById('tripletas-lista').innerHTML = '<div style="color:#777; text-align:center; font-size:0.78rem; padding:6px;">Genera el mapa fractal para proyectar las 4 tripletas.</div>';
+            dibujarMiniMesaLateral();
             limpiarResaltados();
             if (temporizadorSecuencia) clearTimeout(temporizadorSecuencia);
         }
@@ -1644,6 +2231,7 @@
             document.getElementById('panel-rojos-ruleta-wrapper').style.display = 'block';
             datosGlobales = []; 
             dibujarVistaActual();
+            dibujarMiniMesaLateral();
             actualizarBadgesClicksEnRuleta();
             actualizarClicksPorFila();
             if (rojoFractal || rojoInmediato) pintarDosRojos();
@@ -1879,7 +2467,7 @@
                 if (historialDatos.length === 0) { throw new Error("No hay datos válidos."); }
 
                 const analisis = analizarHistorialUnificado(historialDatos, numeroPrincipal);
-                const { nodos, aristas, recomendadosFractal, recomendadosInmediatos } = analisis;
+                const { nodos, aristas, adyacentes, recomendadosFractal, recomendadosInmediatos, listaVecinosLocales } = analisis;
 
                 actualizarPanelIzquierdo(numeroPrincipal, recomendadosFractal, recomendadosInmediatos);
                 actualizarHistorialYFuerza(numeroPrincipal, recomendadosFractal, recomendadosInmediatos, numerosBusqueda);
@@ -1897,16 +2485,24 @@
                 estadoFractalCache = {
                     nodos,
                     aristas,
+                    adyacentes,
                     numerosOrdenados,
                     numerosBusqueda,
                     numeroPrincipal,
                     recomendadosFractal,
                     recomendadosInmediatos,
+                    listaVecinosLocales,
                     historialDatos
                 };
 
                 limpiarSoloVectores(false);
                 calcularTop3AngulosVerdaderos(nodos, historialDatos, numerosBusqueda);
+
+                // Sincronizar la mesa lateral (marcando en rojo salidos/buscados) y proyectar las 4 tripletas limpias
+                sincronizarNumerosMarcadosMesa(numerosBusqueda);
+                generar4TripletasFractales();
+                dibujarMiniMesaLateral();
+
                 renderizarCanvasFractal();
 
             } catch (error) {
@@ -2028,7 +2624,6 @@
             const origen = vectorInteractivo.origen;
             const angulos = vectorInteractivo.angulosDetectados;
 
-            // A. Halo táctil alrededor de la última bolita sorteada (en espera de vector de salida)
             ctx.save();
             ctx.beginPath();
             ctx.arc(origen.x, origen.y, origen.radio + 7, 0, 2 * Math.PI);
@@ -2038,7 +2633,6 @@
             ctx.stroke();
             ctx.restore();
 
-            // B. Proyección extendida del vector de entrada (referencia de 0° de deflexión)
             if (vectorInteractivo.anguloEntradaRad !== null) {
                 ctx.save();
                 const extLen = 85;
@@ -2055,7 +2649,6 @@
                 ctx.restore();
             }
 
-            // C. Dibujar los 3 PUNTOS DE POSIBLE SALIDA únicamente en la última bolita sorteada
             angulos.forEach(ang => {
                 const esCoincidente = vectorInteractivo.coincidenciaActual && vectorInteractivo.coincidenciaActual.indice === ang.indice;
 
@@ -2082,7 +2675,6 @@
                 ctx.restore();
             });
 
-            // D. VECTOR PRINCIPAL (Desde la última bolita sorteada)
             let rayoPrincipalActivo = null;
 
             if (vectorInteractivo.puntoActual) {
@@ -2132,7 +2724,6 @@
                     }
                     ctx.stroke();
 
-                    // Proyección extendida hasta el borde del mapa
                     ctx.beginPath();
                     ctx.moveTo(vectorInteractivo.puntoActual.x, vectorInteractivo.puntoActual.y);
                     ctx.lineTo(
@@ -2157,7 +2748,6 @@
                         ctx.stroke();
                     }
 
-                    // Punta de flecha principal
                     const headLen = 14;
                     ctx.setLineDash([]);
                     ctx.beginPath();
@@ -2174,7 +2764,6 @@
                     ctx.fillStyle = colorRayo;
                     ctx.fill();
 
-                    // HUD flotante del vector principal
                     const entradaDeg = normalizarAnguloGrados(vectorInteractivo.anguloEntradaRad);
                     const deflexActual = normalizarAnguloGrados(anguloUsuarioDeg - entradaDeg);
                     const labelX = Math.min(Math.max(vectorInteractivo.puntoActual.x + 14, 10), 570);
@@ -2200,12 +2789,10 @@
                 }
             }
 
-            // E. VECTOR SIMULADO (Desde cualquier otra bolita, sin ángulos de borde) + DETECCIÓN DE CRUCE
             const sim = vectorInteractivo.simulado;
             vectorInteractivo.crucesDetectados = [];
 
             if (sim && sim.origen) {
-                // Halo cian en la bolita secundaria seleccionada
                 ctx.save();
                 ctx.beginPath();
                 ctx.arc(sim.origen.x, sim.origen.y, sim.origen.radio + 6, 0, 2 * Math.PI);
@@ -2225,7 +2812,6 @@
                         const colorSim = '#00e5ff';
 
                         ctx.save();
-                        // Línea sólida del vector simulado
                         ctx.beginPath();
                         ctx.moveTo(sim.origen.x, sim.origen.y);
                         ctx.lineTo(sim.puntoActual.x, sim.puntoActual.y);
@@ -2236,7 +2822,6 @@
                         ctx.shadowBlur = 12;
                         ctx.stroke();
 
-                        // Proyección extendida del vector simulado para evaluar cruce en todo el mapa
                         ctx.beginPath();
                         ctx.moveTo(sim.puntoActual.x, sim.puntoActual.y);
                         ctx.lineTo(
@@ -2250,7 +2835,6 @@
                         ctx.stroke();
                         ctx.globalAlpha = 1.0;
 
-                        // Punta de flecha del vector simulado
                         const headLen = 13;
                         ctx.setLineDash([]);
                         ctx.beginPath();
@@ -2267,7 +2851,6 @@
                         ctx.fillStyle = colorSim;
                         ctx.fill();
 
-                        // Etiqueta limpia del vector simulado (sin ángulo de vértice)
                         const simIdStr = sim.origen.id === 0 ? '00' : sim.origen.id.toString().padStart(2, '0');
                         const simLabel = `💠 Simulación (${simIdStr})`;
                         const slX = Math.min(Math.max(sim.puntoActual.x + 12, 10), 630);
@@ -2285,12 +2868,10 @@
                         ctx.textBaseline = 'middle';
                         ctx.fillText(simLabel, slX, slY - 2);
 
-                        // ── CÁLCULO DE CRUCE CONTRA VECTOR PRINCIPAL O TOP 3 ÁNGULOS ──
                         const rayosObjetivo = [];
                         if (rayoPrincipalActivo) {
                             rayosObjetivo.push(rayoPrincipalActivo);
                         } else {
-                            // Si aún no trazaste el vector principal manualmente, compara contra los 3 rayos verdaderos del último
                             angulos.forEach(ang => {
                                 rayosObjetivo.push({
                                     rad: ang.anguloSalidaAbsRad,
@@ -2316,7 +2897,6 @@
                                     bolitasEnCruce
                                 });
 
-                                // Dibujar Diana de Cruce (⊕) en el mapa
                                 ctx.beginPath();
                                 ctx.arc(inter.x, inter.y, 14, 0, 2 * Math.PI);
                                 ctx.strokeStyle = '#ff00cc';
@@ -2331,7 +2911,6 @@
                                 ctx.fill();
                                 ctx.shadowBlur = 0;
 
-                                // Resaltar las bolitas atrapadas en el cruce
                                 bolitasEnCruce.forEach(bc => {
                                     const ndCruce = estadoFractalCache.nodos[bc.id];
                                     if (ndCruce) {
@@ -2344,7 +2923,6 @@
                                     }
                                 });
 
-                                // Cartel flotante de Cruce
                                 const cruceTxt = bolitasEnCruce.length > 0
                                     ? `⊕ CRUCE → ${bolitasEnCruce.map(b => b.id === 0 ? '00' : b.id.toString().padStart(2, '0')).join(' / ')}`
                                     : `⊕ CRUCE DE VECTORES`;
@@ -2374,7 +2952,7 @@
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // EVENTOS DE RATÓN Y TÁCTIL SOBRE EL CANVAS (ÚLTIMA BOLITA + OTRAS BOLITAS)
+        // EVENTOS DE RATÓN Y TÁCTIL SOBRE EL CANVAS
         // ═══════════════════════════════════════════════════════════════
         (function inicializarEventosVectorCanvas() {
             const canvas = document.getElementById('fractal-canvas');
@@ -2419,7 +2997,6 @@
                 const origenUltimo = vectorInteractivo.origen;
                 const distAlUltimo = Math.hypot(pos.x - origenUltimo.x, pos.y - origenUltimo.y);
 
-                // 1. Prioridad: si toca la última bolita sorteada, controla el vector principal
                 if (distAlUltimo <= origenUltimo.radio + 18) {
                     if (e.cancelable) e.preventDefault();
                     vectorInteractivo.arrastrando = true;
@@ -2430,7 +3007,6 @@
                     return;
                 }
 
-                // 2. Si toca cualquier otra bolita del mapa, inicia un vector simulado desde ella
                 const otraBolita = buscarBolitaEnPunto(pos);
                 if (otraBolita && otraBolita.id !== origenUltimo.id) {
                     if (e.cancelable) e.preventDefault();
@@ -2443,8 +3019,6 @@
                     return;
                 }
 
-                // 3. Si hace clic/arrastre en el espacio vacío y ya hay un vector simulado activo, redirige la punta del simulado;
-                //    si no hay simulado pero sí hay principal fijado, redirige el principal.
                 if (vectorInteractivo.simulado.origen) {
                     if (e.cancelable) e.preventDefault();
                     vectorInteractivo.arrastrando = true;
@@ -2639,9 +3213,6 @@
                 });
             });
 
-            const panelDer = document.getElementById('panel-historial');
-            panelDer.scrollTop = panelDer.scrollHeight;
-
             const panelAciertos = document.getElementById('panel-aciertos-container');
             const bAciertos = document.getElementById('bolitas-aciertos');
             
@@ -2746,6 +3317,7 @@
         window.onload = function() {
             vistaActual = 'lotto';
             dibujarVistaActual();
+            dibujarMiniMesaLateral();
             actualizarPanelRojos();
             sessionStorage.removeItem('jarvis_reload_attempts');
         };
