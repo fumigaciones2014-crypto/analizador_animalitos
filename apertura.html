@@ -1,1929 +1,1051 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>POR FECHA - APERTURA JARVIS</title>
-    <style>
-        :root {
-            --bg-principal: #0a0e17;
-            --bg-header: #020617;
-            --bg-panel: #111827;
-            --bg-celda: #162032;
-            --borde-panel: #26354d;
-            --texto-principal: #f8fafc;
-            --texto-muted: #94a3b8;
-            --acento-cyan: #00f0ff;
-            --acento-verde: #00ff88;
-            --acento-amarillo: #ffc107;
-            --acento-naranja: #ff6d00;
-            --acento-fucsia: #ff00cc;
-            --acento-rojo: #ff4d4d;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-principal);
-            color: var(--texto-principal);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-        }
-
-        /* --- ENCABEZADO --- */
-        header {
-            background-color: var(--bg-header);
-            border-bottom: 2px solid var(--borde-panel);
-            padding: 12px 18px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .titulo-principal {
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: var(--acento-amarillo);
-            letter-spacing: 1px;
-        }
-
-        .select-loteria {
-            background-color: var(--bg-panel);
-            color: var(--acento-cyan);
-            border: 1px solid var(--acento-cyan);
-            border-radius: 6px;
-            padding: 8px 14px;
-            font-size: 0.95rem;
-            font-weight: bold;
-            cursor: pointer;
-            outline: none;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .btn-header {
-            padding: 9px 15px;
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .btn-header:hover {
-            opacity: 0.92;
-            transform: translateY(-1px);
-        }
-
-        .btn-limpiar {
-            background-color: #334155;
-            color: #ffffff;
-            border: 1px solid #64748b;
-        }
-
-        .btn-vector-toggle {
-            background-color: #0b3b2e;
-            color: var(--acento-verde);
-            border: 1px solid var(--acento-verde);
-            box-shadow: 0 0 10px rgba(0, 255, 136, 0.22);
-        }
-
-        .btn-vector-toggle.modo-off {
-            background-color: #3b1924;
-            color: #ff80ab;
-            border: 1px solid #ff4081;
-            box-shadow: 0 0 10px rgba(255, 64, 129, 0.25);
-        }
-
-        .btn-inicio {
-            background-color: var(--acento-naranja);
-            color: #ffffff;
-            box-shadow: 0 0 12px rgba(255, 109, 0, 0.35);
-        }
-
-        /* --- CONTENEDOR PRINCIPAL --- */
-        .contenedor-app {
-            width: 100%;
-            max-width: 1360px;
-            margin: 0 auto;
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            flex-grow: 1;
-        }
-
-        .barra-estado {
-            background-color: var(--bg-panel);
-            border: 1px solid var(--borde-panel);
-            border-radius: 8px;
-            padding: 10px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-            font-size: 0.88rem;
-            color: var(--texto-muted);
-        }
-
-        .estado-seleccion {
-            color: var(--acento-verde);
-            font-weight: bold;
-        }
-
-        /* --- GRILLA SUPERIOR: 3 COLUMNAS DE FECHA + COLUMNA VECTOR AUTO --- */
-        .seccion-fechas-wrap {
-            position: relative;
-            background-color: var(--bg-panel);
-            border: 1px solid var(--borde-panel);
-            border-radius: 10px;
-            padding: 12px;
-            overflow-x: auto;
-        }
-
-        .grid-principal {
-            position: relative;
-            display: grid;
-            grid-template-columns: repeat(3, minmax(150px, 1fr)) minmax(190px, 0.85fr);
-            gap: 12px;
-            min-width: 680px;
-        }
-
-        #svg-vectores {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 5;
-        }
-
-        .columna-fecha,
-        .columna-vector-auto {
-            position: relative;
-            z-index: 2;
-            background-color: #0d1424;
-            border: 1px solid #24344d;
-            border-radius: 8px;
-            padding: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .cabecera-columna {
-            background-color: #152238;
-            border: 1px solid #2c4163;
-            border-radius: 6px;
-            padding: 7px 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            text-align: center;
-        }
-
-        .cabecera-titulo {
-            font-size: 0.85rem;
-            font-weight: 800;
-            color: var(--acento-cyan);
-            letter-spacing: 0.5px;
-        }
-
-        .input-fecha {
-            width: 100%;
-            background-color: #090e1a;
-            color: #ffffff;
-            border: 1px solid #3b5278;
-            border-radius: 5px;
-            padding: 5px 7px;
-            font-size: 0.82rem;
-            font-weight: bold;
-            text-align: center;
-            color-scheme: dark;
-        }
-
-        .subinfo-cierre {
-            font-size: 0.72rem;
-            color: var(--acento-amarillo);
-            font-weight: 700;
-            min-height: 16px;
-        }
-
-        .lista-numeros-hora {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .celda-numero {
-            position: relative;
-            height: 31px;
-            background-color: var(--bg-celda);
-            border: 1px solid #283a56;
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.95rem;
-            font-weight: 800;
-            color: var(--acento-verde);
-            cursor: pointer;
-            user-select: none;
-            transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-        }
-
-        .celda-numero:hover {
-            border-color: var(--acento-cyan);
-            transform: scale(1.02);
-        }
-
-        .celda-numero.vacio {
-            color: #64748b;
-            font-weight: 600;
-            cursor: default;
-        }
-
-        .celda-numero.vacio:hover {
-            border-color: #283a56;
-            transform: none;
-        }
-
-        .celda-numero.seleccion-activa {
-            outline: 2px solid #ffffff;
-            box-shadow: 0 0 14px rgba(255, 255, 255, 0.65);
-            z-index: 6;
-        }
-
-        .celda-numero.es-cierre-7pm {
-            border-bottom: 2px solid var(--acento-amarillo);
-        }
-
-        /* --- COLUMNA 4: VECTOR AUTO --- */
-        .cabecera-vector-auto {
-            background-color: #1f1433;
-            border: 1px solid #6b21a8;
-            border-radius: 6px;
-            padding: 8px;
-            text-align: center;
-        }
-
-        .cabecera-vector-auto .titulo-va {
-            font-size: 0.88rem;
-            font-weight: 800;
-            color: #f472b6;
-        }
-
-        .cabecera-vector-auto .sub-va {
-            font-size: 0.72rem;
-            color: #cbd5e1;
-            margin-top: 2px;
-        }
-
-        .lista-vector-auto {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            padding-top: 2px;
-        }
-
-        .item-vector-auto {
-            background-color: #161f33;
-            border-left: 4px solid var(--acento-fucsia);
-            border-top: 1px solid #293852;
-            border-right: 1px solid #293852;
-            border-bottom: 1px solid #293852;
-            border-radius: 6px;
-            padding: 7px 9px;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .va-numero {
-            font-size: 1rem;
-            font-weight: 900;
-            color: var(--acento-verde);
-        }
-
-        .va-detalle {
-            font-size: 0.74rem;
-            color: #cbd5e1;
-        }
-
-        .sin-datos-va {
-            color: var(--texto-muted);
-            font-size: 0.8rem;
-            text-align: center;
-            padding: 18px 8px;
-        }
-
-        /* --- BLOQUE INFERIOR: APERTURA (FILAS 8, 9, 10, 11) --- */
-        .seccion-apertura {
-            background-color: var(--bg-panel);
-            border: 1px solid var(--borde-panel);
-            border-radius: 10px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .apertura-header-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .apertura-titulo {
-            font-size: 1rem;
-            font-weight: 800;
-            color: var(--acento-verde);
-            letter-spacing: 0.6px;
-        }
-
-        .apertura-sub {
-            font-size: 0.78rem;
-            color: var(--texto-muted);
-        }
-
-        .grid-apertura {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-        }
-
-        .columna-apertura {
-            background-color: #0d1424;
-            border: 1px solid #24344d;
-            border-radius: 8px;
-            padding: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .cabecera-apertura {
-            background-color: #132620;
-            border: 1px solid #1f513e;
-            border-radius: 6px;
-            padding: 6px 8px;
-            text-align: center;
-        }
-
-        .cabecera-apertura .ap-col-titulo {
-            font-size: 0.82rem;
-            font-weight: 800;
-            color: var(--acento-verde);
-        }
-
-        .cabecera-apertura .ap-col-meta {
-            font-size: 0.72rem;
-            color: #94a3b8;
-            margin-top: 2px;
-        }
-
-        .fila-apertura-hora {
-            display: grid;
-            grid-template-columns: 32px 1fr;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .etiqueta-fila-hora {
-            text-align: center;
-            font-size: 0.85rem;
-            font-weight: 800;
-            color: var(--acento-amarillo);
-        }
-
-        .caja-apertura-num {
-            height: 32px;
-            background-color: var(--bg-celda);
-            border: 1px solid #2b3f5e;
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.95rem;
-            font-weight: 800;
-            color: var(--acento-cyan);
-            cursor: pointer;
-            user-select: none;
-            transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .caja-apertura-num:hover {
-            border-color: var(--acento-cyan);
-            transform: scale(1.01);
-        }
-
-        .caja-apertura-num.vacio {
-            color: #64748b;
-            font-weight: 600;
-            cursor: default;
-        }
-
-        .caja-apertura-num.vacio:hover {
-            border-color: #2b3f5e;
-            transform: none;
-        }
-
-        /* --- TOP 4 APERTURA Y TOP 4 DÍA SIGUIENTE --- */
-        .bloque-top4 {
-            background-color: #111b2e;
-            border: 1px solid #2c4366;
-            border-radius: 8px;
-            padding: 10px 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .top4-label {
-            font-size: 0.92rem;
-            font-weight: 900;
-            color: var(--acento-amarillo);
-            letter-spacing: 0.6px;
-        }
-
-        .top4-bolas {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .chip-top4 {
-            background-color: #0b291d;
-            border: 1px solid var(--acento-verde);
-            color: var(--acento-verde);
-            border-radius: 6px;
-            padding: 5px 11px;
-            font-size: 0.92rem;
-            font-weight: 800;
-        }
-
-        .chip-top4.dia-siguiente {
-            background-color: #1c1633;
-            border: 1px solid #c084fc;
-            color: #e9d5ff;
-        }
-
-        .chip-top4 span {
-            color: #cbd5e1;
-            font-size: 0.75rem;
-            font-weight: 600;
-            margin-left: 4px;
-        }
-
-        /* --- MATRIZ DÍA SIGUIENTE (#1.1, #2.1, #3.1) --- */
-        .bloque-dia-siguiente {
-            background-color: var(--bg-panel);
-            border: 1px solid var(--borde-panel);
-            border-radius: 10px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .dia-sig-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .dia-sig-titulo {
-            font-size: 0.98rem;
-            font-weight: 800;
-            color: #f472b6;
-            letter-spacing: 0.6px;
-        }
-
-        .dia-sig-sub {
-            font-size: 0.78rem;
-            color: var(--texto-muted);
-        }
-
-        .grid-dia-siguiente {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-        }
-
-        .columna-dia-sig {
-            background-color: #0d1424;
-            border: 1px solid #24344d;
-            border-radius: 8px;
-            padding: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .cabecera-dia-sig {
-            background-color: #1d1630;
-            border: 1px solid #4c2d73;
-            border-radius: 6px;
-            padding: 7px 8px;
-            text-align: center;
-        }
-
-        .cabecera-dia-sig .titulo-ds {
-            font-size: 0.85rem;
-            font-weight: 800;
-            color: #e879f9;
-        }
-
-        .cabecera-dia-sig .fecha-ds {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--acento-amarillo);
-            margin-top: 3px;
-        }
-
-        /* --- BLOQUE DE TRIPLETAS SUGERIDAS --- */
-        .bloque-tripletas {
-            background-color: #0d1525;
-            border: 1px solid #33486b;
-            border-radius: 8px;
-            padding: 10px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .tripletas-top-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .tripletas-titulo {
-            font-size: 0.9rem;
-            font-weight: 900;
-            color: var(--acento-cyan);
-            letter-spacing: 0.6px;
-        }
-
-        .select-tripletas {
-            background-color: #152238;
-            color: var(--acento-amarillo);
-            border: 1px solid var(--acento-amarillo);
-            border-radius: 6px;
-            padding: 5px 10px;
-            font-size: 0.85rem;
-            font-weight: 800;
-            cursor: pointer;
-            outline: none;
-        }
-
-        .lista-tripletas-grid {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .chip-tripleta {
-            background-color: #132238;
-            border: 1px solid var(--acento-cyan);
-            color: #ffffff;
-            border-radius: 6px;
-            padding: 6px 14px;
-            font-size: 0.98rem;
-            font-weight: 900;
-            letter-spacing: 1px;
-            box-shadow: 0 0 10px rgba(0, 240, 255, 0.14);
-        }
-
-        /* --- BLOQUE TOP NUMEROS CRUCES --- */
-        .bloque-cruces-top {
-            background-color: #121629;
-            border: 1px solid #581c87;
-            border-radius: 8px;
-            padding: 10px 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .cruces-top-titulo {
-            font-size: 0.92rem;
-            font-weight: 900;
-            color: #f472b6;
-            letter-spacing: 0.6px;
-        }
-
-        .lista-cruces-top {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .chip-cruce-top {
-            background-color: #241238;
-            border: 1px solid #e879f9;
-            color: var(--acento-verde);
-            border-radius: 6px;
-            padding: 5px 12px;
-            font-size: 0.95rem;
-            font-weight: 900;
-            box-shadow: 0 0 10px rgba(232, 121, 249, 0.18);
-        }
-
-        @media (max-width: 768px) {
-            .grid-apertura,
-            .grid-dia-siguiente {
-                grid-template-columns: 1fr;
-            }
-            .titulo-principal {
-                font-size: 1.15rem;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APERTURA & CRUCE 1v11 — ANALIZADOR LOTERÍAS</title>
+  <style>
+    :root {
+      --bg-main: #0a0e17;
+      --bg-panel: #020617;
+      --bg-card: #0b1224;
+      --border-dim: #1e293b;
+      --neon-cyan: #00f0ff;
+      --neon-green: #00ff88;
+      --brick-red: #ff3b5c;
+      --neon-yellow: #ffd000;
+      --neon-fuchsia: #ff2a85;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: "Segoe UI", Roboto, Consolas, monospace;
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.45;
+    }
+
+    .app-container {
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      background: linear-gradient(90deg, var(--bg-panel), #0f172a);
+      border: 1px solid var(--border-dim);
+      border-left: 4px solid var(--neon-cyan);
+      border-radius: 8px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.08);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #000000;
+      border: 1px solid var(--border-dim);
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+
+    .control-box label {
+      font-size: 0.75rem;
+      color: var(--neon-yellow);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    select, input[type="date"] {
+      background: #050a14;
+      color: var(--text-main);
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    select:focus, input[type="date"]:focus {
+      border-color: var(--neon-cyan);
+    }
+
+    .btn {
+      background: #050a14;
+      color: var(--text-main);
+      border: 1px solid var(--neon-cyan);
+      border-radius: 6px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      background: rgba(0, 240, 255, 0.14);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+
+    .btn-clear {
+      border-color: var(--brick-red);
+      color: #ff758f;
+    }
+
+    .btn-clear:hover {
+      background: rgba(255, 59, 92, 0.16);
+      box-shadow: 0 0 12px rgba(255, 59, 92, 0.25);
+    }
+
+    .btn-run {
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    .btn-run:hover {
+      background: rgba(0, 255, 136, 0.15);
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.25);
+    }
+
+    .status-banner {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 6px;
+      padding: 9px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .status-highlight {
+      color: var(--neon-green);
+      font-weight: 700;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1120px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .col-card.today-col {
+      border-color: rgba(0, 255, 136, 0.45);
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.06);
+    }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-dim);
+      padding-bottom: 8px;
+    }
+
+    .col-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .col-card.today-col .col-title {
+      color: var(--neon-green);
+    }
+
+    .draws-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .draw-slot {
+      background: #000000;
+      border: 1px solid #1e293b;
+      border-radius: 5px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+    }
+
+    .draw-slot.is-apertura {
+      border-color: rgba(0, 240, 255, 0.55);
+      background: rgba(0, 240, 255, 0.06);
+    }
+
+    .draw-slot.is-cierre {
+      border-color: rgba(255, 42, 133, 0.55);
+      background: rgba(255, 42, 133, 0.06);
+    }
+
+    .draw-slot.is-pending {
+      opacity: 0.55;
+      border-style: dashed;
+    }
+
+    .draw-hour {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+    }
+
+    .draw-num {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--neon-yellow);
+    }
+
+    .draw-slot.is-apertura .draw-num {
+      color: var(--neon-cyan);
+    }
+
+    .draw-slot.is-cierre .draw-num {
+      color: var(--neon-fuchsia);
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--neon-fuchsia);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .core-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .core-chip {
+      background: #000000;
+      border: 1px solid var(--neon-green);
+      border-radius: 6px;
+      padding: 6px 10px;
+      min-width: 112px;
+    }
+
+    .core-chip.secondary-chip {
+      border-color: #334155;
+      opacity: 0.85;
+    }
+
+    .core-chip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .core-num {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--neon-green);
+    }
+
+    .core-chip.secondary-chip .core-num {
+      color: var(--neon-cyan);
+    }
+
+    .core-score {
+      font-size: 0.74rem;
+      color: var(--neon-yellow);
+      font-weight: 700;
+    }
+
+    .core-meta {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .matrix-table-wrap {
+      max-height: 290px;
+      overflow: auto;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+    }
+
+    th, td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #1e293b;
+      text-align: left;
+    }
+
+    th {
+      background: #050a14;
+      color: var(--neon-cyan);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .tag-core {
+      color: var(--neon-green);
+      font-weight: 700;
+    }
+
+    .tripletas-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .tripleta-card {
+      background: #000000;
+      border: 1px solid rgba(255, 208, 0, 0.45);
+      border-radius: 7px;
+      padding: 10px;
+    }
+
+    .tripleta-nums {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--neon-yellow);
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .tripleta-reason {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .tripleta-weight {
+      font-size: 0.72rem;
+      color: var(--neon-green);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+  </style>
 </head>
 <body>
+  <div class="app-container">
+    <!-- Barra superior -->
+    <header class="top-bar">
+      <div>
+        <div class="brand-title">APERTURA &amp; CRUCE 1 VS. 11 (12 NÚMEROS)</div>
+        <div class="brand-sub">Motor de afinidad, secuencias, espejos y co-ocurrencia diaria (08:00 AM – 07:00 PM)</div>
+      </div>
 
-    <header>
-        <div class="header-left">
-            <div class="titulo-principal">POR FECHA</div>
-            <select id="select-loteria" class="select-loteria" onchange="cambiarLoteria(this.value)">
-                <option value="lotto">Lotto Act</option>
-                <option value="gua">Guacharo</option>
-                <option value="mini">Guacharito</option>
-            </select>
+      <div class="controls-group">
+        <div class="control-box">
+          <label for="loteriaSelect">LOTERÍA</label>
+          <select id="loteriaSelect">
+            <option value="lotto">Lotto Activo</option>
+            <option value="gua">Guácharo Activo</option>
+            <option value="mini">Guacharito</option>
+          </select>
         </div>
-        <div class="header-actions">
-            <button class="btn-header btn-limpiar" onclick="limpiarTodo()">Limpiar Filtro</button>
-            <button id="btn-vector-toggle" class="btn-header btn-vector-toggle" onclick="toggleModoVector()">Vector ON/OFF: ON</button>
-            <button class="btn-header btn-inicio" onclick="volverAlInicio()">Inicio</button>
+
+        <div class="control-box">
+          <label for="modoFechaSelect">MODO FECHA</label>
+          <select id="modoFechaSelect">
+            <option value="CIERRE_IGUAL" selected>1. POR CIERRE IGUAL</option>
+            <option value="FECHA_IGUAL">2. POR FECHA IGUAL</option>
+          </select>
         </div>
+
+        <button type="button" id="limpiarFiltroBtn" class="btn btn-clear">LIMPIAR FILTRO</button>
+        <button type="button" id="recalcularBtn" class="btn btn-run">RECALCULAR CRUCE</button>
+      </div>
     </header>
 
-    <div class="contenedor-app">
-        <div class="barra-estado">
-            <div id="estado-seleccion" class="estado-seleccion">
-                Modo Vector ON: haz clic en un número de una columna y luego en otro de otra columna para trazar un vector.
-            </div>
-            <div id="estado-datos">Cargando historial...</div>
+    <!-- Estado del sistema -->
+    <section class="status-banner" id="statusBanner">
+      <span>Estado: <strong class="status-highlight" id="estadoTexto">Cargando datos...</strong></span>
+      <span id="cierreRefTexto">Cierre referencia: --</span>
+      <span id="vectorBgTexto">VECTOR AUTO (2do plano): listo</span>
+    </section>
+
+    <!-- 4 Columnas: 3 Fechas + 4ta Columna (Sorteos del día actual; VECTOR AUTO corre en background) -->
+    <section class="grid-4">
+      <div class="col-card" id="colCard1">
+        <div class="col-header">
+          <span class="col-title">FECHA #1</span>
+          <input type="date" id="fechaInput1" />
         </div>
+        <div class="draws-list" id="drawsCol1"></div>
+      </div>
 
-        <!-- 3 COLUMNAS DE FECHA (08:00 AM a 07:00 PM) + 4TA COLUMNA VECTOR AUTO -->
-        <section class="seccion-fechas-wrap" id="seccion-fechas-wrap">
-            <div class="grid-principal" id="grid-principal">
-                <svg id="svg-vectores"></svg>
+      <div class="col-card" id="colCard2">
+        <div class="col-header">
+          <span class="col-title">FECHA #2</span>
+          <input type="date" id="fechaInput2" />
+        </div>
+        <div class="draws-list" id="drawsCol2"></div>
+      </div>
 
-                <!-- Columna Fecha #1 -->
-                <div class="columna-fecha" id="col-fecha-0">
-                    <div class="cabecera-columna">
-                        <div class="cabecera-titulo">FECHA #1</div>
-                        <input type="date" id="fecha-0" class="input-fecha" onchange="alCambiarFecha(0, this.value)">
-                        <div class="subinfo-cierre" id="cierre-info-0">Cierre 07:00 PM: --</div>
-                    </div>
-                    <div class="lista-numeros-hora" id="lista-col-0"></div>
-                </div>
+      <div class="col-card" id="colCard3">
+        <div class="col-header">
+          <span class="col-title">FECHA #3</span>
+          <input type="date" id="fechaInput3" />
+        </div>
+        <div class="draws-list" id="drawsCol3"></div>
+      </div>
 
-                <!-- Columna Fecha #2 -->
-                <div class="columna-fecha" id="col-fecha-1">
-                    <div class="cabecera-columna">
-                        <div class="cabecera-titulo">FECHA #2</div>
-                        <input type="date" id="fecha-1" class="input-fecha" onchange="alCambiarFecha(1, this.value)">
-                        <div class="subinfo-cierre" id="cierre-info-1">Cierre 07:00 PM: --</div>
-                    </div>
-                    <div class="lista-numeros-hora" id="lista-col-1"></div>
-                </div>
+      <div class="col-card today-col" id="colCardHoy">
+        <div class="col-header">
+          <span class="col-title" id="tituloColHoy">HOY (08:00 AM - 07:00 PM)</span>
+          <span style="font-size:0.72rem; color:var(--neon-green); font-weight:700;" id="fechaHoyLabel">--</span>
+        </div>
+        <div class="draws-list" id="drawsColHoy"></div>
+      </div>
+    </section>
 
-                <!-- Columna Fecha #3 -->
-                <div class="columna-fecha" id="col-fecha-2">
-                    <div class="cabecera-columna">
-                        <div class="cabecera-titulo">FECHA #3</div>
-                        <input type="date" id="fecha-2" class="input-fecha" onchange="alCambiarFecha(2, this.value)">
-                        <div class="subinfo-cierre" id="cierre-info-2">Cierre 07:00 PM: --</div>
-                    </div>
-                    <div class="lista-numeros-hora" id="lista-col-2"></div>
-                </div>
+    <!-- Paneles de análisis: Cruce 1v11 (12 números) + Tripletas Proyectadas -->
+    <section class="analysis-grid">
+      <div class="panel">
+        <div class="panel-title">
+          <span>NÚCLEO APERTURA (≥ 50% DE LOS 12 NÚMEROS)</span>
+          <span style="font-size:0.74rem; color:var(--neon-green);" id="resumenNucleo">Top ≥ 6 / 12</span>
+        </div>
+        <div class="core-badges" id="coreBadges"></div>
 
-                <!-- Cuarta Columna: Vector Auto -->
-                <div class="columna-vector-auto" id="col-vector-auto">
-                    <div class="cabecera-vector-auto">
-                        <div class="titulo-va">VECTOR AUTO</div>
-                        <div class="sub-va" id="sub-vector-auto">Repite en ≥ 2 fechas (incl. inversos)</div>
-                    </div>
-                    <div class="lista-vector-auto" id="lista-vector-auto"></div>
-                </div>
-            </div>
-        </section>
+        <div class="matrix-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>NUM</th>
+                <th>ORIGEN</th>
+                <th>CRUCE 1v11</th>
+                <th>PESO TOTAL</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="cruceTablaBody"></tbody>
+          </table>
+        </div>
+      </div>
 
-        <!-- SECCIÓN INFERIOR: APERTURA (FILAS 8, 9, 10, 11) + TOP 4 APERTURA -->
-        <section class="seccion-apertura">
-            <div class="apertura-header-bar">
-                <div class="apertura-titulo">APERTURA</div>
-                <div class="apertura-sub" id="apertura-resumen-texto">
-                    Datos reales del día siguiente exacto de cada fecha · 8=08:00 AM, 9=09:00 AM, 10=10:00 AM, 11=11:00 AM
-                </div>
-            </div>
+      <div class="panel">
+        <div class="panel-title">
+          <span>TRIPLETAS PROYECTADAS</span>
+          <span style="font-size:0.74rem; color:var(--neon-yellow);">Núcleo + Vector Auto</span>
+        </div>
+        <div class="tripletas-list" id="tripletasContainer"></div>
+      </div>
+    </section>
+  </div>
 
-            <div class="grid-apertura">
-                <!-- Apertura Fecha #1 -->
-                <div class="columna-apertura">
-                    <div class="cabecera-apertura">
-                        <div class="ap-col-titulo">APERTURA FECHA #1</div>
-                        <div class="ap-col-meta" id="ap-meta-0">Esperando cierre...</div>
-                    </div>
-                    <div id="ap-filas-0"></div>
-                </div>
+  <script>
+    const HORAS_JORNADA = [
+      "08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM",
+      "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM",
+      "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"
+    ];
 
-                <!-- Apertura Fecha #2 -->
-                <div class="columna-apertura">
-                    <div class="cabecera-apertura">
-                        <div class="ap-col-titulo">APERTURA FECHA #2</div>
-                        <div class="ap-col-meta" id="ap-meta-1">Esperando cierre...</div>
-                    </div>
-                    <div id="ap-filas-1"></div>
-                </div>
+    const ARCHIVOS_LOTERIA = {
+      lotto: "mapeo_lotto.json",
+      gua: "mapeo_gua.json",
+      mini: "mapeo_mini.json"
+    };
 
-                <!-- Apertura Fecha #3 -->
-                <div class="columna-apertura">
-                    <div class="cabecera-apertura">
-                        <div class="ap-col-titulo">APERTURA FECHA #3</div>
-                        <div class="ap-col-meta" id="ap-meta-2">Esperando cierre...</div>
-                    </div>
-                    <div id="ap-filas-2"></div>
-                </div>
-            </div>
+    const state = {
+      loteria: "lotto",
+      modoFecha: "CIERRE_IGUAL",
+      dataByDate: {},
+      sortedDates: [],
+      selectedDates: ["", "", ""],
+      vectorAutoBg: []
+    };
 
-            <div class="bloque-top4">
-                <div class="top4-label">TOP 4 APERTURA:</div>
-                <div class="top4-bolas" id="top4-apertura-contenedor">
-                    <span style="color:#94a3b8; font-size:0.85rem;">Sin datos de apertura aún</span>
-                </div>
-            </div>
-        </section>
+    function normalizarNumero(val) {
+      if (val === null || val === undefined || val === "") return null;
+      const str = String(val).trim().toUpperCase();
+      if (str === "00") return "00";
+      const parsed = parseInt(str, 10);
+      if (Number.isNaN(parsed)) return str;
+      return parsed < 10 ? `0${parsed}` : String(parsed);
+    }
 
-        <!-- MATRIZ DÍA SIGUIENTE (#1.1, #2.1, #3.1) + TOP 4 DÍA SIGUIENTE + TRIPLETAS + TOP NUMEROS CRUCES -->
-        <section class="bloque-dia-siguiente">
-            <div class="dia-sig-header">
-                <div class="dia-sig-titulo">JORNADA DÍA SIGUIENTE (#1.1 · #2.1 · #3.1)</div>
-                <div class="dia-sig-sub">Clic en cualquier número para marcar sus iguales entre los sorteos reales · TOP 4 y Tripletas proyectadas</div>
-            </div>
+    function numeroAEntero(numStr) {
+      if (!numStr) return null;
+      if (numStr === "00") return 37;
+      const n = parseInt(numStr, 10);
+      return Number.isNaN(n) ? null : n;
+    }
 
-            <div class="grid-dia-siguiente">
-                <!-- Columna #1.1 -->
-                <div class="columna-dia-sig">
-                    <div class="cabecera-dia-sig">
-                        <div class="titulo-ds">FECHA #1.1</div>
-                        <div class="fecha-ds" id="fecha-ds-0">--/--/----</div>
-                    </div>
-                    <div class="lista-numeros-hora" id="lista-ds-0"></div>
-                </div>
+    function esEspejo(a, b) {
+      if (!a || !b || a === b) return false;
+      const padA = a.padStart(2, "0");
+      const padB = b.padStart(2, "0");
+      return padA.split("").reverse().join("") === padB;
+    }
 
-                <!-- Columna #2.1 -->
-                <div class="columna-dia-sig">
-                    <div class="cabecera-dia-sig">
-                        <div class="titulo-ds">FECHA #2.1</div>
-                        <div class="fecha-ds" id="fecha-ds-1">--/--/----</div>
-                    </div>
-                    <div class="lista-numeros-hora" id="lista-ds-1"></div>
-                </div>
+    function sonSecuencia(a, b) {
+      const na = numeroAEntero(a);
+      const nb = numeroAEntero(b);
+      if (na === null || nb === null || na === nb) return false;
+      const diff = Math.abs(na - nb);
+      if (diff === 1 || diff === 2) return true;
+      // Continuidad circular 00 <-> 0 y 36 <-> 00
+      if ((na === 37 && (nb === 0 || nb === 36)) || (nb === 37 && (na === 0 || na === 36))) {
+        return true;
+      }
+      return false;
+    }
 
-                <!-- Columna #3.1 -->
-                <div class="columna-dia-sig">
-                    <div class="cabecera-dia-sig">
-                        <div class="titulo-ds">FECHA #3.1</div>
-                        <div class="fecha-ds" id="fecha-ds-2">--/--/----</div>
-                    </div>
-                    <div class="lista-numeros-hora" id="lista-ds-2"></div>
-                </div>
-            </div>
+    function formatISO(year, month1Based, day) {
+      const y = String(year).padStart(4, "0");
+      const m = String(month1Based).padStart(2, "0");
+      const d = String(day).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
 
-            <div class="bloque-top4">
-                <div class="top4-label">TOP 4 DÍA SIGUIENTE:</div>
-                <div class="top4-bolas" id="top4-dia-siguiente-contenedor">
-                    <span style="color:#94a3b8; font-size:0.85rem;">Sin datos del día siguiente aún</span>
-                </div>
-            </div>
+    function restarMesesMismoDia(isoDate, mesesAtras) {
+      if (!isoDate) return "";
+      const [yStr, mStr, dStr] = isoDate.split("-");
+      const year = parseInt(yStr, 10);
+      const month = parseInt(mStr, 10);
+      const day = parseInt(dStr, 10);
 
-            <!-- TRIPLETAS SUGERIDAS (3 / 6 / 9) -->
-            <div class="bloque-tripletas">
-                <div class="tripletas-top-bar">
-                    <div class="tripletas-titulo">TRIPLETAS PROYECTADAS:</div>
-                    <select id="select-cantidad-tripletas" class="select-tripletas" onchange="alCambiarCantidadTripletas(this.value)">
-                        <option value="3" selected>3 Tripletas</option>
-                        <option value="6">6 Tripletas</option>
-                        <option value="9">9 Tripletas</option>
-                    </select>
-                </div>
-                <div class="lista-tripletas-grid" id="contenedor-tripletas-sugeridas"></div>
-            </div>
+      let targetYear = year;
+      let targetMonth = month - mesesAtras;
+      while (targetMonth <= 0) {
+        targetMonth += 12;
+        targetYear -= 1;
+      }
 
-            <!-- TOP NUMEROS CRUCES (CÁLCULO EN SEGUNDO PLANO MULTI-LOTERÍA) -->
-            <div class="bloque-cruces-top">
-                <div class="cruces-top-titulo">TOP NUMEROS CRUCES:</div>
-                <div class="lista-cruces-top" id="contenedor-top-numeros-cruces"></div>
-            </div>
-        </section>
-    </div>
+      const maxDiasMes = new Date(targetYear, targetMonth, 0).getDate();
+      if (day > maxDiasMes) {
+        return "";
+      }
+      return formatISO(targetYear, targetMonth, day);
+    }
 
-    <script>
-        // ==========================================
-        // CONFIGURACIÓN DE LOTERÍAS Y HORAS
-        // ==========================================
-        const CONFIG_LOTERIAS = {
-            lotto: { nombre: 'Lotto Act', maxNum: 36 },
-            gua:   { nombre: 'Guacharo', maxNum: 99 },
-            mini:  { nombre: 'Guacharito', maxNum: 75 }
+    function generarDatosRespaldo(loteria) {
+      const offset = loteria === "lotto" ? 0 : loteria === "gua" ? 3 : 7;
+      const hoy = new Date();
+      const map = {};
+
+      for (let i = 95; i >= 0; i--) {
+        const dt = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - i);
+        const iso = formatISO(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+        const jornada = {};
+        HORAS_JORNADA.forEach((h, idx) => {
+          const val = (i * 5 + idx * 3 + offset) % 37;
+          jornada[h] = val === 0 && (i + idx) % 4 === 0 ? "00" : normalizarNumero(val);
+        });
+        map[iso] = jornada;
+      }
+      return map;
+    }
+
+    function normalizarEstructuraJSON(raw) {
+      const normalized = {};
+      if (!raw || typeof raw !== "object") return normalized;
+
+      Object.entries(raw).forEach(([fechaKey, contenido]) => {
+        const iso = String(fechaKey).trim();
+        const fila = {};
+
+        if (Array.isArray(contenido)) {
+          HORAS_JORNADA.forEach((h, idx) => {
+            fila[h] = normalizarNumero(contenido[idx]);
+          });
+        } else if (contenido && typeof contenido === "object") {
+          HORAS_JORNADA.forEach((h, idx) => {
+            const directo = contenido[h] ?? contenido[h.replace(" ", "")] ?? contenido[idx];
+            fila[h] = normalizarNumero(directo);
+          });
+        }
+        normalized[iso] = fila;
+      });
+
+      return normalized;
+    }
+
+    async function cargarDatosLoteria(loteria) {
+      const archivo = ARCHIVOS_LOTERIA[loteria];
+      try {
+        const resp = await fetch(`${archivo}?t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        const parsed = normalizarEstructuraJSON(json);
+        if (Object.keys(parsed).length === 0) throw new Error("JSON vacío");
+        state.dataByDate = parsed;
+        document.getElementById("estadoTexto").textContent = `Cargado desde ${archivo}`;
+      } catch (_err) {
+        state.dataByDate = generarDatosRespaldo(loteria);
+        document.getElementById("estadoTexto").textContent = `Respaldo local activo (${archivo} no encontrado)`;
+      }
+
+      state.sortedDates = Object.keys(state.dataByDate).sort();
+      resolverFechasPorModo();
+      renderTodo();
+    }
+
+    function obtenerFechaBaseReferencia() {
+      const hoy = new Date();
+      const hoyISO = formatISO(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate());
+      if (state.dataByDate[hoyISO]) return hoyISO;
+      return state.sortedDates[state.sortedDates.length - 1] || hoyISO;
+    }
+
+    function resolverFechasPorModo(fechaManualBase = null) {
+      const dates = state.sortedDates;
+      if (!dates.length) {
+        state.selectedDates = ["", "", ""];
+        return;
+      }
+
+      if (state.modoFecha === "FECHA_IGUAL") {
+        const base = fechaManualBase || obtenerFechaBaseReferencia();
+        const f1 = state.dataByDate[base] ? base : "";
+        const f2Candidata = base ? restarMesesMismoDia(base, 1) : "";
+        const f3Candidata = base ? restarMesesMismoDia(base, 2) : "";
+
+        const f2 = f2Candidata && state.dataByDate[f2Candidata] ? f2Candidata : "";
+        const f3 = f3Candidata && state.dataByDate[f3Candidata] ? f3Candidata : "";
+
+        state.selectedDates = [f1, f2, f3];
+        document.getElementById("cierreRefTexto").textContent = `Modo Fecha Igual | Base: ${base || "--"}`;
+        return;
+      }
+
+      // Modo por defecto: 1. POR CIERRE IGUAL
+      const ultimaFecha = dates[dates.length - 1];
+      const cierreRef = state.dataByDate[ultimaFecha]?.["07:00 PM"] || null;
+
+      if (!cierreRef) {
+        state.selectedDates = dates.slice(-3);
+        document.getElementById("cierreRefTexto").textContent = "Cierre referencia: N/A";
+        return;
+      }
+
+      const coincidencias = [];
+      for (let i = dates.length - 2; i >= 0; i--) {
+        const f = dates[i];
+        if (state.dataByDate[f]?.["07:00 PM"] === cierreRef) {
+          coincidencias.push(f);
+          if (coincidencias.length === 3) break;
+        }
+      }
+
+      while (coincidencias.length < 3) {
+        const fallbackIdx = dates.length - 2 - coincidencias.length;
+        const cand = dates[Math.max(0, fallbackIdx)];
+        if (!coincidencias.includes(cand)) coincidencias.push(cand);
+        else break;
+      }
+
+      state.selectedDates = coincidencias;
+      document.getElementById("cierreRefTexto").textContent = `Cierre 07:00 PM referencia: ${cierreRef}`;
+    }
+
+    // Cálculo de VECTOR AUTO en segundo plano (sin dibujarse en la 4ta columna)
+    function ejecutarVectorAutoSegundoPlano() {
+      const conteo = {};
+      const recientes = state.sortedDates.slice(-15);
+
+      recientes.forEach((fecha, dIdx) => {
+        const jornada = state.dataByDate[fecha] || {};
+        const pesoRecencia = 1 + (dIdx / Math.max(1, recientes.length)) * 1.5;
+
+        HORAS_JORNADA.forEach((h, hIdx) => {
+          const num = jornada[h];
+          if (!num) return;
+          const pesoTramo = hIdx < 4 ? 1.25 : 1.0;
+          conteo[num] = (conteo[num] || 0) + pesoRecencia * pesoTramo;
+        });
+      });
+
+      const ranking = Object.entries(conteo)
+        .map(([num, score]) => ({ num, score: Number(score.toFixed(2)) }))
+        .sort((a, b) => b.score - a.score);
+
+      state.vectorAutoBg = ranking;
+      document.getElementById("vectorBgTexto").textContent =
+        `VECTOR AUTO (2do plano): top ${ranking.slice(0, 3).map((x) => x.num).join(", ") || "--"}`;
+    }
+
+    // Co-ocurrencia diaria (08:00 AM - 07:00 PM) inspirada en index.html
+    function calcularCoocurrenciaDiaria(numA, numB) {
+      if (!numA || !numB || numA === numB) return 0;
+      let juntos = 0;
+
+      for (const fecha of state.sortedDates) {
+        const fila = state.dataByDate[fecha];
+        if (!fila) continue;
+        const vals = Object.values(fila).filter(Boolean);
+        if (vals.includes(numA) && vals.includes(numB)) {
+          juntos += 1;
+        }
+      }
+      return juntos;
+    }
+
+    // Extrae los 12 números de apertura: 4 horas de apertura x 3 columnas de fecha = 12
+    function obtenerDoceAperturas() {
+      const horasApertura = ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM"];
+      const items = [];
+
+      state.selectedDates.forEach((fecha, colIdx) => {
+        const jornada = fecha ? (state.dataByDate[fecha] || {}) : {};
+        horasApertura.forEach((hora) => {
+          const num = jornada[hora] || null;
+          items.push({
+            num,
+            fecha: fecha || "Vacía",
+            hora,
+            col: colIdx + 1
+          });
+        });
+      });
+
+      return items;
+    }
+
+    // Cruce 1 vs. 11 sobre los 12 números de apertura
+    function analizarCruceUnoVsOnce() {
+      const doce = obtenerDoceAperturas();
+      const validos = doce.filter((item) => Boolean(item.num));
+
+      const stats = validos.map((item, idx) => {
+        let puntajeCruce = 0;
+        let coincidencias1v11 = 0;
+        const motivos = [];
+
+        for (let j = 0; j < validos.length; j++) {
+          if (idx === j) continue;
+          const otro = validos[j];
+
+          if (item.num === otro.num) {
+            puntajeCruce += 4.0;
+            coincidencias1v11 += 1;
+            motivos.push("Repetición");
+          } else if (sonSecuencia(item.num, otro.num)) {
+            puntajeCruce += 2.5;
+            coincidencias1v11 += 1;
+            motivos.push("Secuencia");
+          } else if (esEspejo(item.num, otro.num)) {
+            puntajeCruce += 2.2;
+            coincidencias1v11 += 1;
+            motivos.push("Espejo");
+          }
+
+          const cooc = calcularCoocurrenciaDiaria(item.num, otro.num);
+          if (cooc >= 2) {
+            puntajeCruce += Math.min(3.0, cooc * 0.45);
+          }
+        }
+
+        // Aporte sutil de VECTOR AUTO en segundo plano
+        const vecEntry = state.vectorAutoBg.find((v) => v.num === item.num);
+        const aporteVector = vecEntry ? Number((vecEntry.score * 0.15).toFixed(2)) : 0;
+
+        // Bonificación por nodo de secuencia (apertura temprana 08:00/09:00 AM)
+        const nodoSeq = (item.hora === "08:00 AM" || item.hora === "09:00 AM") ? 1.2 : 0.6;
+        const pesoTotal = Number((puntajeCruce + aporteVector + nodoSeq).toFixed(2));
+
+        return {
+          ...item,
+          coincidencias1v11,
+          puntajeCruce: Number(puntajeCruce.toFixed(2)),
+          aporteVector,
+          pesoTotal,
+          motivoResumen: motivos.length ? [...new Set(motivos)].join(" + ") : "Nodo base"
         };
+      });
 
-        const HORAS_JORNADA = [
-            "08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM",
-            "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM",
-            "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"
-        ];
+      stats.sort((a, b) => b.pesoTotal - a.pesoTotal);
 
-        const HORAS_APERTURA = [
-            { fila: 8,  hora: "08:00 AM" },
-            { fila: 9,  hora: "09:00 AM" },
-            { fila: 10, hora: "10:00 AM" },
-            { fila: 11, hora: "11:00 AM" }
-        ];
+      // Núcleo >= 50% de los 12 números (mínimo 6 elementos si hay suficientes)
+      const tamanoNucleo = Math.min(stats.length, Math.max(6, Math.ceil(doce.length * 0.5)));
+      const nucleo = stats.slice(0, tamanoNucleo);
 
-        const PALETA_VECTORES = [
-            { hex: "#00f0ff", bg: "rgba(0, 240, 255, 0.24)", txt: "#ffffff" },
-            { hex: "#ffeb3b", bg: "rgba(255, 235, 59, 0.24)", txt: "#fff59d" },
-            { hex: "#ff00cc", bg: "rgba(255, 0, 204, 0.24)", txt: "#ff80e5" },
-            { hex: "#ff6d00", bg: "rgba(255, 109, 0, 0.26)", txt: "#ffb74d" },
-            { hex: "#76ff03", bg: "rgba(118, 255, 3, 0.24)", txt: "#ccff90" },
-            { hex: "#40c4ff", bg: "rgba(64, 196, 255, 0.24)", txt: "#b3e5fc" },
-            { hex: "#ff5252", bg: "rgba(255, 82, 82, 0.24)",  txt: "#ff8a80" },
-            { hex: "#ea80fc", bg: "rgba(234, 128, 252, 0.24)", txt: "#f3e5f5" },
-            { hex: "#1de9b6", bg: "rgba(29, 233, 182, 0.24)", txt: "#a7ffeb" },
-            { hex: "#ffab40", bg: "rgba(255, 171, 64, 0.24)", txt: "#ffd180" }
-        ];
+      return { doce, stats, nucleo };
+    }
 
-        let datosLoteria = { lotto: [], gua: [], mini: [] };
-        let loteriaActual = 'lotto';
-        let fechasSeleccionadas = ['', '', ''];
-        let vectorActivo = true;
-        let cantidadTripletas = 3;
-        let primerNodoSeleccionado = null;
-        let vectoresManuales = [];
-        let mapaColorPorNumero = {};
-        let marcasModoOff = {};
-        let marcasApertura = {};
-        let marcasDiaSiguiente = {};
+    function generarTripletas(nucleo) {
+      const pool = nucleo.map((x) => x.num);
+      const vectorTop = state.vectorAutoBg.map((x) => x.num).filter((n) => !pool.includes(n));
+      const candidatos = [...new Set([...pool, ...vectorTop])];
 
-        // ==========================================
-        // NAVEGACIÓN Y UTILIDADES
-        // ==========================================
-        function volverAlInicio() {
-            window.location.href = 'index.html';
-        }
+      if (candidatos.length < 3) return [];
 
-        function limpiarTodo() {
-            primerNodoSeleccionado = null;
-            vectoresManuales = [];
-            mapaColorPorNumero = {};
-            marcasModoOff = {};
-            marcasApertura = {};
-            marcasDiaSiguiente = {};
-            actualizarBotonVectorUI();
-            actualizarEstadoSeleccion();
-            renderizarTodo();
-        }
+      const tripletas = [];
+      const usadas = new Set();
 
-        function toggleModoVector() {
-            vectorActivo = !vectorActivo;
-            primerNodoSeleccionado = null;
-            actualizarBotonVectorUI();
-            actualizarEstadoSeleccion();
-            renderizarGrillaFechas(obtenerDatosTresColumnas());
-        }
+      for (let i = 0; i < Math.min(pool.length, 6) && tripletas.length < 6; i++) {
+        for (let j = i + 1; j < Math.min(pool.length, 7) && tripletas.length < 6; j++) {
+          const tercero = candidatos.find((n) => n !== pool[i] && n !== pool[j]) || candidatos[0];
+          const trio = [pool[i], pool[j], tercero];
+          const clave = [...trio].sort().join("-");
+          if (!usadas.has(clave)) {
+            usadas.add(clave);
+            const n1 = nucleo[i]?.pesoTotal || 3;
+            const n2 = nucleo[j]?.pesoTotal || 2.5;
+            const n3 = state.vectorAutoBg.find((v) => v.num === tercero)?.score || 2;
+            const fuerza = (n1 + n2 + n3 * 0.35).toFixed(1);
 
-        function alCambiarCantidadTripletas(valor) {
-            const parsed = parseInt(valor, 10);
-            cantidadTripletas = [3, 6, 9].includes(parsed) ? parsed : 3;
-            renderizarDiaSiguienteYTop4();
-        }
-
-        function actualizarBotonVectorUI() {
-            const btn = document.getElementById('btn-vector-toggle');
-            if (!btn) return;
-            if (vectorActivo) {
-                btn.textContent = 'Vector ON/OFF: ON';
-                btn.classList.remove('modo-off');
-            } else {
-                btn.textContent = 'Vector ON/OFF: OFF';
-                btn.classList.add('modo-off');
-            }
-        }
-
-        function claveFechaCanon(fechaStr) {
-            if (!fechaStr) return '';
-            const s = fechaStr.toString().trim();
-            const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
-            if (iso) {
-                return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
-            }
-            const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
-            if (dmy) {
-                return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
-            }
-            return s;
-        }
-
-        function formatearFechaVisible(fechaCanon) {
-            if (!fechaCanon) return '--/--/----';
-            const partes = fechaCanon.split('-');
-            if (partes.length === 3) {
-                return `${partes[2]}/${partes[1]}/${partes[0]}`;
-            }
-            return fechaCanon;
-        }
-
-        function obtenerFechaDiaSiguiente(fechaCanon) {
-            if (!fechaCanon) return '';
-            const partes = fechaCanon.split('-');
-            if (partes.length !== 3) return '';
-            const y = parseInt(partes[0], 10);
-            const m = parseInt(partes[1], 10) - 1;
-            const d = parseInt(partes[2], 10);
-            const dt = new Date(y, m, d + 1);
-            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-        }
-
-        function normalizarHora(horaStr) {
-            if (!horaStr) return '';
-            const m = horaStr.toString().trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-            if (!m) return horaStr.toString().trim().toUpperCase();
-            const h = String(parseInt(m[1], 10)).padStart(2, '0');
-            const min = m[2];
-            const ampm = m[3].toUpperCase();
-            return `${h}:${min} ${ampm}`;
-        }
-
-        function formatearNumero(val) {
-            if (val === null || val === undefined || val === '') return '--';
-            const str = val.toString().trim();
-            if (str === '??') return '??';
-            if (/^\d+$/.test(str)) {
-                return parseInt(str, 10).toString().padStart(2, '0');
-            }
-            return str;
-        }
-
-        function esNumeroValidoParaLoteria(numStr, lotKey) {
-            if (!/^\d+$/.test(numStr)) return false;
-            const cfg = CONFIG_LOTERIAS[lotKey];
-            if (!cfg) return true;
-            const n = parseInt(numStr, 10);
-            return n >= 0 && n <= cfg.maxNum;
-        }
-
-        function obtenerInverso(numStr) {
-            if (!/^\d{2}$/.test(numStr)) return null;
-            const inv = numStr[1] + numStr[0];
-            return inv !== numStr ? inv : null;
-        }
-
-        // ==========================================
-        // CARGA DE DATOS JSON Y SELECCIÓN IDEAL DE 3 FECHAS
-        // ==========================================
-        async function cargarHistoriales() {
-            const estadoDatos = document.getElementById('estado-datos');
-            try {
-                const [resLotto, resGua, resMini] = await Promise.all([
-                    fetch('mapeo_lotto.json', { cache: 'no-store' }).then(r => r.json()),
-                    fetch('mapeo_gua.json', { cache: 'no-store' }).then(r => r.json()),
-                    fetch('mapeo_mini.json', { cache: 'no-store' }).then(r => r.json())
-                ]);
-                datosLoteria.lotto = Array.isArray(resLotto) ? resLotto : [];
-                datosLoteria.gua   = Array.isArray(resGua) ? resGua : [];
-                datosLoteria.mini  = Array.isArray(resMini) ? resMini : [];
-
-                const params = new URLSearchParams(window.location.search);
-                const lotParam = (params.get('loteria') || '').toLowerCase();
-                if (CONFIG_LOTERIAS[lotParam]) {
-                    loteriaActual = lotParam;
-                    document.getElementById('select-loteria').value = lotParam;
-                }
-
-                seleccionarTresFechasIdeales();
-                estadoDatos.innerText = `Historial cargado (${CONFIG_LOTERIAS[loteriaActual].nombre})`;
-                renderizarTodo();
-            } catch (err) {
-                console.error("Error cargando JSON:", err);
-                estadoDatos.innerText = "Error cargando archivos JSON locales.";
-            }
-        }
-
-        function obtenerSorteoEnLoteria(lotKey, fechaCanon, horaObjetivo) {
-            if (!fechaCanon) return null;
-            const lista = datosLoteria[lotKey] || [];
-            const horaNorm = normalizarHora(horaObjetivo);
-
-            for (let i = lista.length - 1; i >= 0; i--) {
-                const reg = lista[i];
-                if (claveFechaCanon(reg.fecha) === fechaCanon && normalizarHora(reg.hora) === horaNorm) {
-                    return reg;
-                }
-            }
-            return null;
-        }
-
-        function fechaTieneDatosDiaSiguienteEnLoteria(lotKey, fechaCanon) {
-            const fSig = obtenerFechaDiaSiguiente(fechaCanon);
-            if (!fSig) return false;
-            return HORAS_APERTURA.some(hObj => {
-                const r = obtenerSorteoEnLoteria(lotKey, fSig, hObj.hora);
-                return r && /^\d+$/.test((r.numero ?? '').toString().trim());
+            tripletas.push({
+              nums: trio.join(" - "),
+              fuerza,
+              motivo: `Núcleo (${pool[i]}, ${pool[j]}) + ${pool.includes(tercero) ? "Cruce" : "Vector Auto"} (${tercero})`
             });
+          }
         }
+      }
 
-        function seleccionarTresFechasParaLoteria(lotKey) {
-            const lista = datosLoteria[lotKey] || [];
-            const vistasFechas = new Set();
-            const fechasOrdenadas = [];
+      return tripletas;
+    }
 
-            for (let i = lista.length - 1; i >= 0; i--) {
-                const fCanon = claveFechaCanon(lista[i].fecha);
-                if (fCanon && !vistasFechas.has(fCanon)) {
-                    vistasFechas.add(fCanon);
-                    fechasOrdenadas.push(fCanon);
-                }
-            }
-            fechasOrdenadas.sort((a, b) => b.localeCompare(a));
+    function renderColumnaFecha(colIndex, isoDate, containerId, inputId) {
+      const inputEl = document.getElementById(inputId);
+      const listEl = document.getElementById(containerId);
+      inputEl.value = isoDate || "";
+      listEl.innerHTML = "";
 
-            if (fechasOrdenadas.length === 0) return ['', '', ''];
+      const jornada = isoDate ? (state.dataByDate[isoDate] || {}) : null;
 
-            let cierreObjetivo = null;
-            for (const fKey of fechasOrdenadas) {
-                const regCierre = obtenerSorteoEnLoteria(lotKey, fKey, "07:00 PM");
-                if (regCierre && /^\d+$/.test((regCierre.numero ?? '').toString().trim())) {
-                    cierreObjetivo = parseInt(regCierre.numero, 10).toString().padStart(2, '0');
-                    break;
-                }
-            }
+      HORAS_JORNADA.forEach((hora, idx) => {
+        const slot = document.createElement("div");
+        slot.className = "draw-slot";
+        if (idx < 4) slot.classList.add("is-apertura");
+        if (idx === HORAS_JORNADA.length - 1) slot.classList.add("is-cierre");
 
-            const ideales = [];
-            if (cierreObjetivo !== null) {
-                for (let i = 1; i < fechasOrdenadas.length; i++) {
-                    const fKey = fechasOrdenadas[i];
-                    const regCierre = obtenerSorteoEnLoteria(lotKey, fKey, "07:00 PM");
-                    if (regCierre && /^\d+$/.test((regCierre.numero ?? '').toString().trim())) {
-                        const numC = parseInt(regCierre.numero, 10).toString().padStart(2, '0');
-                        if (numC === cierreObjetivo && fechaTieneDatosDiaSiguienteEnLoteria(lotKey, fKey)) {
-                            ideales.push(fKey);
-                        }
-                    }
-                    if (ideales.length === 3) break;
-                }
-            }
+        const val = jornada ? (jornada[hora] || "--") : "--";
+        slot.innerHTML = `<span class="draw-hour">${hora}</span><span class="draw-num">${val}</span>`;
+        listEl.appendChild(slot);
+      });
+    }
 
-            for (let i = 1; i < fechasOrdenadas.length && ideales.length < 3; i++) {
-                const fKey = fechasOrdenadas[i];
-                if (!ideales.includes(fKey) && fechaTieneDatosDiaSiguienteEnLoteria(lotKey, fKey)) {
-                    ideales.push(fKey);
-                }
-            }
+    function renderColumnaHoy() {
+      const hoy = new Date();
+      const hoyISO = formatISO(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate());
+      const fechaMostrar = state.dataByDate[hoyISO]
+        ? hoyISO
+        : (state.sortedDates[state.sortedDates.length - 1] || hoyISO);
 
-            for (let i = 0; i < fechasOrdenadas.length && ideales.length < 3; i++) {
-                const fKey = fechasOrdenadas[i];
-                if (!ideales.includes(fKey)) {
-                    ideales.push(fKey);
-                }
-            }
+      document.getElementById("fechaHoyLabel").textContent = fechaMostrar;
+      const jornada = state.dataByDate[fechaMostrar] || {};
+      const listEl = document.getElementById("drawsColHoy");
+      listEl.innerHTML = "";
 
-            return [ideales[0] || '', ideales[1] || '', ideales[2] || ''];
+      const esHoyReal = fechaMostrar === hoyISO;
+      const horaActual = hoy.getHours() + hoy.getMinutes() / 60;
+
+      HORAS_JORNADA.forEach((hora, idx) => {
+        const [hm, mer] = hora.split(" ");
+        let [hh, mm] = hm.split(":").map(Number);
+        if (mer === "PM" && hh !== 12) hh += 12;
+        if (mer === "AM" && hh === 12) hh = 0;
+        const horaDecimal = hh + mm / 60;
+
+        const estaPendiente = esHoyReal && horaDecimal > horaActual && !jornada[hora];
+        const slot = document.createElement("div");
+        slot.className = "draw-slot";
+        if (idx < 4) slot.classList.add("is-apertura");
+        if (idx === HORAS_JORNADA.length - 1) slot.classList.add("is-cierre");
+        if (estaPendiente) slot.classList.add("is-pending");
+
+        const val = jornada[hora] || "--";
+        slot.innerHTML = `<span class="draw-hour">${hora}</span><span class="draw-num">${val}</span>`;
+        listEl.appendChild(slot);
+      });
+    }
+
+    function renderAnalisis() {
+      const { doce, stats, nucleo } = analizarCruceUnoVsOnce();
+      const badgesEl = document.getElementById("coreBadges");
+      const tbodyEl = document.getElementById("cruceTablaBody");
+      const tripletasEl = document.getElementById("tripletasContainer");
+
+      document.getElementById("resumenNucleo").textContent =
+        `Núcleo: ${nucleo.length} / ${doce.length} (≥ 50%)`;
+
+      badgesEl.innerHTML = "";
+      stats.forEach((item, index) => {
+        const esNucleo = index < nucleo.length;
+        const chip = document.createElement("div");
+        chip.className = `core-chip ${esNucleo ? "" : "secondary-chip"}`;
+        chip.innerHTML = `
+          <div class="core-chip-top">
+            <span class="core-num">${item.num}</span>
+            <span class="core-score">${item.pesoTotal} pts</span>
+          </div>
+          <div class="core-meta">${item.hora} · 1v11: ${item.coincidencias1v11}</div>
+        `;
+        badgesEl.appendChild(chip);
+      });
+
+      tbodyEl.innerHTML = "";
+      stats.forEach((item, index) => {
+        const esNucleo = index < nucleo.length;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td style="font-weight:800; color:${esNucleo ? "var(--neon-green)" : "var(--neon-cyan)"};">${item.num}</td>
+          <td>${item.fecha} (${item.hora})</td>
+          <td>${item.coincidencias1v11} vínculos (${item.motivoResumen})</td>
+          <td style="color:var(--neon-yellow); font-weight:700;">${item.pesoTotal}</td>
+          <td class="${esNucleo ? "tag-core" : ""}">${esNucleo ? "NÚCLEO ≥50%" : "Apoyo"}</td>
+        `;
+        tbodyEl.appendChild(tr);
+      });
+
+      const tripletas = generarTripletas(nucleo);
+      tripletasEl.innerHTML = "";
+      tripletas.forEach((t, idx) => {
+        const card = document.createElement("div");
+        card.className = "tripleta-card";
+        card.innerHTML = `
+          <div style="font-size:0.68rem; color:var(--neon-fuchsia); font-weight:700;">TRIPLETA #${idx + 1}</div>
+          <div class="tripleta-nums">${t.nums}</div>
+          <div class="tripleta-reason">${t.motivo}</div>
+          <div class="tripleta-weight">Índice de Convergencia: ${t.fuerza}</div>
+        `;
+        tripletasEl.appendChild(card);
+      });
+    }
+
+    function renderTodo() {
+      ejecutarVectorAutoSegundoPlano();
+      renderColumnaFecha(0, state.selectedDates[0], "drawsCol1", "fechaInput1");
+      renderColumnaFecha(1, state.selectedDates[1], "drawsCol2", "fechaInput2");
+      renderColumnaFecha(2, state.selectedDates[2], "drawsCol3", "fechaInput3");
+      renderColumnaHoy();
+      renderAnalisis();
+    }
+
+    // Eventos
+    document.getElementById("loteriaSelect").addEventListener("change", (e) => {
+      state.loteria = e.target.value;
+      cargarDatosLoteria(state.loteria);
+    });
+
+    document.getElementById("modoFechaSelect").addEventListener("change", (e) => {
+      state.modoFecha = e.target.value;
+      resolverFechasPorModo();
+      renderTodo();
+    });
+
+    document.getElementById("limpiarFiltroBtn").addEventListener("click", () => {
+      state.selectedDates = ["", "", ""];
+      renderTodo();
+      document.getElementById("estadoTexto").textContent = "Filtros de fecha limpiados";
+    });
+
+    document.getElementById("recalcularBtn").addEventListener("click", () => {
+      renderTodo();
+      document.getElementById("estadoTexto").textContent = "Cruce 1 vs. 11 y tripletas recalculadas";
+    });
+
+    ["fechaInput1", "fechaInput2", "fechaInput3"].forEach((id, idx) => {
+      document.getElementById(id).addEventListener("change", (e) => {
+        const nuevaFecha = e.target.value;
+        state.selectedDates[idx] = nuevaFecha;
+        if (state.modoFecha === "FECHA_IGUAL" && idx === 0 && nuevaFecha) {
+          resolverFechasPorModo(nuevaFecha);
         }
-
-        function seleccionarTresFechasIdeales() {
-            const ideales = seleccionarTresFechasParaLoteria(loteriaActual);
-            for (let c = 0; c < 3; c++) {
-                fechasSeleccionadas[c] = ideales[c] || '';
-                document.getElementById(`fecha-${c}`).value = fechasSeleccionadas[c];
-            }
-        }
-
-        function cambiarLoteria(nuevaLoteria) {
-            if (!CONFIG_LOTERIAS[nuevaLoteria]) return;
-            loteriaActual = nuevaLoteria;
-            primerNodoSeleccionado = null;
-            vectoresManuales = [];
-            mapaColorPorNumero = {};
-            marcasModoOff = {};
-            marcasApertura = {};
-            marcasDiaSiguiente = {};
-            seleccionarTresFechasIdeales();
-            document.getElementById('estado-datos').innerText =
-                `Lotería: ${CONFIG_LOTERIAS[loteriaActual].nombre} (Máx: ${CONFIG_LOTERIAS[loteriaActual].maxNum})`;
-            actualizarEstadoSeleccion();
-            renderizarTodo();
-        }
-
-        function alCambiarFecha(colIndex, valorFecha) {
-            fechasSeleccionadas[colIndex] = claveFechaCanon(valorFecha);
-            primerNodoSeleccionado = null;
-            actualizarEstadoSeleccion();
-            renderizarTodo();
-        }
-
-        // ==========================================
-        // CONSULTA DE SORTEOS POR FECHA Y HORA
-        // ==========================================
-        function obtenerSorteoFechaHora(fechaCanon, horaObjetivo) {
-            return obtenerSorteoEnLoteria(loteriaActual, fechaCanon, horaObjetivo);
-        }
-
-        function obtenerColumnaJornadaEnLoteria(lotKey, fechaCanon) {
-            return HORAS_JORNADA.map((hora, idx) => {
-                const reg = obtenerSorteoEnLoteria(lotKey, fechaCanon, hora);
-                const numFmt = reg ? formatearNumero(reg.numero) : '--';
-                return {
-                    fila: idx,
-                    hora,
-                    numero: numFmt
-                };
-            });
-        }
-
-        function obtenerColumnaJornada(fechaCanon) {
-            return obtenerColumnaJornadaEnLoteria(loteriaActual, fechaCanon);
-        }
-
-        // ==========================================
-        // CUARTA COLUMNA: VECTOR AUTO (REPETICIÓN + INVERSO)
-        // ==========================================
-        function calcularVectorAuto(columnasDatos) {
-            const maxNum = CONFIG_LOTERIAS[loteriaActual].maxNum;
-            const setsPorCol = columnasDatos.map(colItems => {
-                const s = new Set();
-                colItems.forEach(item => {
-                    if (/^\d+$/.test(item.numero)) {
-                        const nInt = parseInt(item.numero, 10);
-                        if (nInt >= 0 && nInt <= maxNum) {
-                            s.add(nInt.toString().padStart(2, '0'));
-                        }
-                    }
-                });
-                return s;
-            });
-
-            const candidatos = new Set();
-            setsPorCol.forEach(s => s.forEach(num => candidatos.add(num)));
-
-            const hallazgos = [];
-
-            candidatos.forEach(num => {
-                const inv = obtenerInverso(num);
-                const invValido = inv && parseInt(inv, 10) <= maxNum;
-
-                const columnasCoincidentes = [];
-                let repeticionesExactas = 0;
-                let repeticionesInverso = 0;
-
-                for (let c = 0; c < 3; c++) {
-                    const tieneExacto = setsPorCol[c].has(num);
-                    const tieneInv = invValido && setsPorCol[c].has(inv);
-
-                    if (tieneExacto || tieneInv) {
-                        columnasCoincidentes.push(c + 1);
-                        if (tieneExacto) repeticionesExactas++;
-                        if (tieneInv) repeticionesInverso++;
-                    }
-                }
-
-                if (columnasCoincidentes.length >= 2) {
-                    hallazgos.push({
-                        numero: num,
-                        inverso: invValido ? inv : null,
-                        columnas: columnasCoincidentes,
-                        totalCols: columnasCoincidentes.length,
-                        peso: repeticionesExactas * 2 + repeticionesInverso
-                    });
-                }
-            });
-
-            hallazgos.sort((a, b) => {
-                if (b.totalCols !== a.totalCols) return b.totalCols - a.totalCols;
-                if (b.peso !== a.peso) return b.peso - a.peso;
-                return parseInt(a.numero, 10) - parseInt(b.numero, 10);
-            });
-
-            return hallazgos;
-        }
-
-        function renderizarVectorAuto(columnasDatos) {
-            const contenedor = document.getElementById('lista-vector-auto');
-            const hallazgos = calcularVectorAuto(columnasDatos);
-
-            if (hallazgos.length === 0) {
-                contenedor.innerHTML = `<div class="sin-datos-va">Sin repeticiones ni inversos en ≥ 2 fechas</div>`;
-                return;
-            }
-
-            contenedor.innerHTML = hallazgos.map(h => {
-                const invTexto = h.inverso ? ` · Inv: <b>${h.inverso}</b>` : '';
-                return `
-                    <div class="item-vector-auto">
-                        <div class="va-numero">[${h.numero}]${h.inverso ? ` ↔ [${h.inverso}]` : ''}</div>
-                        <div class="va-detalle">Cols: ${h.columnas.join(', ')}${invTexto}</div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // ==========================================
-        // VECTORES MANUALES (ON) Y MARCADORES TIPO OFF
-        // ==========================================
-        function obtenerColorParaNumero(numStr) {
-            if (mapaColorPorNumero[numStr] !== undefined) {
-                return mapaColorPorNumero[numStr];
-            }
-            const inv = obtenerInverso(numStr);
-            if (inv && mapaColorPorNumero[inv] !== undefined) {
-                mapaColorPorNumero[numStr] = mapaColorPorNumero[inv];
-                return mapaColorPorNumero[inv];
-            }
-            const nuevoIdx = Object.keys(mapaColorPorNumero).length % PALETA_VECTORES.length;
-            mapaColorPorNumero[numStr] = nuevoIdx;
-            if (inv) {
-                mapaColorPorNumero[inv] = nuevoIdx;
-            }
-            return nuevoIdx;
-        }
-
-        function asignarColorEnDiccionario(diccionario, numStr) {
-            if (diccionario[numStr] !== undefined) {
-                return diccionario[numStr];
-            }
-            const usados = new Set(Object.values(diccionario));
-            let elegido = -1;
-            for (let i = 0; i < PALETA_VECTORES.length; i++) {
-                if (!usados.has(i)) {
-                    elegido = i;
-                    break;
-                }
-            }
-            if (elegido === -1) {
-                elegido = Object.keys(diccionario).length % PALETA_VECTORES.length;
-            }
-            diccionario[numStr] = elegido;
-            return elegido;
-        }
-
-        function actualizarEstadoSeleccion() {
-            const el = document.getElementById('estado-seleccion');
-            if (!vectorActivo) {
-                const numsMarcados = Object.keys(marcasModoOff);
-                if (numsMarcados.length === 0) {
-                    el.innerText = "Modo Vector OFF: haz clic en un número para marcarlo y resaltar sus repeticiones iguales en las otras columnas.";
-                } else {
-                    el.innerText = `Modo Vector OFF · Marcados (${numsMarcados.length}): [${numsMarcados.join('], [')}] — Clic de nuevo para quitar.`;
-                }
-                return;
-            }
-
-            if (!primerNodoSeleccionado) {
-                el.innerText = "Modo Vector ON: haz clic en un número de una columna y luego en otro de otra columna para trazar un vector.";
-            } else {
-                el.innerText = `Origen [${primerNodoSeleccionado.numero}] en Col #${primerNodoSeleccionado.col + 1} → Selecciona el destino en otra columna.`;
-            }
-        }
-
-        function manejarClickCelda(col, fila, numero) {
-            if (!/^\d+$/.test(numero)) return;
-            const numNorm = parseInt(numero, 10).toString().padStart(2, '0');
-
-            if (!vectorActivo) {
-                if (marcasModoOff[numNorm] !== undefined) {
-                    delete marcasModoOff[numNorm];
-                } else {
-                    asignarColorEnDiccionario(marcasModoOff, numNorm);
-                }
-                actualizarEstadoSeleccion();
-                renderizarGrillaFechas(obtenerDatosTresColumnas());
-                return;
-            }
-
-            if (!primerNodoSeleccionado) {
-                primerNodoSeleccionado = { col, fila, numero: numNorm };
-                actualizarEstadoSeleccion();
-                renderizarGrillaFechas(obtenerDatosTresColumnas());
-                return;
-            }
-
-            if (primerNodoSeleccionado.col === col && primerNodoSeleccionado.fila === fila) {
-                primerNodoSeleccionado = null;
-                actualizarEstadoSeleccion();
-                renderizarGrillaFechas(obtenerDatosTresColumnas());
-                return;
-            }
-
-            if (primerNodoSeleccionado.col === col) {
-                primerNodoSeleccionado = { col, fila, numero: numNorm };
-                actualizarEstadoSeleccion();
-                renderizarGrillaFechas(obtenerDatosTresColumnas());
-                return;
-            }
-
-            const origen = primerNodoSeleccionado;
-            const destino = { col, fila, numero: numNorm };
-            const colorIdx = obtenerColorParaNumero(origen.numero);
-            obtenerColorParaNumero(destino.numero);
-
-            const idPar = `${origen.col}-${origen.fila}_${destino.col}-${destino.fila}`;
-            const idReverso = `${destino.col}-${destino.fila}_${origen.col}-${origen.fila}`;
-            const existeIdx = vectoresManuales.findIndex(v => v.id === idPar || v.id === idReverso);
-
-            if (existeIdx >= 0) {
-                vectoresManuales.splice(existeIdx, 1);
-            } else {
-                vectoresManuales.push({
-                    id: idPar,
-                    origen,
-                    destino,
-                    colorIdx
-                });
-            }
-
-            primerNodoSeleccionado = null;
-            actualizarEstadoSeleccion();
-            renderizarGrillaFechas(obtenerDatosTresColumnas());
-        }
-
-        function manejarClickApertura(numero) {
-            if (!/^\d+$/.test(numero)) return;
-            const numNorm = parseInt(numero, 10).toString().padStart(2, '0');
-
-            if (marcasApertura[numNorm] !== undefined) {
-                delete marcasApertura[numNorm];
-            } else {
-                asignarColorEnDiccionario(marcasApertura, numNorm);
-            }
-            renderizarAperturaYTop4();
-        }
-
-        function manejarClickDiaSiguiente(numero) {
-            if (!/^\d+$/.test(numero)) return;
-            const numNorm = parseInt(numero, 10).toString().padStart(2, '0');
-
-            if (marcasDiaSiguiente[numNorm] !== undefined) {
-                delete marcasDiaSiguiente[numNorm];
-            } else {
-                asignarColorEnDiccionario(marcasDiaSiguiente, numNorm);
-            }
-            renderizarDiaSiguienteYTop4();
-        }
-
-        function obtenerEstilosPorCelda(columnasDatos) {
-            const estilos = new Map();
-
-            if (!vectorActivo && Array.isArray(columnasDatos)) {
-                for (let c = 0; c < columnasDatos.length; c++) {
-                    const items = columnasDatos[c] || [];
-                    items.forEach(item => {
-                        if (/^\d+$/.test(item.numero)) {
-                            const numNorm = parseInt(item.numero, 10).toString().padStart(2, '0');
-                            if (marcasModoOff[numNorm] !== undefined) {
-                                estilos.set(`${c}-${item.fila}`, {
-                                    colorIdx: marcasModoOff[numNorm],
-                                    esSeleccion: false
-                                });
-                            }
-                        }
-                    });
-                }
-                return estilos;
-            }
-
-            vectoresManuales.forEach(vec => {
-                const k1 = `${vec.origen.col}-${vec.origen.fila}`;
-                const k2 = `${vec.destino.col}-${vec.destino.fila}`;
-                estilos.set(k1, { colorIdx: vec.colorIdx, esSeleccion: false });
-                estilos.set(k2, { colorIdx: vec.colorIdx, esSeleccion: false });
-            });
-
-            if (primerNodoSeleccionado) {
-                const kSel = `${primerNodoSeleccionado.col}-${primerNodoSeleccionado.fila}`;
-                const cIdx = obtenerColorParaNumero(primerNodoSeleccionado.numero);
-                estilos.set(kSel, { colorIdx: cIdx, esSeleccion: true });
-            }
-
-            return estilos;
-        }
-
-        function dibujarLineasSVG() {
-            const svg = document.getElementById('svg-vectores');
-            const grid = document.getElementById('grid-principal');
-            if (!svg || !grid) return;
-
-            const rectGrid = grid.getBoundingClientRect();
-            svg.setAttribute('viewBox', `0 0 ${rectGrid.width} ${rectGrid.height}`);
-            svg.innerHTML = '';
-
-            if (!vectorActivo) return;
-
-            vectoresManuales.forEach(vec => {
-                const elA = document.getElementById(`celda-${vec.origen.col}-${vec.origen.fila}`);
-                const elB = document.getElementById(`celda-${vec.destino.col}-${vec.destino.fila}`);
-                if (!elA || !elB) return;
-
-                const rA = elA.getBoundingClientRect();
-                const rB = elB.getBoundingClientRect();
-
-                const x1 = (rA.left + rA.right) / 2 - rectGrid.left;
-                const y1 = (rA.top + rA.bottom) / 2 - rectGrid.top;
-                const x2 = (rB.left + rB.right) / 2 - rectGrid.left;
-                const y2 = (rB.top + rB.bottom) / 2 - rectGrid.top;
-
-                const colorHex = PALETA_VECTORES[vec.colorIdx % PALETA_VECTORES.length].hex;
-
-                const linea = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                linea.setAttribute('x1', x1);
-                linea.setAttribute('y1', y1);
-                linea.setAttribute('x2', x2);
-                linea.setAttribute('y2', y2);
-                linea.setAttribute('stroke', colorHex);
-                linea.setAttribute('stroke-width', '2.5');
-                linea.setAttribute('stroke-dasharray', '5,3');
-                linea.setAttribute('opacity', '0.88');
-                svg.appendChild(linea);
-            });
-        }
-
-        // ==========================================
-        // BLOQUE INFERIOR: APERTURA REAL DEL DÍA SIGUIENTE + TOP 4
-        // ==========================================
-        function calcularAperturaPorCierreEnLoteria(lotKey, fechaCanon) {
-            if (!fechaCanon) {
-                return {
-                    cierreNum: '--',
-                    fechaApertura: '',
-                    tieneDatosReales: false,
-                    filas: HORAS_APERTURA.map(h => ({ fila: h.fila, hora: h.hora, numero: '--' }))
-                };
-            }
-
-            const regCierre = obtenerSorteoEnLoteria(lotKey, fechaCanon, "07:00 PM");
-            const cierreNum = regCierre ? formatearNumero(regCierre.numero) : '--';
-            const fechaSig = obtenerFechaDiaSiguiente(fechaCanon);
-
-            let encontrados = 0;
-            const filas = HORAS_APERTURA.map(hObj => {
-                const regAp = obtenerSorteoEnLoteria(lotKey, fechaSig, hObj.hora);
-                const numFmt = regAp ? formatearNumero(regAp.numero) : '--';
-                if (/^\d+$/.test(numFmt)) {
-                    encontrados++;
-                }
-                return {
-                    fila: hObj.fila,
-                    hora: hObj.hora,
-                    numero: numFmt
-                };
-            });
-
-            return {
-                cierreNum,
-                fechaApertura: fechaSig,
-                tieneDatosReales: encontrados > 0,
-                filas
-            };
-        }
-
-        function calcularAperturaPorCierre(fechaCanon) {
-            return calcularAperturaPorCierreEnLoteria(loteriaActual, fechaCanon);
-        }
-
-        function obtenerConteoApertura() {
-            const conteoTotal = {};
-            const aperturas = [];
-            for (let c = 0; c < 3; c++) {
-                const ap = calcularAperturaPorCierre(fechasSeleccionadas[c]);
-                aperturas.push(ap);
-                ap.filas.forEach(fItem => {
-                    if (/^\d+$/.test(fItem.numero)) {
-                        const nKey = parseInt(fItem.numero, 10).toString().padStart(2, '0');
-                        conteoTotal[nKey] = (conteoTotal[nKey] || 0) + 1;
-                    }
-                });
-            }
-            return { aperturas, conteoTotal };
-        }
-
-        function renderizarAperturaYTop4() {
-            const { aperturas, conteoTotal } = obtenerConteoApertura();
-
-            for (let c = 0; c < 3; c++) {
-                const ap = aperturas[c];
-
-                document.getElementById(`cierre-info-${c}`).innerText = `Cierre 07:00 PM: ${ap.cierreNum}`;
-
-                const metaEl = document.getElementById(`ap-meta-${c}`);
-                if (!fechasSeleccionadas[c]) {
-                    metaEl.innerText = "Sin fecha seleccionada";
-                } else if (!ap.tieneDatosReales) {
-                    metaEl.innerText = `Cierre [${ap.cierreNum}] → Día sig: ${formatearFechaVisible(ap.fechaApertura)} (Sin datos aún)`;
-                } else {
-                    metaEl.innerText = `Cierre [${ap.cierreNum}] → Día sig: ${formatearFechaVisible(ap.fechaApertura)}`;
-                }
-
-                const filasCont = document.getElementById(`ap-filas-${c}`);
-                filasCont.innerHTML = ap.filas.map(fItem => {
-                    const esValido = /^\d+$/.test(fItem.numero);
-                    let numNorm = '--';
-                    let estiloInline = '';
-                    let clases = ['caja-apertura-num'];
-
-                    if (esValido) {
-                        numNorm = parseInt(fItem.numero, 10).toString().padStart(2, '0');
-
-                        if (marcasApertura[numNorm] !== undefined) {
-                            const pal = PALETA_VECTORES[marcasApertura[numNorm] % PALETA_VECTORES.length];
-                            estiloInline = `style="background-color:${pal.bg}; border-color:${pal.hex}; color:${pal.txt}; box-shadow: 0 0 10px ${pal.bg};"`;
-                        }
-                    } else {
-                        clases.push('vacio');
-                    }
-
-                    const handler = esValido ? `onclick="manejarClickApertura('${numNorm}')"` : '';
-
-                    return `
-                        <div class="fila-apertura-hora">
-                            <div class="etiqueta-fila-hora">${fItem.fila}</div>
-                            <div class="${clases.join(' ')}" ${estiloInline} ${handler}>${fItem.numero}</div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const top4 = Object.entries(conteoTotal)
-                .sort((a, b) => b[1] - a[1] || parseInt(a[0], 10) - parseInt(b[0], 10))
-                .slice(0, 4);
-
-            const top4Cont = document.getElementById('top4-apertura-contenedor');
-            if (top4.length === 0) {
-                top4Cont.innerHTML = `<span style="color:#94a3b8; font-size:0.85rem;">Sin números numéricos en apertura</span>`;
-                return;
-            }
-
-            top4Cont.innerHTML = top4.map(([num, veces]) => `
-                <div class="chip-top4">[${num}]<span>×${veces}</span></div>
-            `).join('');
-        }
-
-        // ==========================================
-        // MATRIZ DÍA SIGUIENTE (#1.1, #2.1, #3.1) + TOP 4 + TRIPLETAS + TOP NUMEROS CRUCES
-        // ==========================================
-        function obtenerDatosDiaSiguienteTresColumnas() {
-            return fechasSeleccionadas.map(fBase => {
-                const fSig = obtenerFechaDiaSiguiente(fBase);
-                return {
-                    fechaSig: fSig,
-                    items: obtenerColumnaJornada(fSig)
-                };
-            });
-        }
-
-        function generarTripletasProyectadas(colsSig, top4Dia, top4Apertura, totalDeseado) {
-            const puntajes = {};
-            const colsPorNumero = {};
-            const paresCoocurrencia = {};
-
-            colsSig.forEach((colObj, colIdx) => {
-                const numsDia = [];
-                colObj.items.forEach(item => {
-                    if (/^\d+$/.test(item.numero)) {
-                        const n = parseInt(item.numero, 10).toString().padStart(2, '0');
-                        numsDia.push(n);
-                        puntajes[n] = (puntajes[n] || 0) + 10;
-                        if (!colsPorNumero[n]) colsPorNumero[n] = new Set();
-                        colsPorNumero[n].add(colIdx);
-                    }
-                });
-
-                const unicosDia = Array.from(new Set(numsDia));
-                for (let i = 0; i < unicosDia.length; i++) {
-                    for (let j = i + 1; j < unicosDia.length; j++) {
-                        const par = [unicosDia[i], unicosDia[j]].sort().join('_');
-                        paresCoocurrencia[par] = (paresCoocurrencia[par] || 0) + 1;
-                    }
-                }
-            });
-
-            Object.entries(colsPorNumero).forEach(([num, setCols]) => {
-                if (setCols.size >= 2) puntajes[num] += setCols.size * 8;
-            });
-
-            top4Dia.forEach(([num, veces], idx) => {
-                puntajes[num] = (puntajes[num] || 0) + (20 - idx * 3) + veces * 4;
-            });
-            top4Apertura.forEach(([num, veces], idx) => {
-                puntajes[num] = (puntajes[num] || 0) + (16 - idx * 2) + veces * 3;
-            });
-
-            const pool = Object.entries(puntajes)
-                .sort((a, b) => b[1] - a[1] || parseInt(a[0], 10) - parseInt(b[0], 10))
-                .slice(0, 10)
-                .map(([num, pts]) => ({ num, pts }));
-
-            if (pool.length < 3) return [];
-
-            const combinaciones = [];
-            for (let i = 0; i < pool.length; i++) {
-                for (let j = i + 1; j < pool.length; j++) {
-                    for (let k = j + 1; k < pool.length; k++) {
-                        const terna = [pool[i], pool[j], pool[k]];
-                        terna.sort((a, b) => b.pts - a.pts);
-
-                        const p1 = [terna[0].num, terna[1].num].sort().join('_');
-                        const p2 = [terna[0].num, terna[2].num].sort().join('_');
-                        const p3 = [terna[1].num, terna[2].num].sort().join('_');
-                        const afinidad = ((paresCoocurrencia[p1] || 0) + (paresCoocurrencia[p2] || 0) + (paresCoocurrencia[p3] || 0)) * 6;
-
-                        const scoreTotal = terna[0].pts + terna[1].pts + terna[2].pts + afinidad;
-                        combinaciones.push({
-                            texto: `${terna[0].num}_${terna[1].num}_${terna[2].num}`,
-                            numeros: [terna[0].num, terna[1].num, terna[2].num],
-                            score: scoreTotal
-                        });
-                    }
-                }
-            }
-
-            combinaciones.sort((a, b) => b.score - a.score);
-
-            const elegidas = [];
-            const usadas = new Set();
-            for (const comb of combinaciones) {
-                const firmaOrdenada = [...comb.numeros].sort().join('_');
-                if (usadas.has(firmaOrdenada)) continue;
-                usadas.add(firmaOrdenada);
-                elegidas.push(comb.texto);
-                if (elegidas.length >= totalDeseado) break;
-            }
-
-            return elegidas;
-        }
-
-        // ==========================================
-        // CÁLCULO EN SEGUNDO PLANO: CRUCE ENTRE LOTTO ACT, GUACHARO Y GUACHARITO
-        // ==========================================
-        function calcularTopNumerosCrucesMultiLoteria() {
-            const clavesLot = ['lotto', 'gua', 'mini'];
-            const maxVisible = CONFIG_LOTERIAS[loteriaActual].maxNum;
-            const scoresCruces = {};
-            const loteriasPorNumero = {};
-
-            clavesLot.forEach(lotKey => {
-                const fechasIdealLot = seleccionarTresFechasParaLoteria(lotKey);
-                const conteoApLot = {};
-                const conteoDiaLot = {};
-
-                fechasIdealLot.forEach(fBase => {
-                    if (!fBase) return;
-                    const ap = calcularAperturaPorCierreEnLoteria(lotKey, fBase);
-                    ap.filas.forEach(fItem => {
-                        if (esNumeroValidoParaLoteria(fItem.numero, lotKey)) {
-                            const n = parseInt(fItem.numero, 10).toString().padStart(2, '0');
-                            conteoApLot[n] = (conteoApLot[n] || 0) + 1;
-                        }
-                    });
-
-                    const fSig = obtenerFechaDiaSiguiente(fBase);
-                    const jornadaSig = obtenerColumnaJornadaEnLoteria(lotKey, fSig);
-                    jornadaSig.forEach(jItem => {
-                        if (esNumeroValidoParaLoteria(jItem.numero, lotKey)) {
-                            const n = parseInt(jItem.numero, 10).toString().padStart(2, '0');
-                            conteoDiaLot[n] = (conteoDiaLot[n] || 0) + 1;
-                        }
-                    });
-                });
-
-                const topApLot = Object.entries(conteoApLot)
-                    .sort((a, b) => b[1] - a[1] || parseInt(a[0], 10) - parseInt(b[0], 10))
-                    .slice(0, 4);
-
-                const topDiaLot = Object.entries(conteoDiaLot)
-                    .sort((a, b) => b[1] - a[1] || parseInt(a[0], 10) - parseInt(b[0], 10))
-                    .slice(0, 4);
-
-                // Depurar y acumular pesos por lotería (apertura + jornada día siguiente)
-                topApLot.forEach(([num, veces], idx) => {
-                    const peso = (14 - idx * 2) + veces * 4;
-                    scoresCruces[num] = (scoresCruces[num] || 0) + peso;
-                    if (!loteriasPorNumero[num]) loteriasPorNumero[num] = new Set();
-                    loteriasPorNumero[num].add(lotKey);
-                });
-
-                topDiaLot.forEach(([num, veces], idx) => {
-                    const peso = (18 - idx * 2) + veces * 5;
-                    scoresCruces[num] = (scoresCruces[num] || 0) + peso;
-                    if (!loteriasPorNumero[num]) loteriasPorNumero[num] = new Set();
-                    loteriasPorNumero[num].add(lotKey);
-                });
-
-                // Aporte adicional depurado de frecuencias generales del día siguiente en esa lotería
-                Object.entries(conteoDiaLot).forEach(([num, veces]) => {
-                    if (veces >= 2) {
-                        scoresCruces[num] = (scoresCruces[num] || 0) + veces * 3;
-                        if (!loteriasPorNumero[num]) loteriasPorNumero[num] = new Set();
-                        loteriasPorNumero[num].add(lotKey);
-                    }
-                });
-            });
-
-            // Bono fuerte por convergencia entre 2 o 3 loterías
-            Object.entries(loteriasPorNumero).forEach(([num, setLots]) => {
-                if (setLots.size >= 2) {
-                    scoresCruces[num] = (scoresCruces[num] || 0) + setLots.size * 12;
-                }
-            });
-
-            return Object.entries(scoresCruces)
-                .filter(([num]) => parseInt(num, 10) <= maxVisible)
-                .sort((a, b) => b[1] - a[1] || parseInt(a[0], 10) - parseInt(b[0], 10))
-                .slice(0, 6)
-                .map(([num]) => num);
-        }
-
-        function renderizarTopNumerosCruces() {
-            const cont = document.getElementById('contenedor-top-numeros-cruces');
-            if (!cont) return;
-            const topCruces = calcularTopNumerosCrucesMultiLoteria();
-
-            if (topCruces.length === 0) {
-                cont.innerHTML = `<span style="color:#94a3b8; font-size:0.85rem;">--</span>`;
-                return;
-            }
-
-            cont.innerHTML = topCruces.map(num => `<div class="chip-cruce-top">[${num}]</div>`).join('');
-        }
-
-        function renderizarDiaSiguienteYTop4() {
-            const colsSig = obtenerDatosDiaSiguienteTresColumnas();
-            const conteo36 = {};
-
-            for (let c = 0; c < 3; c++) {
-                const infoCol = colsSig[c];
-                document.getElementById(`fecha-ds-${c}`).innerText = formatearFechaVisible(infoCol.fechaSig);
-
-                const listaEl = document.getElementById(`lista-ds-${c}`);
-                listaEl.innerHTML = infoCol.items.map(item => {
-                    const esValido = /^\d+$/.test(item.numero);
-                    const esCierre = item.fila === infoCol.items.length - 1;
-
-                    let estiloInline = '';
-                    let clases = ['celda-numero'];
-                    if (!esValido) clases.push('vacio');
-                    if (esCierre) clases.push('es-cierre-7pm');
-
-                    let numNorm = '--';
-                    if (esValido) {
-                        numNorm = parseInt(item.numero, 10).toString().padStart(2, '0');
-                        conteo36[numNorm] = (conteo36[numNorm] || 0) + 1;
-
-                        if (marcasDiaSiguiente[numNorm] !== undefined) {
-                            const pal = PALETA_VECTORES[marcasDiaSiguiente[numNorm] % PALETA_VECTORES.length];
-                            estiloInline = `style="background-color:${pal.bg}; border-color:${pal.hex}; color:${pal.txt}; box-shadow: 0 0 10px ${pal.bg};"`;
-                        }
-                    }
-
-                    const handler = esValido
-                        ? `onclick="manejarClickDiaSiguiente('${numNorm}')"`
-                        : '';
-
-                    return `<div class="${clases.join(' ')}" ${estiloInline} ${handler}>${item.numero}</div>`;
-                }).join('');
-            }
-
-            const top4Dia = Object.entries(conteo36)
-                .sort((a, b) => b[1] - a[1] || parseInt(a[0], 10) - parseInt(b[0], 10))
-                .slice(0, 4);
-
-            const contTop4Dia = document.getElementById('top4-dia-siguiente-contenedor');
-            if (top4Dia.length === 0) {
-                contTop4Dia.innerHTML = `<span style="color:#94a3b8; font-size:0.85rem;">Sin números numéricos en el día siguiente</span>`;
-            } else {
-                contTop4Dia.innerHTML = top4Dia.map(([num, veces]) => `
-                    <div class="chip-top4 dia-siguiente">[${num}]<span>×${veces}</span></div>
-                `).join('');
-            }
-
-            const { conteoTotal: conteoAp } = obtenerConteoApertura();
-            const top4Ap = Object.entries(conteoAp)
-                .sort((a, b) => b[1] - a[1] || parseInt(a[0], 10) - parseInt(b[0], 10))
-                .slice(0, 4);
-
-            const tripletas = generarTripletasProyectadas(colsSig, top4Dia, top4Ap, cantidadTripletas);
-            const contTripletas = document.getElementById('contenedor-tripletas-sugeridas');
-            if (tripletas.length === 0) {
-                contTripletas.innerHTML = `<span style="color:#94a3b8; font-size:0.85rem;">Sin datos suficientes para proyectar tripletas</span>`;
-            } else {
-                contTripletas.innerHTML = tripletas.map(t => `<div class="chip-tripleta">${t}</div>`).join('');
-            }
-
-            renderizarTopNumerosCruces();
-        }
-
-        // ==========================================
-        // RENDER GENERAL
-        // ==========================================
-        function obtenerDatosTresColumnas() {
-            return [
-                obtenerColumnaJornada(fechasSeleccionadas[0]),
-                obtenerColumnaJornada(fechasSeleccionadas[1]),
-                obtenerColumnaJornada(fechasSeleccionadas[2])
-            ];
-        }
-
-        function renderizarGrillaFechas(columnasDatos) {
-            const estilos = obtenerEstilosPorCelda(columnasDatos);
-
-            for (let c = 0; c < 3; c++) {
-                const listaEl = document.getElementById(`lista-col-${c}`);
-                const items = columnasDatos[c];
-
-                listaEl.innerHTML = items.map(item => {
-                    const esValido = /^\d+$/.test(item.numero);
-                    const clave = `${c}-${item.fila}`;
-                    const est = estilos.get(clave);
-                    const esCierre = item.fila === items.length - 1;
-
-                    let estiloInline = '';
-                    let clases = ['celda-numero'];
-                    if (!esValido) clases.push('vacio');
-                    if (esCierre) clases.push('es-cierre-7pm');
-
-                    if (est) {
-                        const pal = PALETA_VECTORES[est.colorIdx % PALETA_VECTORES.length];
-                        estiloInline = `style="background-color:${pal.bg}; border-color:${pal.hex}; color:${pal.txt};"`;
-                        if (est.esSeleccion) clases.push('seleccion-activa');
-                    }
-
-                    const handler = esValido
-                        ? `onclick="manejarClickCelda(${c}, ${item.fila}, '${item.numero}')"`
-                        : '';
-
-                    return `<div id="celda-${c}-${item.fila}" class="${clases.join(' ')}" ${estiloInline} ${handler}>${item.numero}</div>`;
-                }).join('');
-            }
-
-            requestAnimationFrame(dibujarLineasSVG);
-        }
-
-        function renderizarTodo() {
-            const columnasDatos = obtenerDatosTresColumnas();
-            renderizarGrillaFechas(columnasDatos);
-            renderizarVectorAuto(columnasDatos);
-            renderizarAperturaYTop4();
-            renderizarDiaSiguienteYTop4();
-        }
-
-        window.addEventListener('resize', () => {
-            requestAnimationFrame(dibujarLineasSVG);
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            actualizarBotonVectorUI();
-            actualizarEstadoSeleccion();
-            cargarHistoriales();
-        });
-    </script>
+        renderTodo();
+      });
+    });
+
+    // Inicio
+    cargarDatosLoteria(state.loteria);
+  </script>
 </body>
 </html>
