@@ -189,6 +189,11 @@
       cursor: pointer;
     }
 
+    .legend-pill.is-search-pill {
+      border-style: dashed;
+      cursor: default;
+    }
+
     .grid-4 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -629,6 +634,7 @@
       color: #000000 !important;
       background-color: var(--hl-color, var(--neon-yellow)) !important;
       border-color: var(--hl-color, var(--neon-yellow)) !important;
+      box-shadow: 0 0 10px var(--hl-glow, rgba(255, 208, 0, 0.55)) !important;
       font-weight: 800;
     }
   </style>
@@ -672,7 +678,7 @@
       <span id="vectorBgTexto">VECTOR AUTO (2do plano): listo</span>
     </section>
 
-    <!-- Leyenda de números resaltados (selección múltiple) -->
+    <!-- Leyenda de números resaltados (selección manual por clic + resaltado automático de búsqueda) -->
     <section class="selected-legend" id="selectedLegend"></section>
 
     <!-- 4 Columnas: 3 Fechas + 4ta Columna (Sorteos del día actual; VECTOR AUTO corre en background) -->
@@ -775,7 +781,7 @@
           type="text"
           id="buscadorNodosInput"
           class="node-search-input"
-          placeholder="Ej: 09, 21, 35 (separados por coma, espacio o guion)"
+          placeholder="Ej: 08, 52, 41 (separados por coma, espacio o guion)"
         />
         <select id="modoBusquedaNodosSelect">
           <option value="ALGUNOS" selected>Coincide con ≥ 2 buscados</option>
@@ -839,8 +845,10 @@
       sortedDates: [],
       selectedDates: ["", "", ""],
       vectorAutoBg: [],
-      // Mapa ordenado de selección múltiple: numero -> colorIdx
-      highlightedNumbers: new Map(),
+      // Resaltado manual independiente por clic: numero -> colorIdx
+      clickHighlightedNumbers: new Map(),
+      // Resaltado automático independiente del buscador de nodos: numero -> colorIdx
+      searchHighlightedNumbers: new Map(),
       colorCursor: 0
     };
 
@@ -1370,18 +1378,34 @@
       return tripletas;
     }
 
-    // Selección múltiple: permite marcar varios números con colores distintos
-    function alternarResaltadoNumero(num) {
+    // Selección manual independiente por clic en columnas/apertura
+    function alternarResaltadoClick(num) {
       const norm = normalizarNumero(num);
       if (!norm) return;
 
-      if (state.highlightedNumbers.has(norm)) {
-        state.highlightedNumbers.delete(norm);
+      if (state.clickHighlightedNumbers.has(norm)) {
+        state.clickHighlightedNumbers.delete(norm);
       } else {
         const idxColor = state.colorCursor % PALETA_RESALTADO.length;
         state.colorCursor += 1;
-        state.highlightedNumbers.set(norm, idxColor);
+        state.clickHighlightedNumbers.set(norm, idxColor);
       }
+      aplicarResaltadoVisual();
+    }
+
+    // Resaltado automático exclusivo de la búsqueda manual de nodos
+    function establecerResaltadoBusqueda(listaNumeros) {
+      state.searchHighlightedNumbers.clear();
+      listaNumeros.forEach((num, idx) => {
+        const norm = normalizarNumero(num);
+        if (!norm) return;
+        state.searchHighlightedNumbers.set(norm, idx % PALETA_RESALTADO.length);
+      });
+      aplicarResaltadoVisual();
+    }
+
+    function limpiarResaltadoBusqueda() {
+      state.searchHighlightedNumbers.clear();
       aplicarResaltadoVisual();
     }
 
@@ -1389,25 +1413,47 @@
       const legendEl = document.getElementById("selectedLegend");
       legendEl.innerHTML = "";
 
-      if (state.highlightedNumbers.size === 0) {
+      const tieneClick = state.clickHighlightedNumbers.size > 0;
+      const tieneBusqueda = state.searchHighlightedNumbers.size > 0;
+
+      if (!tieneClick && !tieneBusqueda) {
         return;
       }
 
-      const info = document.createElement("span");
-      info.style.fontSize = "0.73rem";
-      info.style.color = "var(--text-muted)";
-      info.textContent = "Resaltados activos (clic para quitar):";
-      legendEl.appendChild(info);
+      if (tieneClick) {
+        const infoClick = document.createElement("span");
+        infoClick.style.fontSize = "0.73rem";
+        infoClick.style.color = "var(--text-muted)";
+        infoClick.textContent = "Clic columnas (clic para quitar):";
+        legendEl.appendChild(infoClick);
 
-      state.highlightedNumbers.forEach((colorIdx, num) => {
-        const estilo = PALETA_RESALTADO[colorIdx] || PALETA_RESALTADO[0];
-        const pill = document.createElement("span");
-        pill.className = "legend-pill";
-        pill.style.setProperty("--hl-color", estilo.color);
-        pill.textContent = `NUM ${num} ×`;
-        pill.addEventListener("click", () => alternarResaltadoNumero(num));
-        legendEl.appendChild(pill);
-      });
+        state.clickHighlightedNumbers.forEach((colorIdx, num) => {
+          const estilo = PALETA_RESALTADO[colorIdx] || PALETA_RESALTADO[0];
+          const pill = document.createElement("span");
+          pill.className = "legend-pill";
+          pill.style.setProperty("--hl-color", estilo.color);
+          pill.textContent = `NUM ${num} ×`;
+          pill.addEventListener("click", () => alternarResaltadoClick(num));
+          legendEl.appendChild(pill);
+        });
+      }
+
+      if (tieneBusqueda) {
+        const infoSearch = document.createElement("span");
+        infoSearch.style.fontSize = "0.73rem";
+        infoSearch.style.color = "var(--neon-cyan)";
+        infoSearch.textContent = "Auto-resaltado buscador:";
+        legendEl.appendChild(infoSearch);
+
+        state.searchHighlightedNumbers.forEach((colorIdx, num) => {
+          const estilo = PALETA_RESALTADO[colorIdx] || PALETA_RESALTADO[0];
+          const pill = document.createElement("span");
+          pill.className = "legend-pill is-search-pill";
+          pill.style.setProperty("--hl-color", estilo.color);
+          pill.textContent = `BUSCADO ${num}`;
+          legendEl.appendChild(pill);
+        });
+      }
     }
 
     function aplicarResaltadoVisual() {
@@ -1415,12 +1461,16 @@
 
       document.querySelectorAll("[data-num]").forEach((el) => {
         const val = normalizarNumero(el.getAttribute("data-num"));
-        const colorIdx = val ? state.highlightedNumbers.get(val) : undefined;
-        const coincide = colorIdx !== undefined;
+        const searchColorIdx = val ? state.searchHighlightedNumbers.get(val) : undefined;
+        const clickColorIdx = val ? state.clickHighlightedNumbers.get(val) : undefined;
+
+        // Prioridad visual: búsqueda activa al buscar; si no, selección manual por clic
+        const activeColorIdx = searchColorIdx !== undefined ? searchColorIdx : clickColorIdx;
+        const coincide = activeColorIdx !== undefined;
 
         el.classList.toggle("is-highlighted", coincide);
         if (coincide) {
-          const estilo = PALETA_RESALTADO[colorIdx] || PALETA_RESALTADO[0];
+          const estilo = PALETA_RESALTADO[activeColorIdx] || PALETA_RESALTADO[0];
           el.style.setProperty("--hl-color", estilo.color);
           el.style.setProperty("--hl-bg", estilo.bg);
           el.style.setProperty("--hl-glow", estilo.glow);
@@ -1449,7 +1499,7 @@
 
         if (val !== "--") {
           slot.setAttribute("data-num", val);
-          slot.addEventListener("click", () => alternarResaltadoNumero(val));
+          slot.addEventListener("click", () => alternarResaltadoClick(val));
         }
 
         slot.innerHTML = `
@@ -1496,7 +1546,7 @@
 
         if (val !== "--") {
           slot.setAttribute("data-num", val);
-          slot.addEventListener("click", () => alternarResaltadoNumero(val));
+          slot.addEventListener("click", () => alternarResaltadoClick(val));
         }
 
         slot.innerHTML = `
@@ -1520,12 +1570,12 @@
 
         const badgesHtml = item.secuenciaCon.length
           ? item.secuenciaCon
-              .map((vNum) => `<span class="seq-link-badge" data-num="${vNum}" onclick="alternarResaltadoNumero('${vNum}')">${vNum}</span>`)
+              .map((vNum) => `<span class="seq-link-badge" data-num="${vNum}" onclick="alternarResaltadoClick('${vNum}')">${vNum}</span>`)
               .join("")
           : `<span style="font-size:0.72rem; color:var(--text-muted);">Sin vínculo directo de secuencia</span>`;
 
         row.innerHTML = `
-          <span class="seq-main-num" data-num="${item.num}" onclick="alternarResaltadoNumero('${item.num}')">${item.num}</span>
+          <span class="seq-main-num" data-num="${item.num}" onclick="alternarResaltadoClick('${item.num}')">${item.num}</span>
           <div class="seq-links-group">${badgesHtml}</div>
           <span class="seq-count-tag">${item.cantidadSecuencia} vínculo(s)</span>
         `;
@@ -1533,7 +1583,7 @@
       });
     }
 
-    // Buscador manual de nodos estilo filtro de index.html
+    // Buscador manual de nodos con auto-resaltado independiente
     function ejecutarBuscadorManualNodos() {
       const rawInput = document.getElementById("buscadorNodosInput").value || "";
       const modo = document.getElementById("modoBusquedaNodosSelect").value;
@@ -1550,9 +1600,13 @@
       tbody.innerHTML = "";
 
       if (buscados.length === 0) {
+        limpiarResaltadoBusqueda();
         resumen.textContent = "Ingresa números para comparar";
         return;
       }
+
+      // Genera resaltado automático exclusivo para los números buscados en esta búsqueda
+      establecerResaltadoBusqueda(buscados);
 
       const resultados = [];
       for (let i = state.sortedDates.length - 1; i >= 0; i--) {
@@ -1577,13 +1631,14 @@
 
       if (resultados.length === 0) {
         tbody.innerHTML = `<tr><td colspan="3" style="color:var(--text-muted);">No se encontraron jornadas con ese criterio.</td></tr>`;
+        aplicarResaltadoVisual();
         return;
       }
 
       resultados.forEach((res) => {
         const tr = document.createElement("tr");
         const chipsHtml = res.draws
-          .map((d) => `<span class="match-chip" data-num="${d.num}" onclick="alternarResaltadoNumero('${d.num}')">${d.hora}: <strong>${d.num}</strong></span>`)
+          .map((d) => `<span class="match-chip" data-num="${d.num}" onclick="alternarResaltadoClick('${d.num}')">${d.hora}: <strong>${d.num}</strong></span>`)
           .join("");
 
         tr.innerHTML = `
@@ -1612,7 +1667,7 @@
         const chip = document.createElement("div");
         chip.className = `core-chip ${esNucleo ? "" : "secondary-chip"}`;
         chip.setAttribute("data-num", item.num);
-        chip.addEventListener("click", () => alternarResaltadoNumero(item.num));
+        chip.addEventListener("click", () => alternarResaltadoClick(item.num));
 
         chip.innerHTML = `
           <div class="core-chip-top">
@@ -1630,7 +1685,7 @@
         const tr = document.createElement("tr");
         tr.className = "clickable-row";
         tr.setAttribute("data-num", item.num);
-        tr.addEventListener("click", () => alternarResaltadoNumero(item.num));
+        tr.addEventListener("click", () => alternarResaltadoClick(item.num));
 
         tr.innerHTML = `
           <td>${index + 1}</td>
@@ -1654,7 +1709,7 @@
         const numsHtml = t.nums
           .map((n, nIdx) => {
             const sep = nIdx < t.nums.length - 1 ? `<span style="color:var(--text-muted); margin:0 2px;">-</span>` : "";
-            return `<span class="tripleta-num-item" data-num="${n}" onclick="alternarResaltadoNumero('${n}')">${n}</span>${sep}`;
+            return `<span class="tripleta-num-item" data-num="${n}" onclick="alternarResaltadoClick('${n}')">${n}</span>${sep}`;
           })
           .join("");
 
@@ -1698,9 +1753,9 @@
 
     document.getElementById("limpiarFiltroBtn").addEventListener("click", () => {
       state.selectedDates = ["", "", ""];
-      state.highlightedNumbers.clear();
+      state.clickHighlightedNumbers.clear();
       renderTodo();
-      document.getElementById("estadoTexto").textContent = "Filtros y selecciones limpiados";
+      document.getElementById("estadoTexto").textContent = "Filtros y clics limpiados";
     });
 
     document.getElementById("recalcularBtn").addEventListener("click", () => {
@@ -1718,6 +1773,7 @@
       document.getElementById("buscadorNodosInput").value = "";
       document.getElementById("buscadorNodosBody").innerHTML = "";
       document.getElementById("resumenBusquedaNodos").textContent = "Ingresa números para comparar";
+      limpiarResaltadoBusqueda();
     });
 
     ["fechaInput1", "fechaInput2", "fechaInput3"].forEach((id, idx) => {
