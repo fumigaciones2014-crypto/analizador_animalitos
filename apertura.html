@@ -93,7 +93,7 @@
       letter-spacing: 0.05em;
     }
 
-    select, input[type="date"] {
+    select, input[type="date"], input[type="text"] {
       background: #050a14;
       color: var(--text-main);
       border: 1px solid #334155;
@@ -104,7 +104,7 @@
       outline: none;
     }
 
-    select:focus, input[type="date"]:focus {
+    select:focus, input[type="date"]:focus, input[type="text"]:focus {
       border-color: var(--neon-cyan);
     }
 
@@ -164,6 +164,29 @@
     .status-highlight {
       color: var(--neon-green);
       font-weight: 700;
+    }
+
+    .selected-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      min-height: 28px;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #000000;
+      border: 1px solid var(--hl-color, var(--neon-yellow));
+      color: var(--hl-color, var(--neon-yellow));
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .grid-4 {
@@ -312,12 +335,19 @@
       display: grid;
       grid-template-columns: 1.35fr 1fr;
       gap: 14px;
+      margin-bottom: 16px;
     }
 
     @media (max-width: 980px) {
       .analysis-grid {
         grid-template-columns: 1fr;
       }
+    }
+
+    .left-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .panel {
@@ -410,7 +440,7 @@
     }
 
     .matrix-table-wrap {
-      max-height: 290px;
+      max-height: 250px;
       overflow: auto;
       border: 1px solid #1e293b;
       border-radius: 6px;
@@ -452,6 +482,69 @@
     .tag-core {
       color: var(--neon-green);
       font-weight: 700;
+    }
+
+    .seq-breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .seq-row {
+      background: #000000;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .seq-main-num {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--neon-cyan);
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      border-radius: 5px;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+
+    .seq-links-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .seq-link-badge {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--neon-yellow);
+      background: #0b1224;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+
+    .seq-count-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--neon-green);
+      white-space: nowrap;
+    }
+
+    .seq-main-num.is-highlighted,
+    .seq-link-badge.is-highlighted {
+      color: #000000 !important;
+      background-color: var(--hl-color, var(--neon-yellow)) !important;
+      border-color: var(--hl-color, var(--neon-yellow)) !important;
+      box-shadow: 0 0 10px var(--hl-glow, rgba(255, 208, 0, 0.5)) !important;
     }
 
     .tripletas-list {
@@ -499,6 +592,45 @@
       font-weight: 700;
       margin-top: 4px;
     }
+
+    .node-search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .node-search-input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .node-results-wrap {
+      max-height: 260px;
+      overflow: auto;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+    }
+
+    .match-chip {
+      display: inline-block;
+      background: #0b1224;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 2px 6px;
+      margin: 2px;
+      font-size: 0.72rem;
+      color: var(--neon-cyan);
+      cursor: pointer;
+    }
+
+    .match-chip.is-highlighted {
+      color: #000000 !important;
+      background-color: var(--hl-color, var(--neon-yellow)) !important;
+      border-color: var(--hl-color, var(--neon-yellow)) !important;
+      font-weight: 800;
+    }
   </style>
 </head>
 <body>
@@ -540,6 +672,9 @@
       <span id="vectorBgTexto">VECTOR AUTO (2do plano): listo</span>
     </section>
 
+    <!-- Leyenda de números resaltados (selección múltiple) -->
+    <section class="selected-legend" id="selectedLegend"></section>
+
     <!-- 4 Columnas: 3 Fechas + 4ta Columna (Sorteos del día actual; VECTOR AUTO corre en background) -->
     <section class="grid-4">
       <div class="col-card" id="colCard1">
@@ -575,29 +710,40 @@
       </div>
     </section>
 
-    <!-- Paneles de análisis: Cruce 1v11 (12 números) + Tripletas Proyectadas -->
+    <!-- Paneles principales -->
     <section class="analysis-grid">
-      <div class="panel">
-        <div class="panel-title">
-          <span>NÚCLEO APERTURA (≥ 50% DE LOS 12 NÚMEROS)</span>
-          <span style="font-size:0.74rem; color:var(--neon-green);" id="resumenNucleo">Top ≥ 6 / 12</span>
-        </div>
-        <div class="core-badges" id="coreBadges"></div>
+      <div class="left-stack">
+        <div class="panel">
+          <div class="panel-title">
+            <span>NÚCLEO APERTURA (≥ 50% DE LOS 12 NÚMEROS)</span>
+            <span style="font-size:0.74rem; color:var(--neon-green);" id="resumenNucleo">Top ≥ 6 / 12</span>
+          </div>
+          <div class="core-badges" id="coreBadges"></div>
 
-        <div class="matrix-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>NUM</th>
-                <th>ORIGEN</th>
-                <th>CRUCE 1v11</th>
-                <th>PESO TOTAL</th>
-                <th>ESTADO</th>
-              </tr>
-            </thead>
-            <tbody id="cruceTablaBody"></tbody>
-          </table>
+          <div class="matrix-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>NUM</th>
+                  <th>ORIGEN</th>
+                  <th>CRUCE 1v11</th>
+                  <th>PESO TOTAL</th>
+                  <th>ESTADO</th>
+                </tr>
+              </thead>
+              <tbody id="cruceTablaBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Cuadro debajo de Núcleo de Apertura: desglose de vínculos (secuencia) -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>DESGLOSE DE VÍNCULOS POR SECUENCIA (MAYOR A MENOR)</span>
+            <span style="font-size:0.74rem; color:var(--neon-cyan);">Solo número directo</span>
+          </div>
+          <div class="seq-breakdown-list" id="seqBreakdownContainer"></div>
         </div>
       </div>
 
@@ -614,6 +760,42 @@
           </div>
         </div>
         <div class="tripletas-list" id="tripletasContainer"></div>
+      </div>
+    </section>
+
+    <!-- Buscador manual de nodos (estilo filtro de index.html) -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>BUSCADOR MANUAL DE NODOS (JORNADA DIARIA 08:00 AM – 07:00 PM)</span>
+        <span style="font-size:0.74rem; color:var(--neon-yellow);" id="resumenBusquedaNodos">Ingresa números para comparar</span>
+      </div>
+
+      <div class="node-search-bar">
+        <input
+          type="text"
+          id="buscadorNodosInput"
+          class="node-search-input"
+          placeholder="Ej: 09, 21, 35 (separados por coma, espacio o guion)"
+        />
+        <select id="modoBusquedaNodosSelect">
+          <option value="ALGUNOS" selected>Coincide con ≥ 2 buscados</option>
+          <option value="TODOS">Salieron TODOS juntos el mismo día</option>
+        </select>
+        <button type="button" id="buscarNodosBtn" class="btn">BUSCAR NODO</button>
+        <button type="button" id="limpiarBusquedaNodosBtn" class="btn btn-clear">LIMPIAR BUSCADOR</button>
+      </div>
+
+      <div class="node-results-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>FECHA</th>
+              <th>COINCIDENCIAS</th>
+              <th>SORTEOS DEL DÍA (08:00 AM – 07:00 PM)</th>
+            </tr>
+          </thead>
+          <tbody id="buscadorNodosBody"></tbody>
+        </table>
       </div>
     </section>
   </div>
@@ -657,8 +839,9 @@
       sortedDates: [],
       selectedDates: ["", "", ""],
       vectorAutoBg: [],
-      highlightedNumber: null,
-      highlightColorIdx: 0
+      // Mapa ordenado de selección múltiple: numero -> colorIdx
+      highlightedNumbers: new Map(),
+      colorCursor: 0
     };
 
     function normalizarNumero(val) {
@@ -747,7 +930,6 @@
       return formatISO(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate());
     }
 
-    // Calcula (día + diasSumar) en el mes/año indicado; si el día excede el mes, ajusta al último día del mes
     function calcularDiaSiguienteMesAtras(baseIsoDate, mesesAtras) {
       if (!baseIsoDate) return "";
       const [yStr, mStr, dStr] = baseIsoDate.split("-");
@@ -884,7 +1066,7 @@
             break;
           }
         } catch (_err) {
-          // Intenta la siguiente fuente
+          // Intenta siguiente fuente
         }
       }
 
@@ -938,7 +1120,6 @@
         return;
       }
 
-      // Modo por defecto: 1. POR CIERRE IGUAL
       let cierreRef = null;
       let fechaConCierreIdx = dates.length - 1;
       for (let i = dates.length - 1; i >= 0; i--) {
@@ -1032,7 +1213,6 @@
       return items;
     }
 
-    // Cruce 1 vs. 11 + consolidación de números repetidos con peso adicional
     function analizarCruceUnoVsOnce() {
       const doce = obtenerDoceAperturas();
       const validos = doce.filter((item) => Boolean(item.num));
@@ -1041,19 +1221,23 @@
         let puntajeCruce = 0;
         let coincidencias1v11 = 0;
         const motivos = [];
+        const vinculosSecuencia = new Set();
 
         for (let j = 0; j < validos.length; j++) {
           if (idx === j) continue;
           const otro = validos[j];
 
+          if (sonSecuencia(item.num, otro.num)) {
+            puntajeCruce += 2.5;
+            coincidencias1v11 += 1;
+            motivos.push("Secuencia");
+            vinculosSecuencia.add(otro.num);
+          }
+
           if (item.num === otro.num) {
             puntajeCruce += 4.0;
             coincidencias1v11 += 1;
             motivos.push("Repetición");
-          } else if (sonSecuencia(item.num, otro.num)) {
-            puntajeCruce += 2.5;
-            coincidencias1v11 += 1;
-            motivos.push("Secuencia");
           } else if (esEspejo(item.num, otro.num)) {
             puntajeCruce += 2.2;
             coincidencias1v11 += 1;
@@ -1076,11 +1260,11 @@
           ...item,
           coincidencias1v11,
           pesoBase,
-          motivos
+          motivos,
+          vinculosSecuencia
         };
       });
 
-      // Agrupar por número único para evitar duplicados en núcleo y tripletas
       const agrupado = new Map();
       rawStats.forEach((entry) => {
         if (!agrupado.has(entry.num)) {
@@ -1091,7 +1275,8 @@
             horaPrincipal: entry.hora,
             coincidencias1v11: entry.coincidencias1v11,
             sumaPesos: entry.pesoBase,
-            motivosSet: new Set(entry.motivos)
+            motivosSet: new Set(entry.motivos),
+            seqSet: new Set(entry.vinculosSecuencia)
           });
         } else {
           const acc = agrupado.get(entry.num);
@@ -1100,15 +1285,16 @@
           acc.coincidencias1v11 = Math.max(acc.coincidencias1v11, entry.coincidencias1v11);
           acc.sumaPesos += entry.pesoBase;
           entry.motivos.forEach((m) => acc.motivosSet.add(m));
+          entry.vinculosSecuencia.forEach((v) => acc.seqSet.add(v));
           acc.motivosSet.add(`x${acc.aparicionesApertura} en apertura`);
         }
       });
 
       const statsUnicos = Array.from(agrupado.values()).map((acc) => {
-        // Bonus de peso adicional por estar repetido en la apertura
         const bonusRepeticion = acc.aparicionesApertura > 1 ? (acc.aparicionesApertura - 1) * 4.5 : 0;
         const pesoTotal = Number((acc.sumaPesos + bonusRepeticion).toFixed(2));
         const motivoStr = acc.motivosSet.size ? Array.from(acc.motivosSet).join(" + ") : "Nodo base";
+        const secuenciaCon = Array.from(acc.seqSet);
 
         return {
           num: acc.num,
@@ -1117,17 +1303,25 @@
           hora: acc.aparicionesApertura > 1 ? `${acc.horaPrincipal} (×${acc.aparicionesApertura})` : acc.horaPrincipal,
           coincidencias1v11: acc.coincidencias1v11,
           pesoTotal,
-          motivoResumen: motivoStr
+          motivoResumen: motivoStr,
+          secuenciaCon,
+          cantidadSecuencia: secuenciaCon.length
         };
       });
 
       statsUnicos.sort((a, b) => b.pesoTotal - a.pesoTotal);
 
-      // Núcleo >= 50% de los 12 números (mínimo 6 únicos si hay suficientes)
       const tamanoNucleo = Math.min(statsUnicos.length, Math.max(6, Math.ceil(doce.length * 0.5)));
       const nucleo = statsUnicos.slice(0, tamanoNucleo);
 
-      return { doce, stats: statsUnicos, nucleo };
+      const desgloseSecuencia = [...statsUnicos].sort((a, b) => {
+        if (b.cantidadSecuencia !== a.cantidadSecuencia) {
+          return b.cantidadSecuencia - a.cantidadSecuencia;
+        }
+        return b.pesoTotal - a.pesoTotal;
+      });
+
+      return { doce, stats: statsUnicos, nucleo, desgloseSecuencia };
     }
 
     function generarTripletas(nucleo, limiteCantidad) {
@@ -1149,7 +1343,6 @@
             const nB = candidatos[j];
             const nC = candidatos[k];
 
-            // Garantiza estrictamente 3 números distintos por tripleta
             const trio = [nA, nB, nC];
             if (new Set(trio).size < 3) continue;
 
@@ -1177,28 +1370,57 @@
       return tripletas;
     }
 
+    // Selección múltiple: permite marcar varios números con colores distintos
     function alternarResaltadoNumero(num) {
       const norm = normalizarNumero(num);
       if (!norm) return;
 
-      if (state.highlightedNumber === norm) {
-        state.highlightedNumber = null;
+      if (state.highlightedNumbers.has(norm)) {
+        state.highlightedNumbers.delete(norm);
       } else {
-        state.highlightedNumber = norm;
-        state.highlightColorIdx = (state.highlightColorIdx + 1) % PALETA_RESALTADO.length;
+        const idxColor = state.colorCursor % PALETA_RESALTADO.length;
+        state.colorCursor += 1;
+        state.highlightedNumbers.set(norm, idxColor);
       }
       aplicarResaltadoVisual();
     }
 
+    function renderLeyendaResaltados() {
+      const legendEl = document.getElementById("selectedLegend");
+      legendEl.innerHTML = "";
+
+      if (state.highlightedNumbers.size === 0) {
+        return;
+      }
+
+      const info = document.createElement("span");
+      info.style.fontSize = "0.73rem";
+      info.style.color = "var(--text-muted)";
+      info.textContent = "Resaltados activos (clic para quitar):";
+      legendEl.appendChild(info);
+
+      state.highlightedNumbers.forEach((colorIdx, num) => {
+        const estilo = PALETA_RESALTADO[colorIdx] || PALETA_RESALTADO[0];
+        const pill = document.createElement("span");
+        pill.className = "legend-pill";
+        pill.style.setProperty("--hl-color", estilo.color);
+        pill.textContent = `NUM ${num} ×`;
+        pill.addEventListener("click", () => alternarResaltadoNumero(num));
+        legendEl.appendChild(pill);
+      });
+    }
+
     function aplicarResaltadoVisual() {
-      const activo = state.highlightedNumber;
-      const estilo = PALETA_RESALTADO[state.highlightColorIdx] || PALETA_RESALTADO[0];
+      renderLeyendaResaltados();
 
       document.querySelectorAll("[data-num]").forEach((el) => {
         const val = normalizarNumero(el.getAttribute("data-num"));
-        const coincide = Boolean(activo && val === activo);
+        const colorIdx = val ? state.highlightedNumbers.get(val) : undefined;
+        const coincide = colorIdx !== undefined;
+
         el.classList.toggle("is-highlighted", coincide);
         if (coincide) {
+          const estilo = PALETA_RESALTADO[colorIdx] || PALETA_RESALTADO[0];
           el.style.setProperty("--hl-color", estilo.color);
           el.style.setProperty("--hl-bg", estilo.bg);
           el.style.setProperty("--hl-glow", estilo.glow);
@@ -1288,8 +1510,95 @@
       });
     }
 
+    function renderDesgloseSecuencias(desgloseSecuencia) {
+      const cont = document.getElementById("seqBreakdownContainer");
+      cont.innerHTML = "";
+
+      desgloseSecuencia.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "seq-row";
+
+        const badgesHtml = item.secuenciaCon.length
+          ? item.secuenciaCon
+              .map((vNum) => `<span class="seq-link-badge" data-num="${vNum}" onclick="alternarResaltadoNumero('${vNum}')">${vNum}</span>`)
+              .join("")
+          : `<span style="font-size:0.72rem; color:var(--text-muted);">Sin vínculo directo de secuencia</span>`;
+
+        row.innerHTML = `
+          <span class="seq-main-num" data-num="${item.num}" onclick="alternarResaltadoNumero('${item.num}')">${item.num}</span>
+          <div class="seq-links-group">${badgesHtml}</div>
+          <span class="seq-count-tag">${item.cantidadSecuencia} vínculo(s)</span>
+        `;
+        cont.appendChild(row);
+      });
+    }
+
+    // Buscador manual de nodos estilo filtro de index.html
+    function ejecutarBuscadorManualNodos() {
+      const rawInput = document.getElementById("buscadorNodosInput").value || "";
+      const modo = document.getElementById("modoBusquedaNodosSelect").value;
+      const tbody = document.getElementById("buscadorNodosBody");
+      const resumen = document.getElementById("resumenBusquedaNodos");
+
+      const buscados = [...new Set(
+        rawInput
+          .split(/[\s,;-]+/)
+          .map((t) => normalizarNumero(t))
+          .filter(Boolean)
+      )];
+
+      tbody.innerHTML = "";
+
+      if (buscados.length === 0) {
+        resumen.textContent = "Ingresa números para comparar";
+        return;
+      }
+
+      const resultados = [];
+      for (let i = state.sortedDates.length - 1; i >= 0; i--) {
+        const fecha = state.sortedDates[i];
+        const draws = HORAS_JORNADA.map((h) => ({
+          hora: h,
+          num: obtenerNumeroHora(fecha, h)
+        })).filter((d) => Boolean(d.num));
+
+        const presentes = buscados.filter((b) => draws.some((d) => d.num === b));
+        const cumple = modo === "TODOS"
+          ? presentes.length === buscados.length
+          : presentes.length >= Math.min(2, buscados.length);
+
+        if (cumple) {
+          resultados.push({ fecha, presentes, draws });
+        }
+        if (resultados.length >= 25) break;
+      }
+
+      resumen.textContent = `${resultados.length} jornada(s) con [${buscados.join(", ")}]`;
+
+      if (resultados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" style="color:var(--text-muted);">No se encontraron jornadas con ese criterio.</td></tr>`;
+        return;
+      }
+
+      resultados.forEach((res) => {
+        const tr = document.createElement("tr");
+        const chipsHtml = res.draws
+          .map((d) => `<span class="match-chip" data-num="${d.num}" onclick="alternarResaltadoNumero('${d.num}')">${d.hora}: <strong>${d.num}</strong></span>`)
+          .join("");
+
+        tr.innerHTML = `
+          <td style="font-weight:700; color:var(--neon-cyan); white-space:nowrap;">${res.fecha}</td>
+          <td style="color:var(--neon-green); font-weight:700; white-space:nowrap;">${res.presentes.join(", ")}</td>
+          <td>${chipsHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      aplicarResaltadoVisual();
+    }
+
     function renderAnalisis() {
-      const { doce, stats, nucleo } = analizarCruceUnoVsOnce();
+      const { doce, stats, nucleo, desgloseSecuencia } = analizarCruceUnoVsOnce();
       const badgesEl = document.getElementById("coreBadges");
       const tbodyEl = document.getElementById("cruceTablaBody");
       const tripletasEl = document.getElementById("tripletasContainer");
@@ -1333,6 +1642,8 @@
         `;
         tbodyEl.appendChild(tr);
       });
+
+      renderDesgloseSecuencias(desgloseSecuencia);
 
       const tripletas = generarTripletas(nucleo, state.cantidadTripletas);
       tripletasEl.innerHTML = "";
@@ -1387,14 +1698,26 @@
 
     document.getElementById("limpiarFiltroBtn").addEventListener("click", () => {
       state.selectedDates = ["", "", ""];
-      state.highlightedNumber = null;
+      state.highlightedNumbers.clear();
       renderTodo();
-      document.getElementById("estadoTexto").textContent = "Filtros y resaltado limpiados";
+      document.getElementById("estadoTexto").textContent = "Filtros y selecciones limpiados";
     });
 
     document.getElementById("recalcularBtn").addEventListener("click", () => {
       renderTodo();
       document.getElementById("estadoTexto").textContent = "Cruce 1 vs. 11 y tripletas recalculadas";
+    });
+
+    document.getElementById("buscarNodosBtn").addEventListener("click", ejecutarBuscadorManualNodos);
+    document.getElementById("modoBusquedaNodosSelect").addEventListener("change", ejecutarBuscadorManualNodos);
+    document.getElementById("buscadorNodosInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") ejecutarBuscadorManualNodos();
+    });
+
+    document.getElementById("limpiarBusquedaNodosBtn").addEventListener("click", () => {
+      document.getElementById("buscadorNodosInput").value = "";
+      document.getElementById("buscadorNodosBody").innerHTML = "";
+      document.getElementById("resumenBusquedaNodos").textContent = "Ingresa números para comparar";
     });
 
     ["fechaInput1", "fechaInput2", "fechaInput3"].forEach((id, idx) => {
