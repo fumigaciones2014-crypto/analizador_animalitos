@@ -17356,5 +17356,11 @@
         "hora": "06:00 PM",
         "animal": "AVISPA",
         "numero": "40"
+    },
+    {
+        "fecha": "2026-12-10",
+        "hora": "07:00 PM",
+        "animal": "PUERCOESPIN",
+        "numero": "48"
     }
 ]
