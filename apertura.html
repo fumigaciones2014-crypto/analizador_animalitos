@@ -30,7 +30,7 @@
       color: var(--text-main);
       font-family: "Segoe UI", Roboto, Consolas, monospace;
       min-height: 100vh;
-      padding: 16px;
+      padding: 16px 16px 35vh 16px;
       line-height: 1.45;
     }
 
@@ -106,6 +106,19 @@
 
     select:focus, input[type="date"]:focus, input[type="text"]:focus {
       border-color: var(--neon-cyan);
+    }
+
+    .date-controls-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .zero-clear-input {
+      width: 44px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--neon-yellow);
     }
 
     .btn {
@@ -230,6 +243,7 @@
 
     .col-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -678,7 +692,7 @@
       <span id="vectorBgTexto">VECTOR AUTO (2do plano): listo</span>
     </section>
 
-    <!-- Leyenda de números resaltados (selección manual por clic + resaltado automático de búsqueda) -->
+    <!-- Leyenda de números resaltados -->
     <section class="selected-legend" id="selectedLegend"></section>
 
     <!-- 4 Columnas: 3 Fechas + 4ta Columna (Sorteos del día actual; VECTOR AUTO corre en background) -->
@@ -686,7 +700,18 @@
       <div class="col-card" id="colCard1">
         <div class="col-header">
           <span class="col-title">FECHA #1</span>
-          <input type="date" id="fechaInput1" />
+          <div class="date-controls-wrap">
+            <input type="date" id="fechaInput1" />
+            <input
+              type="text"
+              id="zeroClear1"
+              class="zero-clear-input"
+              inputmode="numeric"
+              maxlength="2"
+              placeholder="0"
+              title="Escribe 0 para dejar en blanco (Android / PC)"
+            />
+          </div>
         </div>
         <div class="draws-list" id="drawsCol1"></div>
       </div>
@@ -694,7 +719,18 @@
       <div class="col-card" id="colCard2">
         <div class="col-header">
           <span class="col-title">FECHA #2</span>
-          <input type="date" id="fechaInput2" />
+          <div class="date-controls-wrap">
+            <input type="date" id="fechaInput2" />
+            <input
+              type="text"
+              id="zeroClear2"
+              class="zero-clear-input"
+              inputmode="numeric"
+              maxlength="2"
+              placeholder="0"
+              title="Escribe 0 para dejar en blanco (Android / PC)"
+            />
+          </div>
         </div>
         <div class="draws-list" id="drawsCol2"></div>
       </div>
@@ -702,7 +738,18 @@
       <div class="col-card" id="colCard3">
         <div class="col-header">
           <span class="col-title">FECHA #3</span>
-          <input type="date" id="fechaInput3" />
+          <div class="date-controls-wrap">
+            <input type="date" id="fechaInput3" />
+            <input
+              type="text"
+              id="zeroClear3"
+              class="zero-clear-input"
+              inputmode="numeric"
+              maxlength="2"
+              placeholder="0"
+              title="Escribe 0 para dejar en blanco (Android / PC)"
+            />
+          </div>
         </div>
         <div class="draws-list" id="drawsCol3"></div>
       </div>
@@ -769,7 +816,7 @@
       </div>
     </section>
 
-    <!-- Buscador manual de nodos (estilo filtro de index.html) -->
+    <!-- Buscador manual de nodos -->
     <section class="panel">
       <div class="panel-title">
         <span>BUSCADOR MANUAL DE NODOS (JORNADA DIARIA 08:00 AM – 07:00 PM)</span>
@@ -845,9 +892,7 @@
       sortedDates: [],
       selectedDates: ["", "", ""],
       vectorAutoBg: [],
-      // Resaltado manual independiente por clic: numero -> colorIdx
       clickHighlightedNumbers: new Map(),
-      // Resaltado automático independiente del buscador de nodos: numero -> colorIdx
       searchHighlightedNumbers: new Map(),
       colorCursor: 0
     };
@@ -1074,7 +1119,7 @@
             break;
           }
         } catch (_err) {
-          // Intenta siguiente fuente
+          // Intenta la siguiente fuente
         }
       }
 
@@ -1165,17 +1210,18 @@
       document.getElementById("cierreRefTexto").textContent = `Cierre 07:00 PM referencia: ${cierreRef}`;
     }
 
+    // Vector Auto en 2do plano ajustado por recencia y pulso reciente
     function ejecutarVectorAutoSegundoPlano() {
       const conteo = {};
-      const recientes = state.sortedDates.slice(-15);
+      const recientes = state.sortedDates.slice(-12);
 
       recientes.forEach((fecha, dIdx) => {
-        const pesoRecencia = 1 + (dIdx / Math.max(1, recientes.length)) * 1.5;
+        const pesoRecencia = 1 + (dIdx / Math.max(1, recientes.length)) * 2.0;
 
         HORAS_JORNADA.forEach((h, hIdx) => {
           const num = obtenerNumeroHora(fecha, h);
           if (!num) return;
-          const pesoTramo = hIdx < 4 ? 1.25 : 1.0;
+          const pesoTramo = hIdx < 4 ? 1.3 : 1.05;
           conteo[num] = (conteo[num] || 0) + pesoRecencia * pesoTramo;
         });
       });
@@ -1221,6 +1267,7 @@
       return items;
     }
 
+    // Cruce 1 vs. 11 calibrado para mayor puntería en secuencia, espejo, co-ocurrencia y pulso reciente
     function analizarCruceUnoVsOnce() {
       const doce = obtenerDoceAperturas();
       const validos = doce.filter((item) => Boolean(item.num));
@@ -1236,32 +1283,32 @@
           const otro = validos[j];
 
           if (sonSecuencia(item.num, otro.num)) {
-            puntajeCruce += 2.5;
+            puntajeCruce += 3.2;
             coincidencias1v11 += 1;
             motivos.push("Secuencia");
             vinculosSecuencia.add(otro.num);
           }
 
           if (item.num === otro.num) {
-            puntajeCruce += 4.0;
+            puntajeCruce += 3.5;
             coincidencias1v11 += 1;
             motivos.push("Repetición");
           } else if (esEspejo(item.num, otro.num)) {
-            puntajeCruce += 2.2;
+            puntajeCruce += 3.0;
             coincidencias1v11 += 1;
             motivos.push("Espejo");
           }
 
           const cooc = calcularCoocurrenciaDiaria(item.num, otro.num);
           if (cooc >= 2) {
-            puntajeCruce += Math.min(3.0, cooc * 0.45);
+            puntajeCruce += Math.min(3.5, cooc * 0.55);
           }
         }
 
         const vecEntry = state.vectorAutoBg.find((v) => v.num === item.num);
-        const aporteVector = vecEntry ? Number((vecEntry.score * 0.15).toFixed(2)) : 0;
+        const aporteVector = vecEntry ? Number((vecEntry.score * 0.25).toFixed(2)) : 0;
 
-        const nodoSeq = (item.hora === "08:00 AM" || item.hora === "09:00 AM") ? 1.2 : 0.6;
+        const nodoSeq = (item.hora === "08:00 AM" || item.hora === "09:00 AM") ? 1.2 : 0.7;
         const pesoBase = Number((puntajeCruce + aporteVector + nodoSeq).toFixed(2));
 
         return {
@@ -1299,7 +1346,7 @@
       });
 
       const statsUnicos = Array.from(agrupado.values()).map((acc) => {
-        const bonusRepeticion = acc.aparicionesApertura > 1 ? (acc.aparicionesApertura - 1) * 4.5 : 0;
+        const bonusRepeticion = acc.aparicionesApertura > 1 ? (acc.aparicionesApertura - 1) * 3.5 : 0;
         const pesoTotal = Number((acc.sumaPesos + bonusRepeticion).toFixed(2));
         const motivoStr = acc.motivosSet.size ? Array.from(acc.motivosSet).join(" + ") : "Nodo base";
         const secuenciaCon = Array.from(acc.seqSet);
@@ -1332,44 +1379,79 @@
       return { doce, stats: statsUnicos, nucleo, desgloseSecuencia };
     }
 
+    // Armado de tripletas balanceado: ningún número base puede repetirse más de 2 veces
     function generarTripletas(nucleo, limiteCantidad) {
-      const poolUnico = [...new Set(nucleo.map((x) => x.num))];
-      const vectorTop = state.vectorAutoBg.map((x) => x.num).filter((n) => !poolUnico.includes(n));
-      const candidatos = [...new Set([...poolUnico, ...vectorTop])];
+      const poolNucleo = [...new Set(nucleo.map((x) => x.num))];
+      const vectorTop = state.vectorAutoBg.map((x) => x.num).filter((n) => !poolNucleo.includes(n));
+      const candidatos = [...new Set([...poolNucleo, ...vectorTop])];
 
       if (candidatos.length < 3) return [];
 
+      const MAX_POR_NUMERO = 2;
+      const usoPorNumero = new Map();
       const tripletas = [];
       const usadas = new Set();
 
-      for (let i = 0; i < candidatos.length && tripletas.length < limiteCantidad; i++) {
-        for (let j = i + 1; j < candidatos.length && tripletas.length < limiteCantidad; j++) {
-          for (let k = 0; k < candidatos.length && tripletas.length < limiteCantidad; k++) {
-            if (k === i || k === j) continue;
+      const getUso = (n) => usoPorNumero.get(n) || 0;
+      const sumarUso = (trio) => {
+        trio.forEach((n) => usoPorNumero.set(n, getUso(n) + 1));
+      };
 
-            const nA = candidatos[i];
-            const nB = candidatos[j];
-            const nC = candidatos[k];
+      // Primera pasada: rota bases del núcleo con tope estricto de 2 apariciones por número
+      for (let ronda = 0; ronda < poolNucleo.length && tripletas.length < limiteCantidad; ronda++) {
+        const baseA = poolNucleo[ronda];
+        if (getUso(baseA) >= MAX_POR_NUMERO) continue;
 
-            const trio = [nA, nB, nC];
-            if (new Set(trio).size < 3) continue;
+        for (let i = 0; i < candidatos.length && tripletas.length < limiteCantidad; i++) {
+          const baseB = candidatos[i];
+          if (baseB === baseA || getUso(baseB) >= MAX_POR_NUMERO) continue;
 
+          for (let j = 0; j < candidatos.length && tripletas.length < limiteCantidad; j++) {
+            const baseC = candidatos[j];
+            if (baseC === baseA || baseC === baseB || getUso(baseC) >= MAX_POR_NUMERO) continue;
+
+            const trio = [baseA, baseB, baseC];
             const clave = [...trio].sort().join("-");
             if (usadas.has(clave)) continue;
+
             usadas.add(clave);
+            sumarUso(trio);
 
-            const pA = nucleo.find((x) => x.num === nA)?.pesoTotal || 20;
-            const pB = nucleo.find((x) => x.num === nB)?.pesoTotal || 18;
-            const pC = nucleo.find((x) => x.num === nC)?.pesoTotal ||
-              (state.vectorAutoBg.find((v) => v.num === nC)?.score * 1.4) || 15;
-
-            const fuerza = (pA + pB + pC).toFixed(1);
-            const enNucleoC = poolUnico.includes(nC);
+            const pA = nucleo.find((x) => x.num === baseA)?.pesoTotal || 20;
+            const pB = nucleo.find((x) => x.num === baseB)?.pesoTotal || 18;
+            const pC = nucleo.find((x) => x.num === baseC)?.pesoTotal ||
+              (state.vectorAutoBg.find((v) => v.num === baseC)?.score * 1.4) || 15;
 
             tripletas.push({
               nums: trio,
-              fuerza,
-              motivo: `Base (${nA}, ${nB}) + ${enNucleoC ? "Núcleo" : "Vector Auto"} (${nC})`
+              fuerza: (pA + pB + pC).toFixed(1),
+              motivo: `Rotación Núcleo (${baseA}, ${baseB}, ${baseC}) · máx 2x/num`
+            });
+            break;
+          }
+        }
+      }
+
+      // Segunda pasada (si se piden 6 o 9 y aún faltan): completa sin repetir tripleta ni superar 2x
+      for (let i = 0; i < candidatos.length && tripletas.length < limiteCantidad; i++) {
+        for (let j = i + 1; j < candidatos.length && tripletas.length < limiteCantidad; j++) {
+          for (let k = j + 1; k < candidatos.length && tripletas.length < limiteCantidad; k++) {
+            const trio = [candidatos[i], candidatos[j], candidatos[k]];
+            const clave = trio.join("-");
+            if (usadas.has(clave)) continue;
+            if (trio.some((n) => getUso(n) >= MAX_POR_NUMERO)) continue;
+
+            usadas.add(clave);
+            sumarUso(trio);
+
+            const pA = nucleo.find((x) => x.num === trio[0])?.pesoTotal || 16;
+            const pB = nucleo.find((x) => x.num === trio[1])?.pesoTotal || 15;
+            const pC = nucleo.find((x) => x.num === trio[2])?.pesoTotal || 14;
+
+            tripletas.push({
+              nums: trio,
+              fuerza: (pA + pB + pC).toFixed(1),
+              motivo: `Cruce balanceado (${trio.join(", ")}) + Vector Auto`
             });
           }
         }
@@ -1378,7 +1460,16 @@
       return tripletas;
     }
 
-    // Selección manual independiente por clic en columnas/apertura
+    function vaciarColumnaFecha(idx) {
+      state.selectedDates[idx] = "";
+      const inputEl = document.getElementById(`fechaInput${idx + 1}`);
+      const zeroEl = document.getElementById(`zeroClear${idx + 1}`);
+      if (inputEl) inputEl.value = "";
+      if (zeroEl) zeroEl.value = "";
+      renderTodo();
+      document.getElementById("estadoTexto").textContent = `FECHA #${idx + 1} dejada en blanco`;
+    }
+
     function alternarResaltadoClick(num) {
       const norm = normalizarNumero(num);
       if (!norm) return;
@@ -1393,7 +1484,6 @@
       aplicarResaltadoVisual();
     }
 
-    // Resaltado automático exclusivo de la búsqueda manual de nodos
     function establecerResaltadoBusqueda(listaNumeros) {
       state.searchHighlightedNumbers.clear();
       listaNumeros.forEach((num, idx) => {
@@ -1464,7 +1554,6 @@
         const searchColorIdx = val ? state.searchHighlightedNumbers.get(val) : undefined;
         const clickColorIdx = val ? state.clickHighlightedNumbers.get(val) : undefined;
 
-        // Prioridad visual: búsqueda activa al buscar; si no, selección manual por clic
         const activeColorIdx = searchColorIdx !== undefined ? searchColorIdx : clickColorIdx;
         const coincide = activeColorIdx !== undefined;
 
@@ -1484,8 +1573,10 @@
 
     function renderColumnaFecha(colIndex, isoDate, containerId, inputId) {
       const inputEl = document.getElementById(inputId);
+      const zeroEl = document.getElementById(`zeroClear${colIndex + 1}`);
       const listEl = document.getElementById(containerId);
       inputEl.value = isoDate || "";
+      if (zeroEl && !isoDate) zeroEl.value = "";
       listEl.innerHTML = "";
 
       HORAS_JORNADA.forEach((hora, idx) => {
@@ -1583,7 +1674,6 @@
       });
     }
 
-    // Buscador manual de nodos con auto-resaltado independiente
     function ejecutarBuscadorManualNodos() {
       const rawInput = document.getElementById("buscadorNodosInput").value || "";
       const modo = document.getElementById("modoBusquedaNodosSelect").value;
@@ -1605,7 +1695,6 @@
         return;
       }
 
-      // Genera resaltado automático exclusivo para los números buscados en esta búsqueda
       establecerResaltadoBusqueda(buscados);
 
       const resultados = [];
@@ -1754,6 +1843,10 @@
     document.getElementById("limpiarFiltroBtn").addEventListener("click", () => {
       state.selectedDates = ["", "", ""];
       state.clickHighlightedNumbers.clear();
+      ["zeroClear1", "zeroClear2", "zeroClear3"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
       renderTodo();
       document.getElementById("estadoTexto").textContent = "Filtros y clics limpiados";
     });
@@ -1777,7 +1870,8 @@
     });
 
     ["fechaInput1", "fechaInput2", "fechaInput3"].forEach((id, idx) => {
-      document.getElementById(id).addEventListener("change", (e) => {
+      const dateEl = document.getElementById(id);
+      dateEl.addEventListener("change", (e) => {
         const nuevaFecha = e.target.value;
         state.selectedDates[idx] = nuevaFecha;
         if (state.modoFecha === "FECHA_IGUAL" && idx === 0 && nuevaFecha) {
@@ -1785,6 +1879,22 @@
         }
         renderTodo();
       });
+
+      dateEl.addEventListener("keydown", (e) => {
+        if (e.key === "0" || e.key === "Delete" || e.key === "Backspace") {
+          vaciarColumnaFecha(idx);
+        }
+      });
+
+      const zeroEl = document.getElementById(`zeroClear${idx + 1}`);
+      if (zeroEl) {
+        zeroEl.addEventListener("input", (e) => {
+          const val = String(e.target.value || "").trim();
+          if (val === "0" || val === "00") {
+            vaciarColumnaFecha(idx);
+          }
+        });
+      }
     });
 
     // Inicio
