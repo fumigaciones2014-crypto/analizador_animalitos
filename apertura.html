@@ -701,7 +701,7 @@
         <div class="col-header">
           <span class="col-title">FECHA #1</span>
           <div class="date-controls-wrap">
-            <input type="date" id="fechaInput1" />
+            <input type="date" id="fechaInput1" title="Elige cualquier fecha manualmente para comparar" />
             <input
               type="text"
               id="dashClear1"
@@ -719,7 +719,7 @@
         <div class="col-header">
           <span class="col-title">FECHA #2</span>
           <div class="date-controls-wrap">
-            <input type="date" id="fechaInput2" />
+            <input type="date" id="fechaInput2" title="Elige cualquier fecha manualmente para comparar" />
             <input
               type="text"
               id="dashClear2"
@@ -737,7 +737,7 @@
         <div class="col-header">
           <span class="col-title">FECHA #3</span>
           <div class="date-controls-wrap">
-            <input type="date" id="fechaInput3" />
+            <input type="date" id="fechaInput3" title="Elige cualquier fecha manualmente para comparar" />
             <input
               type="text"
               id="dashClear3"
@@ -888,6 +888,7 @@
       dataByDate: {},
       sortedDates: [],
       selectedDates: ["", "", ""],
+      manualDates: [false, false, false],
       vectorAutoBg: [],
       clickHighlightedNumbers: new Map(),
       searchHighlightedNumbers: new Map(),
@@ -1158,26 +1159,42 @@
 
     function resolverFechasPorModo(fechaManualBase = null) {
       const dates = state.sortedDates;
+      const prevDates = [...state.selectedDates];
+
       if (!dates.length) {
-        state.selectedDates = ["", "", ""];
+        state.selectedDates = [
+          state.manualDates[0] ? prevDates[0] : "",
+          state.manualDates[1] ? prevDates[1] : "",
+          state.manualDates[2] ? prevDates[2] : ""
+        ];
         return;
       }
 
       if (state.modoFecha === "FECHA_IGUAL") {
         const hoyReal = obtenerFechaHoyRealISO();
-        const base = fechaManualBase || (state.dataByDate[hoyReal] ? hoyReal : hoyReal);
+        const baseCalculo = fechaManualBase || (state.manualDates[0] && prevDates[0]) || hoyReal;
 
-        const c1 = calcularDiaSiguienteMesAtras(base, 1);
-        const c2 = calcularDiaSiguienteMesAtras(base, 2);
-        const c3 = calcularDiaSiguienteMesAtras(base, 3);
+        const c1 = calcularDiaSiguienteMesAtras(baseCalculo, 1);
+        const c2 = calcularDiaSiguienteMesAtras(baseCalculo, 2);
+        const c3 = calcularDiaSiguienteMesAtras(baseCalculo, 3);
 
-        const f1 = c1 && state.dataByDate[c1] ? c1 : "";
-        const f2 = c2 && state.dataByDate[c2] ? c2 : "";
-        const f3 = c3 && state.dataByDate[c3] ? c3 : "";
+        // Si FECHA #1 fue fijada manualmente, se respeta su valor exacto para comparar;
+        // si no, se usa c1 cuando exista en la base o c1 directamente para inspección manual.
+        const f1 = state.manualDates[0]
+          ? prevDates[0]
+          : (c1 && state.dataByDate[c1] ? c1 : c1);
 
-        state.selectedDates = [f1, f2, f3];
+        const f2 = state.manualDates[1]
+          ? prevDates[1]
+          : (c2 && state.dataByDate[c2] ? c2 : c2);
+
+        const f3 = state.manualDates[2]
+          ? prevDates[2]
+          : (c3 && state.dataByDate[c3] ? c3 : c3);
+
+        state.selectedDates = [f1 || "", f2 || "", f3 || ""];
         document.getElementById("cierreRefTexto").textContent =
-          `Modo Fecha Igual (Día+1, Mes -1/-2/-3) | Base: ${base} → ${c1 || "--"} / ${c2 || "--"} / ${c3 || "--"}`;
+          `Modo Fecha Igual | Base: ${baseCalculo} → Refs: ${c1 || "--"} / ${c2 || "--"} / ${c3 || "--"}`;
         return;
       }
 
@@ -1193,7 +1210,12 @@
       }
 
       if (!cierreRef) {
-        state.selectedDates = dates.slice(-3);
+        const fallback = dates.slice(-3);
+        state.selectedDates = [
+          state.manualDates[0] ? prevDates[0] : (fallback[0] || ""),
+          state.manualDates[1] ? prevDates[1] : (fallback[1] || ""),
+          state.manualDates[2] ? prevDates[2] : (fallback[2] || "")
+        ];
         document.getElementById("cierreRefTexto").textContent = "Cierre referencia: N/A";
         return;
       }
@@ -1214,7 +1236,11 @@
         else break;
       }
 
-      state.selectedDates = coincidencias;
+      state.selectedDates = [
+        state.manualDates[0] ? prevDates[0] : (coincidencias[0] || ""),
+        state.manualDates[1] ? prevDates[1] : (coincidencias[1] || ""),
+        state.manualDates[2] ? prevDates[2] : (coincidencias[2] || "")
+      ];
       document.getElementById("cierreRefTexto").textContent = `Cierre 07:00 PM referencia: ${cierreRef}`;
     }
 
@@ -1492,6 +1518,7 @@
 
     function vaciarColumnaFecha(idx) {
       state.selectedDates[idx] = "";
+      state.manualDates[idx] = true;
       const inputEl = document.getElementById(`fechaInput${idx + 1}`);
       const dashEl = document.getElementById(`dashClear${idx + 1}`);
       if (inputEl) inputEl.value = "";
@@ -1872,6 +1899,7 @@
 
     document.getElementById("limpiarFiltroBtn").addEventListener("click", () => {
       state.selectedDates = ["", "", ""];
+      state.manualDates = [false, false, false];
       state.clickHighlightedNumbers.clear();
       ["dashClear1", "dashClear2", "dashClear3"].forEach((id) => {
         const el = document.getElementById(id);
@@ -1882,6 +1910,7 @@
     });
 
     document.getElementById("recalcularBtn").addEventListener("click", () => {
+      resolverFechasPorModo(state.selectedDates[0] || null);
       renderTodo();
       document.getElementById("estadoTexto").textContent = "Cruce 1 vs. 11 y tripletas recalculadas";
     });
@@ -1904,10 +1933,16 @@
       dateEl.addEventListener("change", (e) => {
         const nuevaFecha = e.target.value;
         state.selectedDates[idx] = nuevaFecha;
+        state.manualDates[idx] = Boolean(nuevaFecha);
+
         if (state.modoFecha === "FECHA_IGUAL" && idx === 0 && nuevaFecha) {
           resolverFechasPorModo(nuevaFecha);
+          state.selectedDates[0] = nuevaFecha;
         }
         renderTodo();
+        document.getElementById("estadoTexto").textContent = nuevaFecha
+          ? `FECHA #${idx + 1} fijada en ${nuevaFecha}`
+          : `FECHA #${idx + 1} liberada`;
       });
 
       const dashEl = document.getElementById(`dashClear${idx + 1}`);
