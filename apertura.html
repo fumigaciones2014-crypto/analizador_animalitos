@@ -237,6 +237,13 @@
       justify-content: space-between;
       gap: 6px;
       font-size: 0.78rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .draw-slot:hover {
+      transform: translateY(-1px);
+      border-color: #475569;
     }
 
     .draw-slot.is-apertura {
@@ -252,6 +259,18 @@
     .draw-slot.is-pending {
       opacity: 0.55;
       border-style: dashed;
+    }
+
+    .draw-slot.is-highlighted {
+      border-color: var(--hl-color, var(--neon-yellow)) !important;
+      background-color: var(--hl-bg, rgba(255, 208, 0, 0.22)) !important;
+      box-shadow: 0 0 12px var(--hl-glow, rgba(255, 208, 0, 0.45)) !important;
+      opacity: 1 !important;
+    }
+
+    .draw-slot.is-highlighted .draw-num {
+      color: var(--hl-color, var(--neon-yellow)) !important;
+      text-decoration: underline;
     }
 
     .draw-hour {
@@ -316,8 +335,16 @@
       letter-spacing: 0.06em;
       margin-bottom: 10px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tripletas-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .core-badges {
@@ -332,12 +359,25 @@
       border: 1px solid var(--neon-green);
       border-radius: 6px;
       padding: 6px 10px;
-      min-width: 118px;
+      min-width: 124px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .core-chip:hover {
+      transform: translateY(-1px);
     }
 
     .core-chip.secondary-chip {
       border-color: #334155;
-      opacity: 0.85;
+      opacity: 0.88;
+    }
+
+    .core-chip.is-highlighted {
+      border-color: var(--hl-color, var(--neon-yellow)) !important;
+      background-color: var(--hl-bg, rgba(255, 208, 0, 0.22)) !important;
+      box-shadow: 0 0 12px var(--hl-glow, rgba(255, 208, 0, 0.45)) !important;
+      opacity: 1 !important;
     }
 
     .core-chip-top {
@@ -396,6 +436,19 @@
       z-index: 1;
     }
 
+    tr.clickable-row {
+      cursor: pointer;
+    }
+
+    tr.clickable-row:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    tr.is-highlighted td {
+      background-color: var(--hl-bg, rgba(255, 208, 0, 0.16)) !important;
+      color: var(--hl-color, var(--neon-yellow)) !important;
+    }
+
     .tag-core {
       color: var(--neon-green);
       font-weight: 700;
@@ -420,6 +473,19 @@
       color: var(--neon-yellow);
       letter-spacing: 0.08em;
       margin-bottom: 4px;
+    }
+
+    .tripleta-num-item {
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .tripleta-num-item.is-highlighted {
+      color: #000000 !important;
+      background-color: var(--hl-color, var(--neon-yellow)) !important;
+      box-shadow: 0 0 10px var(--hl-glow, rgba(255, 208, 0, 0.55)) !important;
     }
 
     .tripleta-reason {
@@ -538,7 +604,14 @@
       <div class="panel">
         <div class="panel-title">
           <span>TRIPLETAS PROYECTADAS</span>
-          <span style="font-size:0.74rem; color:var(--neon-yellow);">Núcleo + Vector Auto</span>
+          <div class="tripletas-controls">
+            <label for="cantidadTripletasSelect" style="font-size:0.72rem; color:var(--neon-yellow);">CANTIDAD:</label>
+            <select id="cantidadTripletasSelect">
+              <option value="3" selected>3 Tripletas</option>
+              <option value="6">6 Tripletas</option>
+              <option value="9">9 Tripletas</option>
+            </select>
+          </div>
         </div>
         <div class="tripletas-list" id="tripletasContainer"></div>
       </div>
@@ -567,13 +640,25 @@
       ]
     };
 
+    const PALETA_RESALTADO = [
+      { color: "#ffd000", bg: "rgba(255, 208, 0, 0.22)", glow: "rgba(255, 208, 0, 0.45)" },
+      { color: "#00ff88", bg: "rgba(0, 255, 136, 0.22)", glow: "rgba(0, 255, 136, 0.45)" },
+      { color: "#ff2a85", bg: "rgba(255, 42, 133, 0.24)", glow: "rgba(255, 42, 133, 0.45)" },
+      { color: "#00f0ff", bg: "rgba(0, 240, 255, 0.22)", glow: "rgba(0, 240, 255, 0.45)" },
+      { color: "#ff7b00", bg: "rgba(255, 123, 0, 0.24)", glow: "rgba(255, 123, 0, 0.45)" },
+      { color: "#b565ff", bg: "rgba(181, 101, 255, 0.24)", glow: "rgba(181, 101, 255, 0.45)" }
+    ];
+
     const state = {
       loteria: "lotto",
       modoFecha: "CIERRE_IGUAL",
+      cantidadTripletas: 3,
       dataByDate: {},
       sortedDates: [],
       selectedDates: ["", "", ""],
-      vectorAutoBg: []
+      vectorAutoBg: [],
+      highlightedNumber: null,
+      highlightColorIdx: 0
     };
 
     function normalizarNumero(val) {
@@ -585,7 +670,6 @@
       return parsed < 10 ? `0${parsed}` : String(parsed);
     }
 
-    // Convierte horas tipo "17:00", "18:00", "08:00am", "3:00 PM" al estándar "05:00 PM"
     function normalizarHora(horaRaw) {
       if (!horaRaw) return null;
       const limpio = String(horaRaw).trim().toUpperCase().replace(/\s+/g, " ");
@@ -602,7 +686,7 @@
 
       const match24 = limpio.match(/^(\d{1,2}):(\d{2})$/);
       if (match24) {
-        let h24 = parseInt(match24[1], 10);
+        const h24 = parseInt(match24[1], 10);
         const mm = match24[2];
         const mer = h24 >= 12 ? "PM" : "AM";
         let h12 = h24 % 12;
@@ -658,9 +742,15 @@
       return `${y}-${m}-${d}`;
     }
 
-    function restarMesesMismoDia(isoDate, mesesAtras) {
-      if (!isoDate) return "";
-      const [yStr, mStr, dStr] = isoDate.split("-");
+    function obtenerFechaHoyRealISO() {
+      const hoy = new Date();
+      return formatISO(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate());
+    }
+
+    // Calcula (día + diasSumar) en el mes/año indicado; si el día excede el mes, ajusta al último día del mes
+    function calcularDiaSiguienteMesAtras(baseIsoDate, mesesAtras) {
+      if (!baseIsoDate) return "";
+      const [yStr, mStr, dStr] = baseIsoDate.split("-");
       const year = parseInt(yStr, 10);
       const month = parseInt(mStr, 10);
       const day = parseInt(dStr, 10);
@@ -673,10 +763,10 @@
       }
 
       const maxDiasMes = new Date(targetYear, targetMonth, 0).getDate();
-      if (day > maxDiasMes) {
-        return "";
-      }
-      return formatISO(targetYear, targetMonth, day);
+      const diaMasUno = day + 1;
+      const diaFinal = diaMasUno <= maxDiasMes ? diaMasUno : maxDiasMes;
+
+      return formatISO(targetYear, targetMonth, diaFinal);
     }
 
     function generarDatosRespaldo(loteria) {
@@ -684,7 +774,7 @@
       const hoy = new Date();
       const map = {};
 
-      for (let i = 95; i >= 0; i--) {
+      for (let i = 120; i >= 0; i--) {
         const dt = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - i);
         const iso = formatISO(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
         const jornada = {};
@@ -708,7 +798,6 @@
       return map[iso];
     }
 
-    // Soporta arreglo [{ fecha, hora, animal, numero }] y diccionarios por fecha
     function normalizarEstructuraJSON(raw) {
       const normalized = {};
       if (!raw) return normalized;
@@ -824,13 +913,6 @@
       return slot.animal || "";
     }
 
-    function obtenerFechaBaseReferencia() {
-      const hoy = new Date();
-      const hoyISO = formatISO(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate());
-      if (state.dataByDate[hoyISO]) return hoyISO;
-      return state.sortedDates[state.sortedDates.length - 1] || hoyISO;
-    }
-
     function resolverFechasPorModo(fechaManualBase = null) {
       const dates = state.sortedDates;
       if (!dates.length) {
@@ -839,16 +921,20 @@
       }
 
       if (state.modoFecha === "FECHA_IGUAL") {
-        const base = fechaManualBase || obtenerFechaBaseReferencia();
-        const f1 = state.dataByDate[base] ? base : "";
-        const f2Candidata = base ? restarMesesMismoDia(base, 1) : "";
-        const f3Candidata = base ? restarMesesMismoDia(base, 2) : "";
+        const hoyReal = obtenerFechaHoyRealISO();
+        const base = fechaManualBase || (state.dataByDate[hoyReal] ? hoyReal : hoyReal);
 
-        const f2 = f2Candidata && state.dataByDate[f2Candidata] ? f2Candidata : "";
-        const f3 = f3Candidata && state.dataByDate[f3Candidata] ? f3Candidata : "";
+        const c1 = calcularDiaSiguienteMesAtras(base, 1);
+        const c2 = calcularDiaSiguienteMesAtras(base, 2);
+        const c3 = calcularDiaSiguienteMesAtras(base, 3);
+
+        const f1 = c1 && state.dataByDate[c1] ? c1 : "";
+        const f2 = c2 && state.dataByDate[c2] ? c2 : "";
+        const f3 = c3 && state.dataByDate[c3] ? c3 : "";
 
         state.selectedDates = [f1, f2, f3];
-        document.getElementById("cierreRefTexto").textContent = `Modo Fecha Igual | Base: ${base || "--"}`;
+        document.getElementById("cierreRefTexto").textContent =
+          `Modo Fecha Igual (Día+1, Mes -1/-2/-3) | Base: ${base} → ${c1 || "--"} / ${c2 || "--"} / ${c3 || "--"}`;
         return;
       }
 
@@ -890,7 +976,6 @@
       document.getElementById("cierreRefTexto").textContent = `Cierre 07:00 PM referencia: ${cierreRef}`;
     }
 
-    // Cálculo de VECTOR AUTO en segundo plano (sin dibujarse en la 4ta columna)
     function ejecutarVectorAutoSegundoPlano() {
       const conteo = {};
       const recientes = state.sortedDates.slice(-15);
@@ -915,7 +1000,6 @@
         `VECTOR AUTO (2do plano): top ${ranking.slice(0, 3).map((x) => x.num).join(", ") || "--"}`;
     }
 
-    // Co-ocurrencia diaria (08:00 AM - 07:00 PM) inspirada en index.html
     function calcularCoocurrenciaDiaria(numA, numB) {
       if (!numA || !numB || numA === numB) return 0;
       let juntos = 0;
@@ -929,7 +1013,6 @@
       return juntos;
     }
 
-    // Extrae los 12 números de apertura: 4 horas de apertura x 3 columnas de fecha = 12
     function obtenerDoceAperturas() {
       const horasApertura = ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM"];
       const items = [];
@@ -949,12 +1032,12 @@
       return items;
     }
 
-    // Cruce 1 vs. 11 sobre los 12 números de apertura
+    // Cruce 1 vs. 11 + consolidación de números repetidos con peso adicional
     function analizarCruceUnoVsOnce() {
       const doce = obtenerDoceAperturas();
       const validos = doce.filter((item) => Boolean(item.num));
 
-      const stats = validos.map((item, idx) => {
+      const rawStats = validos.map((item, idx) => {
         let puntajeCruce = 0;
         let coincidencias1v11 = 0;
         const motivos = [];
@@ -987,58 +1070,144 @@
         const aporteVector = vecEntry ? Number((vecEntry.score * 0.15).toFixed(2)) : 0;
 
         const nodoSeq = (item.hora === "08:00 AM" || item.hora === "09:00 AM") ? 1.2 : 0.6;
-        const pesoTotal = Number((puntajeCruce + aporteVector + nodoSeq).toFixed(2));
+        const pesoBase = Number((puntajeCruce + aporteVector + nodoSeq).toFixed(2));
 
         return {
           ...item,
           coincidencias1v11,
-          puntajeCruce: Number(puntajeCruce.toFixed(2)),
-          aporteVector,
-          pesoTotal,
-          motivoResumen: motivos.length ? [...new Set(motivos)].join(" + ") : "Nodo base"
+          pesoBase,
+          motivos
         };
       });
 
-      stats.sort((a, b) => b.pesoTotal - a.pesoTotal);
+      // Agrupar por número único para evitar duplicados en núcleo y tripletas
+      const agrupado = new Map();
+      rawStats.forEach((entry) => {
+        if (!agrupado.has(entry.num)) {
+          agrupado.set(entry.num, {
+            num: entry.num,
+            aparicionesApertura: 1,
+            origenes: [`${entry.fecha} (${entry.hora})`],
+            horaPrincipal: entry.hora,
+            coincidencias1v11: entry.coincidencias1v11,
+            sumaPesos: entry.pesoBase,
+            motivosSet: new Set(entry.motivos)
+          });
+        } else {
+          const acc = agrupado.get(entry.num);
+          acc.aparicionesApertura += 1;
+          acc.origenes.push(`${entry.fecha} (${entry.hora})`);
+          acc.coincidencias1v11 = Math.max(acc.coincidencias1v11, entry.coincidencias1v11);
+          acc.sumaPesos += entry.pesoBase;
+          entry.motivos.forEach((m) => acc.motivosSet.add(m));
+          acc.motivosSet.add(`x${acc.aparicionesApertura} en apertura`);
+        }
+      });
 
-      const tamanoNucleo = Math.min(stats.length, Math.max(6, Math.ceil(doce.length * 0.5)));
-      const nucleo = stats.slice(0, tamanoNucleo);
+      const statsUnicos = Array.from(agrupado.values()).map((acc) => {
+        // Bonus de peso adicional por estar repetido en la apertura
+        const bonusRepeticion = acc.aparicionesApertura > 1 ? (acc.aparicionesApertura - 1) * 4.5 : 0;
+        const pesoTotal = Number((acc.sumaPesos + bonusRepeticion).toFixed(2));
+        const motivoStr = acc.motivosSet.size ? Array.from(acc.motivosSet).join(" + ") : "Nodo base";
 
-      return { doce, stats, nucleo };
+        return {
+          num: acc.num,
+          aparicionesApertura: acc.aparicionesApertura,
+          origen: acc.origenes.join(" | "),
+          hora: acc.aparicionesApertura > 1 ? `${acc.horaPrincipal} (×${acc.aparicionesApertura})` : acc.horaPrincipal,
+          coincidencias1v11: acc.coincidencias1v11,
+          pesoTotal,
+          motivoResumen: motivoStr
+        };
+      });
+
+      statsUnicos.sort((a, b) => b.pesoTotal - a.pesoTotal);
+
+      // Núcleo >= 50% de los 12 números (mínimo 6 únicos si hay suficientes)
+      const tamanoNucleo = Math.min(statsUnicos.length, Math.max(6, Math.ceil(doce.length * 0.5)));
+      const nucleo = statsUnicos.slice(0, tamanoNucleo);
+
+      return { doce, stats: statsUnicos, nucleo };
     }
 
-    function generarTripletas(nucleo) {
-      const pool = nucleo.map((x) => x.num);
-      const vectorTop = state.vectorAutoBg.map((x) => x.num).filter((n) => !pool.includes(n));
-      const candidatos = [...new Set([...pool, ...vectorTop])];
+    function generarTripletas(nucleo, limiteCantidad) {
+      const poolUnico = [...new Set(nucleo.map((x) => x.num))];
+      const vectorTop = state.vectorAutoBg.map((x) => x.num).filter((n) => !poolUnico.includes(n));
+      const candidatos = [...new Set([...poolUnico, ...vectorTop])];
 
       if (candidatos.length < 3) return [];
 
       const tripletas = [];
       const usadas = new Set();
 
-      for (let i = 0; i < Math.min(pool.length, 6) && tripletas.length < 6; i++) {
-        for (let j = i + 1; j < Math.min(pool.length, 7) && tripletas.length < 6; j++) {
-          const tercero = candidatos.find((n) => n !== pool[i] && n !== pool[j]) || candidatos[0];
-          const trio = [pool[i], pool[j], tercero];
-          const clave = [...trio].sort().join("-");
-          if (!usadas.has(clave)) {
+      for (let i = 0; i < candidatos.length && tripletas.length < limiteCantidad; i++) {
+        for (let j = i + 1; j < candidatos.length && tripletas.length < limiteCantidad; j++) {
+          for (let k = 0; k < candidatos.length && tripletas.length < limiteCantidad; k++) {
+            if (k === i || k === j) continue;
+
+            const nA = candidatos[i];
+            const nB = candidatos[j];
+            const nC = candidatos[k];
+
+            // Garantiza estrictamente 3 números distintos por tripleta
+            const trio = [nA, nB, nC];
+            if (new Set(trio).size < 3) continue;
+
+            const clave = [...trio].sort().join("-");
+            if (usadas.has(clave)) continue;
             usadas.add(clave);
-            const n1 = nucleo[i]?.pesoTotal || 3;
-            const n2 = nucleo[j]?.pesoTotal || 2.5;
-            const n3 = state.vectorAutoBg.find((v) => v.num === tercero)?.score || 2;
-            const fuerza = (n1 + n2 + n3 * 0.35).toFixed(1);
+
+            const pA = nucleo.find((x) => x.num === nA)?.pesoTotal || 20;
+            const pB = nucleo.find((x) => x.num === nB)?.pesoTotal || 18;
+            const pC = nucleo.find((x) => x.num === nC)?.pesoTotal ||
+              (state.vectorAutoBg.find((v) => v.num === nC)?.score * 1.4) || 15;
+
+            const fuerza = (pA + pB + pC).toFixed(1);
+            const enNucleoC = poolUnico.includes(nC);
 
             tripletas.push({
-              nums: trio.join(" - "),
+              nums: trio,
               fuerza,
-              motivo: `Núcleo (${pool[i]}, ${pool[j]}) + ${pool.includes(tercero) ? "Cruce" : "Vector Auto"} (${tercero})`
+              motivo: `Base (${nA}, ${nB}) + ${enNucleoC ? "Núcleo" : "Vector Auto"} (${nC})`
             });
           }
         }
       }
 
       return tripletas;
+    }
+
+    function alternarResaltadoNumero(num) {
+      const norm = normalizarNumero(num);
+      if (!norm) return;
+
+      if (state.highlightedNumber === norm) {
+        state.highlightedNumber = null;
+      } else {
+        state.highlightedNumber = norm;
+        state.highlightColorIdx = (state.highlightColorIdx + 1) % PALETA_RESALTADO.length;
+      }
+      aplicarResaltadoVisual();
+    }
+
+    function aplicarResaltadoVisual() {
+      const activo = state.highlightedNumber;
+      const estilo = PALETA_RESALTADO[state.highlightColorIdx] || PALETA_RESALTADO[0];
+
+      document.querySelectorAll("[data-num]").forEach((el) => {
+        const val = normalizarNumero(el.getAttribute("data-num"));
+        const coincide = Boolean(activo && val === activo);
+        el.classList.toggle("is-highlighted", coincide);
+        if (coincide) {
+          el.style.setProperty("--hl-color", estilo.color);
+          el.style.setProperty("--hl-bg", estilo.bg);
+          el.style.setProperty("--hl-glow", estilo.glow);
+        } else {
+          el.style.removeProperty("--hl-color");
+          el.style.removeProperty("--hl-bg");
+          el.style.removeProperty("--hl-glow");
+        }
+      });
     }
 
     function renderColumnaFecha(colIndex, isoDate, containerId, inputId) {
@@ -1055,6 +1224,12 @@
 
         const val = isoDate ? (obtenerNumeroHora(isoDate, hora) || "--") : "--";
         const animal = isoDate ? obtenerAnimalHora(isoDate, hora) : "";
+
+        if (val !== "--") {
+          slot.setAttribute("data-num", val);
+          slot.addEventListener("click", () => alternarResaltadoNumero(val));
+        }
+
         slot.innerHTML = `
           <span class="draw-hour">${hora}</span>
           <span class="draw-info">
@@ -1068,7 +1243,7 @@
 
     function renderColumnaHoy() {
       const hoy = new Date();
-      const hoyISO = formatISO(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate());
+      const hoyISO = obtenerFechaHoyRealISO();
       const fechaMostrar = state.dataByDate[hoyISO]
         ? hoyISO
         : (state.sortedDates[state.sortedDates.length - 1] || hoyISO);
@@ -1097,6 +1272,11 @@
         if (idx === HORAS_JORNADA.length - 1) slot.classList.add("is-cierre");
         if (estaPendiente) slot.classList.add("is-pending");
 
+        if (val !== "--") {
+          slot.setAttribute("data-num", val);
+          slot.addEventListener("click", () => alternarResaltadoNumero(val));
+        }
+
         slot.innerHTML = `
           <span class="draw-hour">${hora}</span>
           <span class="draw-info">
@@ -1115,13 +1295,16 @@
       const tripletasEl = document.getElementById("tripletasContainer");
 
       document.getElementById("resumenNucleo").textContent =
-        `Núcleo: ${nucleo.length} / ${doce.length} (≥ 50%)`;
+        `Núcleo único: ${nucleo.length} / ${stats.length} (≥ 50% de 12)`;
 
       badgesEl.innerHTML = "";
       stats.forEach((item, index) => {
         const esNucleo = index < nucleo.length;
         const chip = document.createElement("div");
         chip.className = `core-chip ${esNucleo ? "" : "secondary-chip"}`;
+        chip.setAttribute("data-num", item.num);
+        chip.addEventListener("click", () => alternarResaltadoNumero(item.num));
+
         chip.innerHTML = `
           <div class="core-chip-top">
             <span class="core-num">${item.num}</span>
@@ -1136,10 +1319,14 @@
       stats.forEach((item, index) => {
         const esNucleo = index < nucleo.length;
         const tr = document.createElement("tr");
+        tr.className = "clickable-row";
+        tr.setAttribute("data-num", item.num);
+        tr.addEventListener("click", () => alternarResaltadoNumero(item.num));
+
         tr.innerHTML = `
           <td>${index + 1}</td>
           <td style="font-weight:800; color:${esNucleo ? "var(--neon-green)" : "var(--neon-cyan)"};">${item.num}</td>
-          <td>${item.fecha} (${item.hora})</td>
+          <td>${item.origen}</td>
           <td>${item.coincidencias1v11} vínculos (${item.motivoResumen})</td>
           <td style="color:var(--neon-yellow); font-weight:700;">${item.pesoTotal}</td>
           <td class="${esNucleo ? "tag-core" : ""}">${esNucleo ? "NÚCLEO ≥50%" : "Apoyo"}</td>
@@ -1147,19 +1334,29 @@
         tbodyEl.appendChild(tr);
       });
 
-      const tripletas = generarTripletas(nucleo);
+      const tripletas = generarTripletas(nucleo, state.cantidadTripletas);
       tripletasEl.innerHTML = "";
       tripletas.forEach((t, idx) => {
         const card = document.createElement("div");
         card.className = "tripleta-card";
+
+        const numsHtml = t.nums
+          .map((n, nIdx) => {
+            const sep = nIdx < t.nums.length - 1 ? `<span style="color:var(--text-muted); margin:0 2px;">-</span>` : "";
+            return `<span class="tripleta-num-item" data-num="${n}" onclick="alternarResaltadoNumero('${n}')">${n}</span>${sep}`;
+          })
+          .join("");
+
         card.innerHTML = `
           <div style="font-size:0.68rem; color:var(--neon-fuchsia); font-weight:700;">TRIPLETA #${idx + 1}</div>
-          <div class="tripleta-nums">${t.nums}</div>
+          <div class="tripleta-nums">${numsHtml}</div>
           <div class="tripleta-reason">${t.motivo}</div>
           <div class="tripleta-weight">Índice de Convergencia: ${t.fuerza}</div>
         `;
         tripletasEl.appendChild(card);
       });
+
+      aplicarResaltadoVisual();
     }
 
     function renderTodo() {
@@ -1183,10 +1380,16 @@
       renderTodo();
     });
 
+    document.getElementById("cantidadTripletasSelect").addEventListener("change", (e) => {
+      state.cantidadTripletas = parseInt(e.target.value, 10) || 3;
+      renderAnalisis();
+    });
+
     document.getElementById("limpiarFiltroBtn").addEventListener("click", () => {
       state.selectedDates = ["", "", ""];
+      state.highlightedNumber = null;
       renderTodo();
-      document.getElementById("estadoTexto").textContent = "Filtros de fecha limpiados";
+      document.getElementById("estadoTexto").textContent = "Filtros y resaltado limpiados";
     });
 
     document.getElementById("recalcularBtn").addEventListener("click", () => {
