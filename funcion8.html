@@ -36,6 +36,10 @@
         .btn-fractal { background-color: #8e24aa; color: white; border: none; padding: 10px 18px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 15px; transition: 0.2s; margin-left: auto; }
         .btn-fractal:hover { background-color: #ab47bc; box-shadow: 0 0 10px rgba(171, 71, 188, 0.5); }
 
+        .btn-cargar-dia { background-color: #0277bd; color: #ffffff; border: 1px solid #4fc3f7; padding: 10px 16px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 15px; transition: 0.2s; }
+        .btn-cargar-dia:hover:not(:disabled) { background-color: #0288d1; box-shadow: 0 0 14px rgba(79, 195, 247, 0.55); }
+        .btn-cargar-dia:disabled { opacity: 0.6; cursor: wait; }
+
         .ruleta-container { display: flex; flex-direction: column; gap: 8px; background: #111; padding: 20px; border-radius: 12px; border: 2px solid #333; max-width: 600px; margin: 0 auto; width: 100%; box-sizing: border-box;}
         
         .canvas-container { display: none; justify-content: center; align-items: stretch; gap: 18px; background: #0a0a0a; border: 2px solid #333; border-radius: 12px; padding: 18px; margin: 0 auto; max-width: 1460px; width: 100%; box-sizing: border-box; }
@@ -59,7 +63,7 @@
         .acierto::after { content: '✅'; position: absolute; top: -12px; right: -10px; font-size: 14px; }
 
         /* ═══════════════════════════════════════════════════════════════
-           MINI-MESA LATERAL DERECHA Y PANEL DE 4 TRIPLETAS FRACTALES
+           MINI-MESA LATERAL DERECHA Y PANEL DE TRIPLETAS FRACTALES
            ═══════════════════════════════════════════════════════════════ */
         .mesa-lateral-box {
             margin-top: 12px;
@@ -198,7 +202,7 @@
             font-size: 0.62rem;
         }
 
-        /* SECCIÓN DE 4 TRIPLETAS FRACTALES (PRÓXIMAS 3 BOLITAS) */
+        /* SECCIÓN DE TRIPLETAS FRACTALES (3 / 6 / 9 + PONDERACIÓN DE DÍA) */
         .tripletas-box {
             margin-top: 12px;
             padding: 9px;
@@ -207,13 +211,31 @@
             border-radius: 7px;
             box-shadow: 0 0 12px rgba(0, 230, 118, 0.18);
         }
-        .tripletas-box h5 {
-            margin: 0 0 4px 0;
-            color: #00e676;
-            font-size: 0.86rem;
-            text-align: center;
+        .tripletas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
             border-bottom: 1px solid #263238;
-            padding-bottom: 4px;
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+        }
+        .tripletas-box h5 {
+            margin: 0;
+            color: #00e676;
+            font-size: 0.82rem;
+            line-height: 1.2;
+        }
+        .selector-tripletas-cant {
+            background: #1c2833;
+            color: #ffd700;
+            border: 1px solid #00e676;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            outline: none;
         }
         .tripletas-desc {
             font-size: 0.7rem;
@@ -229,6 +251,10 @@
             border-radius: 5px;
             padding: 6px 8px;
             margin-bottom: 6px;
+        }
+        .tripleta-card.ponderada-dia {
+            border-left-color: #ffd700;
+            background: #1b1e16;
         }
         .tripleta-card:last-child {
             margin-bottom: 0;
@@ -640,7 +666,7 @@
             h1 { font-size: 1.3rem; }
             .btn-regresar { width: 100%; }
             .controles { flex-direction: column; align-items: stretch; }
-            .controles select, .controles input, .btn-buscar, .btn-fractal, .btn-secuencia, .btn-vector, .btn-reset { width: 100%; margin-left: 0; margin-top: 5px; }
+            .controles select, .controles input, .btn-buscar, .btn-fractal, .btn-cargar-dia, .btn-secuencia, .btn-vector, .btn-reset { width: 100%; margin-left: 0; margin-top: 5px; }
             .fila-label { width: 58px; font-size: 0.72rem;}
             .casilla { padding: 10px 2px; font-size: 1rem; }
             .ruleta-container { padding: 10px; gap: 5px;}
@@ -669,7 +695,7 @@
         </select>
 
         <label>Número(s):</label>
-        <input type="text" id="input-numero" placeholder="Ej: 26, 33, 31," maxlength="50">
+        <input type="text" id="input-numero" placeholder="Ej: 26, 33, 31," maxlength="120">
         
         <button class="btn-buscar" onclick="buscarVecinosRuleta()">🔍 Buscar Vecinos</button>
         
@@ -678,6 +704,7 @@
         <button id="btn-reset" class="btn-reset" onclick="resetSecuencia()">🔄 Reset</button>
         
         <button class="btn-fractal" onclick="generarMapaFractal()">🌀 Generar Mapa Fractal</button>
+        <button id="btn-cargar-dia" class="btn-cargar-dia" onclick="cargarDiaActual()">📅 CARGAR DIA</button>
     </div>
 
     <!-- Panel de Rojos y Contador de Clicks siempre visible en vista Ruleta -->
@@ -772,15 +799,22 @@
                 <div id="mini-mesa-contenedor"></div>
             </div>
 
-            <!-- 4 TRIPLETAS FRACTALES PARA PRÓXIMAS 3 BOLITAS (SOLO NÚMEROS NO MARCADOS) -->
+            <!-- TRIPLETAS FRACTALES (3 / 6 / 9 + ACUMULACIÓN PONDERADA EN CARGAR DIA) -->
             <div class="tripletas-box" id="tripletas-box">
-                <h5>🔮 4 Tripletas Fractales (Próx. 3)</h5>
-                <div class="tripletas-desc">
-                    Combinaciones de 3 números <b>aún sin salir / sin marcar</b> según ángulos fractales y saltos de mesa:
+                <div class="tripletas-header">
+                    <h5 id="tripletas-titulo-panel">🔮 Tripletas Fractales</h5>
+                    <select id="selector-cantidad-tripletas" class="selector-tripletas-cant" onchange="alCambiarCantidadTripletas()" title="Cantidad de tripletas fractales">
+                        <option value="3" selected>3</option>
+                        <option value="6">6</option>
+                        <option value="9">9</option>
+                    </select>
+                </div>
+                <div class="tripletas-desc" id="tripletas-desc-panel">
+                    Combinaciones fractales de 3 números <b>aún sin salir / sin marcar</b> (elige 3, 6 o 9):
                 </div>
                 <div id="tripletas-lista">
                     <div style="color:#777; text-align:center; font-size:0.78rem; padding:6px;">
-                        Genera el mapa fractal para proyectar las 4 tripletas.
+                        Genera el mapa fractal para proyectar las tripletas.
                     </div>
                 </div>
             </div>
@@ -822,6 +856,12 @@
         let modoSecuenciaActivo = false;
         let temporizadorSecuencia = null;
         let historialSecuencia = []; 
+
+        // Estado de CARGAR DIA y acumulación ponderada de tripletas
+        let cargandoDiaEnCurso = false;
+        let modoCargaDiaPonderadoActivo = false;
+        let acumuladorTripletasDia = {}; // firma -> { numeros, pesoTotal, apariciones, ultimoPaso }
+        let cantidadTripletasSeleccionada = 3;
 
         // Conjunto de números marcados en rojo en la mini-mesa lateral
         let numerosMarcadosMesa = new Set();
@@ -984,7 +1024,171 @@
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // MINI-MESA EN BARRA LATERAL DERECHA Y CÁLCULO DE 4 TRIPLETAS
+        // FECHA DEL SISTEMA, ORDEN DE SORTEOS (08:00 AM - 07:00 PM) Y CARGAR DIA
+        // ═══════════════════════════════════════════════════════════════
+        function obtenerFechaHoySistema() {
+            const ahora = new Date();
+            const anio = ahora.getFullYear();
+            const mes = String(ahora.getMonth() + 1).padStart(2, '0');
+            const dia = String(ahora.getDate()).padStart(2, '0');
+            return `${anio}-${mes}-${dia}`;
+        }
+
+        function parsearHoraAMinutos(horaStr) {
+            if (!horaStr) return 9999;
+            const limpio = String(horaStr).trim().toUpperCase();
+
+            // Formato 12h: "04:00 PM", "08:00 AM", "12:30 PM"
+            const match12 = limpio.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/);
+            if (match12) {
+                let h = parseInt(match12[1], 10);
+                const m = parseInt(match12[2], 10);
+                const periodo = match12[4];
+                if (periodo === 'AM' && h === 12) h = 0;
+                if (periodo === 'PM' && h !== 12) h += 12;
+                return h * 60 + m;
+            }
+
+            // Formato 24h: "17:00", "08:00", "19:00"
+            const match24 = limpio.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+            if (match24) {
+                const h = parseInt(match24[1], 10);
+                const m = parseInt(match24[2], 10);
+                return h * 60 + m;
+            }
+
+            return 9999;
+        }
+
+        function esperarMs(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function activarSecuenciaSiNoEstaActiva() {
+            if (!modoSecuenciaActivo) {
+                modoSecuenciaActivo = true;
+                const btn = document.getElementById('btn-secuencia');
+                const input = document.getElementById('input-numero');
+                if (btn) {
+                    btn.classList.add('activo');
+                    btn.innerHTML = "✅ Secuencias ON";
+                }
+                if (input) {
+                    input.placeholder = "Ej: 26,33,31,";
+                }
+            }
+        }
+
+        function activarVectorSiNoEstaActivo() {
+            if (!modoVectorActivo) {
+                modoVectorActivo = true;
+                const btn = document.getElementById('btn-vector');
+                const canvas = document.getElementById('fractal-canvas');
+                const banner = document.getElementById('banner-vector-canvas');
+                const panelInfo = document.getElementById('panel-vector-info');
+                if (btn) {
+                    btn.classList.add('activo');
+                    btn.innerHTML = "📐 VECTOR ON";
+                }
+                if (canvas) canvas.classList.add('vector-ready');
+                if (banner) banner.style.display = 'block';
+                if (panelInfo) panelInfo.style.display = 'block';
+            }
+        }
+
+        async function cargarDiaActual() {
+            if (cargandoDiaEnCurso) return;
+            cargandoDiaEnCurso = true;
+
+            const btnDia = document.getElementById('btn-cargar-dia');
+            const loteriaFile = document.getElementById('combo-loteria').value;
+            const fechaHoy = obtenerFechaHoySistema();
+
+            if (btnDia) btnDia.disabled = true;
+
+            try {
+                if (datosGlobales.length === 0) {
+                    const res = await fetch(loteriaFile);
+                    datosGlobales = await res.json();
+                }
+
+                // Filtrar registros que coinciden con la fecha del sistema y tienen número válido
+                const sorteosHoy = datosGlobales
+                    .filter(reg => {
+                        if (!reg || !reg.fecha) return false;
+                        const fechaReg = String(reg.fecha).trim().slice(0, 10);
+                        if (fechaReg !== fechaHoy) return false;
+                        if (reg.numero === '??' || reg.numero === '' || reg.numero === null || reg.numero === undefined) return false;
+                        const n = parseInt(reg.numero, 10);
+                        return !isNaN(n) && n >= 0 && n <= 99;
+                    })
+                    .map((reg, idx) => ({
+                        num: parseInt(reg.numero, 10),
+                        minutos: parsearHoraAMinutos(reg.hora),
+                        horaOriginal: reg.hora || '',
+                        ordenOriginal: idx
+                    }));
+
+                // Ordenar cronológicamente de 08:00 AM a 07:00 PM
+                sorteosHoy.sort((a, b) => {
+                    if (a.minutos !== b.minutos) return a.minutos - b.minutos;
+                    return a.ordenOriginal - b.ordenOriginal;
+                });
+
+                if (sorteosHoy.length === 0) {
+                    alert("no hay Numeros Cargados aun del dia");
+                    return;
+                }
+
+                // Reiniciar estado de secuencia/acumulación del día para cargarlo limpio paso a paso
+                historialSecuencia = [];
+                numerosMarcadosMesa.clear();
+                numerosMarcadosManualmente.clear();
+                numerosDesmarcadosManualmente.clear();
+                ultimoNumeroMarcadoMesa = null;
+                acumuladorTripletasDia = {};
+                modoCargaDiaPonderadoActivo = true;
+
+                // Activar Secuencias ON y VECTOR ON automáticamente
+                activarSecuenciaSiNoEstaActiva();
+                activarVectorSiNoEstaActivo();
+
+                const inputEl = document.getElementById('input-numero');
+                inputEl.value = '';
+
+                for (let i = 0; i < sorteosHoy.length; i++) {
+                    const numActual = sorteosHoy[i].num;
+                    const secuenciaParcial = sorteosHoy.slice(0, i + 1).map(item => item.num);
+                    inputEl.value = secuenciaParcial.join(', ') + ',';
+
+                    await generarMapaFractal({
+                        esPasoCargaDia: true,
+                        indicePasoDia: i,
+                        totalPasosDia: sorteosHoy.length
+                    });
+
+                    if (i < sorteosHoy.length - 1) {
+                        await esperarMs(200);
+                    }
+                }
+
+                // Al finalizar el último número del día, ponderar y renderizar las mejores tripletas acumuladas
+                modoCargaDiaPonderadoActivo = false;
+                renderizarTripletasPonderadasDelDia(sorteosHoy.length);
+                dibujarMiniMesaLateral();
+
+            } catch (error) {
+                console.error("Error en CARGAR DIA:", error);
+                modoCargaDiaPonderadoActivo = false;
+                alert("no hay Numeros Cargados aun del dia");
+            } finally {
+                cargandoDiaEnCurso = false;
+                if (btnDia) btnDia.disabled = false;
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // MINI-MESA EN BARRA LATERAL DERECHA Y TRIPLETAS FRACTALES (3 / 6 / 9 + PONDERACIÓN)
         // ═══════════════════════════════════════════════════════════════
         function obtenerUniversoNumerosVista() {
             if (vistaActual === 'lotto') {
@@ -1007,21 +1211,18 @@
         function sincronizarNumerosMarcadosMesa(numerosBusqueda = []) {
             numerosMarcadosMesa.clear();
 
-            // 1. Números ingresados en la secuencia actual de búsqueda
             numerosBusqueda.forEach(n => {
                 if (!isNaN(n) && !numerosDesmarcadosManualmente.has(n)) {
                     numerosMarcadosMesa.add(n);
                 }
             });
 
-            // 2. Números acumulados en el historial de secuencia de la sesión
             historialSecuencia.forEach(item => {
                 if (!isNaN(item.num) && !numerosDesmarcadosManualmente.has(item.num)) {
                     numerosMarcadosMesa.add(item.num);
                 }
             });
 
-            // 3. Números que el usuario haya clickeado en la mesa principal
             Object.keys(contadorClicksUsuario).forEach(k => {
                 const n = parseInt(k);
                 if (contadorClicksUsuario[n] > 0 && !numerosDesmarcadosManualmente.has(n)) {
@@ -1029,7 +1230,6 @@
                 }
             });
 
-            // 4. Números marcados manualmente en la mini-mesa
             numerosMarcadosManualmente.forEach(n => numerosMarcadosMesa.add(n));
 
             if (numerosBusqueda.length > 0) {
@@ -1055,7 +1255,7 @@
             }
 
             if (estadoFractalCache) {
-                generar4TripletasFractales();
+                generarTripletasFractales(cantidadTripletasSeleccionada);
             }
             dibujarMiniMesaLateral();
         }
@@ -1069,7 +1269,7 @@
                 : [];
             sincronizarNumerosMarcadosMesa(nums);
             if (estadoFractalCache) {
-                generar4TripletasFractales();
+                generarTripletasFractales(cantidadTripletasSeleccionada);
             }
             dibujarMiniMesaLateral();
         }
@@ -1133,18 +1333,29 @@
             }
         }
 
+        function alCambiarCantidadTripletas() {
+            const sel = document.getElementById('selector-cantidad-tripletas');
+            cantidadTripletasSeleccionada = parseInt(sel.value, 10) || 3;
+            if (estadoFractalCache) {
+                generarTripletasFractales(cantidadTripletasSeleccionada);
+                dibujarMiniMesaLateral();
+            }
+        }
+
         /**
-         * Genera 4 tripletas (combinaciones de 3 números) que NO estén marcadas como salidos ni en búsqueda,
-         * cruzando los ángulos del mapa fractal, la atracción histórica/gap, el arrastre inmediato y los saltos de mesa.
+         * Genera las tripletas fractales (3, 6 o 9) en cada paso, evitando números ya marcados/salidos,
+         * y opcionalmente acumula/pondera durante CARGAR DIA.
          */
-        function generar4TripletasFractales() {
+        function generarTripletasFractales(cantidadDeseada = 3, opcionesAcumulacion = null) {
             const listaCont = document.getElementById('tripletas-lista');
+            const tituloPanel = document.getElementById('tripletas-titulo-panel');
+            const descPanel = document.getElementById('tripletas-desc-panel');
             if (!listaCont || !estadoFractalCache) return;
 
+            const cantidad = [3, 6, 9].includes(Number(cantidadDeseada)) ? Number(cantidadDeseada) : 3;
             const { nodos, adyacentes, numeroPrincipal, recomendadosFractal, recomendadosInmediatos, listaVecinosLocales } = estadoFractalCache;
             const universo = obtenerUniversoNumerosVista();
 
-            // Filtrar estrictamente los números que AÚN NO están marcados en rojo ni buscados
             const disponibles = universo.filter(n => !numerosMarcadosMesa.has(n));
 
             if (disponibles.length < 3) {
@@ -1158,22 +1369,14 @@
             const nodoOrigen = nodos[numeroPrincipal];
             const angulosTop3 = vectorInteractivo.angulosDetectados || [];
 
-            // Evaluar cada número disponible con un score multidimensional (Ángulos + Fractal + Saltos de Mesa)
             const evaluados = disponibles.map(n => {
                 const nd = nodos[n] || { count: 0, gap: 0, x: 400, y: 400 };
                 let scoreAngular = 0;
-                let mejorAnguloColor = null;
-                let minDiffAngular = 999;
 
-                // 1. Proximidad angular a los 3 vectores fractales de salida del último número
                 if (nodoOrigen && n !== numeroPrincipal && angulosTop3.length > 0) {
                     const angHaciaN = normalizarAnguloGrados(Math.atan2(nd.y - nodoOrigen.y, nd.x - nodoOrigen.x));
                     angulosTop3.forEach((ang, idx) => {
                         const diff = diferenciaAngularMinima(ang.anguloSalidaAbsDeg, angHaciaN);
-                        if (diff < minDiffAngular) {
-                            minDiffAngular = diff;
-                            mejorAnguloColor = ang.nombreColor;
-                        }
                         if (diff <= 18) {
                             const pesoRango = idx === 0 ? 1.35 : (idx === 1 ? 1.15 : 1.0);
                             scoreAngular += ((18 - diff) / 18) * 45 * pesoRango;
@@ -1181,17 +1384,14 @@
                     });
                 }
 
-                // 2. Fuerza fractal y brecha sin salir (Gap)
                 const fuerzaConexion = (adyacentes[numeroPrincipal] && adyacentes[numeroPrincipal][n]) ? adyacentes[numeroPrincipal][n] : 0;
                 const recF = recomendadosFractal.find(r => r.num === n);
                 const scoreFractal = (recF ? recF.puntaje * 0.55 : 0) + (fuerzaConexion * 8) + Math.min(nd.gap || 0, 35);
 
-                // 3. Fuerza de arrastre inmediato
                 const recI = recomendadosInmediatos.find(r => r.num === n);
                 const loc = listaVecinosLocales.find(v => v.num === n);
                 const scoreInmediato = (recI ? recI.puntaje * 0.6 : 0) + (loc ? loc.postScore * 22 : 0);
 
-                // 4. Saltos de mesa: prioridad si comparte fila con números ya marcados (fila activa de saltos)
                 let scoreMesa = 0;
                 if (vistaActual === 'lotto') {
                     const filaObj = FILAS_RULETA_LOTTO.find(f => f.nums.includes(n));
@@ -1202,7 +1402,6 @@
                         }
                     }
                 } else {
-                    // En Guácharo, cercanía de fila/columna a números marcados
                     MATRIZ_GUACHARO.forEach(fila => {
                         const numsFila = fila.filter(v => v !== "").map(v => v === "00" ? 0 : parseInt(v));
                         if (numsFila.includes(n)) {
@@ -1220,83 +1419,95 @@
                     scoreFractal,
                     scoreInmediato,
                     scoreMesa,
-                    scoreTotal,
-                    mejorAnguloColor,
-                    minDiffAngular,
-                    gap: nd.gap || 0
+                    scoreTotal
                 };
             });
-
-            // Helper para construir una tripleta única de 3 números distintos
-            const firmasUsadas = new Set();
-            const construirTripleta = (listaOrdenada, titulo, motivoBase) => {
-                const elegidos = [];
-                for (let item of listaOrdenada) {
-                    if (!elegidos.includes(item.num)) {
-                        elegidos.push(item.num);
-                    }
-                    if (elegidos.length === 3) break;
-                }
-                if (elegidos.length < 3) return null;
-
-                const firma = [...elegidos].sort((a, b) => a - b).join('-');
-                if (firmasUsadas.has(firma)) {
-                    // Desplazar el 3er elemento para garantizar 4 tripletas distintas
-                    for (let alt of listaOrdenada) {
-                        if (!elegidos.slice(0, 2).includes(alt.num) && alt.num !== elegidos[2]) {
-                            const candidato = [elegidos[0], elegidos[1], alt.num];
-                            const nuevaFirma = [...candidato].sort((a, b) => a - b).join('-');
-                            if (!firmasUsadas.has(nuevaFirma)) {
-                                elegidos[2] = alt.num;
-                                firmasUsadas.add(nuevaFirma);
-                                break;
-                            }
-                        }
-                    }
-                } else {
-                    firmasUsadas.add(firma);
-                }
-
-                const sumaScores = elegidos.reduce((acc, num) => {
-                    const obj = evaluados.find(e => e.num === num);
-                    return acc + (obj ? obj.scoreTotal : 10);
-                }, 0);
-
-                return {
-                    titulo,
-                    numeros: elegidos,
-                    motivo: motivoBase,
-                    fuerza: sumaScores
-                };
-            };
 
             const ordenAngular = [...evaluados].sort((a, b) => (b.scoreAngular + b.scoreFractal * 0.4) - (a.scoreAngular + a.scoreFractal * 0.4));
             const ordenFractal = [...evaluados].sort((a, b) => (b.scoreFractal + b.scoreAngular * 0.3) - (a.scoreFractal + a.scoreAngular * 0.3));
             const ordenInmediato = [...evaluados].sort((a, b) => (b.scoreInmediato + b.scoreMesa * 0.5) - (a.scoreInmediato + a.scoreMesa * 0.5));
             const ordenHibrido = [...evaluados].sort((a, b) => b.scoreTotal - a.scoreTotal);
+            const ordenGap = [...evaluados].sort((a, b) => (b.scoreFractal * 0.8 + b.scoreMesa) - (a.scoreFractal * 0.8 + a.scoreMesa));
 
-            const t1 = construirTripleta(
-                ordenAngular,
-                'Tripleta #1 · Proyección Angular',
-                'Alineados con los 3 ángulos de disparo del mapa fractal'
-            );
-            const t2 = construirTripleta(
-                ordenFractal,
-                'Tripleta #2 · Presión Fractal + Gap',
-                'Mayor brecha sin salir y atracción histórica al objetivo'
-            );
-            const t3 = construirTripleta(
-                ordenInmediato,
-                'Tripleta #3 · Arrastre & Saltos Mesa',
-                'Arrastre posterior (+1..+4) en filas activas sin marcar'
-            );
-            const t4 = construirTripleta(
-                ordenHibrido,
-                'Tripleta #4 · Confluencia Global',
-                'Síntesis máxima entre ángulo fractal, gap y mesa limpia'
-            );
+            const perfiles = [
+                { lista: ordenAngular, titulo: 'Proyección Angular', motivo: 'Alineados con ángulos fractales' },
+                { lista: ordenFractal, titulo: 'Presión Fractal + Gap', motivo: 'Brecha sin salir y atracción histórica' },
+                { lista: ordenInmediato, titulo: 'Arrastre & Saltos Mesa', motivo: 'Arrastre posterior en filas activas' },
+                { lista: ordenHibrido, titulo: 'Confluencia Global', motivo: 'Síntesis ángulo, gap y mesa limpia' },
+                { lista: ordenGap, titulo: 'Impulso de Salto', motivo: 'Rotación por saltos y frecuencia' },
+                { lista: [...evaluados].sort((a, b) => (b.scoreAngular + b.scoreInmediato) - (a.scoreAngular + a.scoreInmediato)), titulo: 'Vector + Arrastre', motivo: 'Cruce angular con arrastre local' },
+                { lista: [...evaluados].sort((a, b) => (b.scoreFractal + b.scoreInmediato) - (a.scoreFractal + a.scoreInmediato)), titulo: 'Doble Capa Activa', motivo: 'Confluencia fractal e inmediata' },
+                { lista: [...evaluados].sort((a, b) => (b.scoreMesa + b.scoreAngular * 0.6) - (a.scoreMesa + a.scoreAngular * 0.6)), titulo: 'Foco de Mesa', motivo: 'Prioridad en filas con movimiento' },
+                { lista: [...evaluados].sort((a, b) => (b.scoreTotal * 0.9 + b.scoreFractal * 0.2) - (a.scoreTotal * 0.9 + a.scoreFractal * 0.2)), titulo: 'Cierre Fractal', motivo: 'Equilibrio estadístico residual' }
+            ];
 
-            tripletasCalculadasActuales = [t1, t2, t3, t4].filter(Boolean);
+            const firmasUsadas = new Set();
+            const generadasEnPaso = [];
+
+            for (let idx = 0; idx < cantidad; idx++) {
+                const perfil = perfiles[idx % perfiles.length];
+                const offsetBase = Math.floor(idx / perfiles.length) * 3;
+                const pool = perfil.lista.slice(offsetBase);
+                const elegidos = [];
+
+                for (let item of pool) {
+                    if (!elegidos.includes(item.num)) {
+                        elegidos.push(item.num);
+                    }
+                    if (elegidos.length === 3) break;
+                }
+
+                // Completar si faltan números por filtro
+                if (elegidos.length < 3) {
+                    for (let item of ordenHibrido) {
+                        if (!elegidos.includes(item.num)) elegidos.push(item.num);
+                        if (elegidos.length === 3) break;
+                    }
+                }
+
+                if (elegidos.length === 3) {
+                    const firma = [...elegidos].sort((a, b) => a - b).join('-');
+                    if (!firmasUsadas.has(firma)) {
+                        firmasUsadas.add(firma);
+                        const sumaScores = elegidos.reduce((acc, num) => {
+                            const obj = evaluados.find(e => e.num === num);
+                            return acc + (obj ? obj.scoreTotal : 10);
+                        }, 0);
+                        generadasEnPaso.push({
+                            titulo: `Tripleta #${idx + 1} · ${perfil.titulo}`,
+                            numeros: elegidos,
+                            motivo: perfil.motivo,
+                            fuerza: sumaScores
+                        });
+                    }
+                }
+            }
+
+            // Acumular en segundo plano si estamos en CARGAR DIA
+            if (opcionesAcumulacion && opcionesAcumulacion.esPasoCargaDia) {
+                const factorRecencia = 0.7 + ((opcionesAcumulacion.indicePasoDia + 1) / Math.max(opcionesAcumulacion.totalPasosDia, 1)) * 0.6;
+                generadasEnPaso.forEach(tr => {
+                    const firma = [...tr.numeros].sort((a, b) => a - b).join('-');
+                    if (!acumuladorTripletasDia[firma]) {
+                        acumuladorTripletasDia[firma] = {
+                            numeros: [...tr.numeros],
+                            pesoTotal: 0,
+                            apariciones: 0,
+                            ultimoPaso: opcionesAcumulacion.indicePasoDia + 1
+                        };
+                    }
+                    acumuladorTripletasDia[firma].pesoTotal += tr.fuerza * factorRecencia;
+                    acumuladorTripletasDia[firma].apariciones += 1;
+                    acumuladorTripletasDia[firma].ultimoPaso = opcionesAcumulacion.indicePasoDia + 1;
+                });
+            }
+
+            tripletasCalculadasActuales = generadasEnPaso;
+
+            if (!modoCargaDiaPonderadoActivo) {
+                if (tituloPanel) tituloPanel.innerText = `🔮 Tripletas Fractales (${cantidad})`;
+                if (descPanel) descPanel.innerHTML = `Combinaciones fractales de 3 números <b>aún sin salir / sin marcar</b> (vista: <b>${cantidad}</b>):`;
+            }
 
             const maxFuerza = Math.max(...tripletasCalculadasActuales.map(t => t.fuerza), 1);
 
@@ -1312,6 +1523,67 @@
                         ${tr.numeros.map(n => `<div class="bola-tripleta" title="Disponible (Sin marcar en mesa)">${formatearBolitaMesa(n)}</div>`).join('')}
                     </div>
                     <div class="tripleta-motivo">${tr.motivo}</div>
+                </div>`;
+            });
+
+            listaCont.innerHTML = html;
+        }
+
+        /**
+         * Al completar todos los números del día en CARGAR DIA, pondera y muestra las mejores tripletas acumuladas.
+         */
+        function renderizarTripletasPonderadasDelDia(totalSorteosDia) {
+            const listaCont = document.getElementById('tripletas-lista');
+            const tituloPanel = document.getElementById('tripletas-titulo-panel');
+            const descPanel = document.getElementById('tripletas-desc-panel');
+            if (!listaCont) return;
+
+            const cantidad = cantidadTripletasSeleccionada || 3;
+            const entradas = Object.values(acumuladorTripletasDia);
+
+            if (entradas.length === 0) {
+                if (estadoFractalCache) generarTripletasFractales(cantidad);
+                return;
+            }
+
+            // Ponderar cada tripleta acumulada por su peso fractal acumulado, frecuencia de aparición y cercanía al cierre del día
+            const ponderadas = entradas
+                .map(item => {
+                    const bonoFrecuencia = 1 + ((item.apariciones - 1) * 0.25);
+                    const bonoCierre = 1 + ((item.ultimoPaso / Math.max(totalSorteosDia, 1)) * 0.20);
+                    const scorePonderado = item.pesoTotal * bonoFrecuencia * bonoCierre;
+                    return {
+                        ...item,
+                        scorePonderado
+                    };
+                })
+                .sort((a, b) => b.scorePonderado - a.scorePonderado)
+                .slice(0, cantidad);
+
+            tripletasCalculadasActuales = ponderadas.map((p, idx) => ({
+                titulo: `Top #${idx + 1} · Ponderada Día`,
+                numeros: p.numeros,
+                motivo: `Apareció en ${p.apariciones}/${totalSorteosDia} pasos · Últ. paso: #${p.ultimoPaso}`,
+                fuerza: p.scorePonderado
+            }));
+
+            if (tituloPanel) tituloPanel.innerText = `🏆 Mejores Tripletas Día (${tripletasCalculadasActuales.length})`;
+            if (descPanel) descPanel.innerHTML = `Ponderación acumulada de <b>${totalSorteosDia} sorteos</b> del día (elige 3, 6 o 9):`;
+
+            const maxScore = Math.max(...ponderadas.map(p => p.scorePonderado), 1);
+
+            let html = '';
+            ponderadas.forEach((p, idx) => {
+                const pct = Math.min(99, Math.max(65, Math.round((p.scorePonderado / maxScore) * 96)));
+                html += `<div class="tripleta-card ponderada-dia">
+                    <div class="tripleta-top">
+                        <span class="tripleta-titulo">Top #${idx + 1} · Ponderada Día</span>
+                        <span class="tripleta-confianza">Peso ${pct}% (${p.apariciones}×)</span>
+                    </div>
+                    <div class="tripleta-bolas">
+                        ${p.numeros.map(n => `<div class="bola-tripleta" title="Tripleta ponderada del día">${formatearBolitaMesa(n)}</div>`).join('')}
+                    </div>
+                    <div class="tripleta-motivo">Frecuencia en jornada: <b>${p.apariciones}</b> paso(s) · Cierre paso <b>#${p.ultimoPaso}</b></div>
                 </div>`;
             });
 
@@ -1853,6 +2125,8 @@
             input.value = '';
             input.style.boxShadow = 'none';
             historialSecuencia = []; 
+            modoCargaDiaPonderadoActivo = false;
+            acumuladorTripletasDia = {};
             
             contadorClicksUsuario = {};
             totalClicksUsuario = 0;
@@ -1892,14 +2166,16 @@
             document.getElementById('panel-rojos-ruleta-wrapper').style.display = 'block';
             document.getElementById('resultado-texto').style.display = 'none';
             document.getElementById('historial-contenido').innerHTML = 'Ingresa secuencias separadas por coma para ver el historial aquí.';
-            document.getElementById('tripletas-lista').innerHTML = '<div style="color:#777; text-align:center; font-size:0.78rem; padding:6px;">Genera el mapa fractal para proyectar las 4 tripletas.</div>';
+            document.getElementById('tripletas-titulo-panel').innerText = '🔮 Tripletas Fractales';
+            document.getElementById('tripletas-desc-panel').innerHTML = 'Combinaciones fractales de 3 números <b>aún sin salir / sin marcar</b> (elige 3, 6 o 9):';
+            document.getElementById('tripletas-lista').innerHTML = '<div style="color:#777; text-align:center; font-size:0.78rem; padding:6px;">Genera el mapa fractal para proyectar las tripletas.</div>';
             dibujarMiniMesaLateral();
             limpiarResaltados();
             if (temporizadorSecuencia) clearTimeout(temporizadorSecuencia);
         }
 
         document.getElementById('input-numero').addEventListener('input', function(e) {
-            if (modoSecuenciaActivo) {
+            if (modoSecuenciaActivo && !cargandoDiaEnCurso) {
                 const valor = e.target.value;
                 if (valor.endsWith(',')) {
                     if (temporizadorSecuencia) clearTimeout(temporizadorSecuencia);
@@ -2429,7 +2705,7 @@
             }
         }
 
-        async function generarMapaFractal() {
+        async function generarMapaFractal(opcionesPaso = null) {
             const loteriaFile = document.getElementById('combo-loteria').value;
             const canvasContainer = document.getElementById('canvas-container');
             const ruletaContainer = document.getElementById('ruleta-container');
@@ -2498,9 +2774,9 @@
                 limpiarSoloVectores(false);
                 calcularTop3AngulosVerdaderos(nodos, historialDatos, numerosBusqueda);
 
-                // Sincronizar la mesa lateral (marcando en rojo salidos/buscados) y proyectar las 4 tripletas limpias
+                // Sincronizar la mesa lateral (marcando en rojo salidos/buscados) y proyectar tripletas (3/6/9)
                 sincronizarNumerosMarcadosMesa(numerosBusqueda);
-                generar4TripletasFractales();
+                generarTripletasFractales(cantidadTripletasSeleccionada, opcionesPaso);
                 dibujarMiniMesaLateral();
 
                 renderizarCanvasFractal();
