@@ -235,6 +235,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
       font-size: 0.78rem;
     }
 
@@ -255,13 +256,29 @@
 
     .draw-hour {
       color: var(--text-muted);
-      font-size: 0.7rem;
+      font-size: 0.69rem;
+      white-space: nowrap;
+    }
+
+    .draw-info {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
     }
 
     .draw-num {
       font-weight: 800;
       font-size: 0.9rem;
       color: var(--neon-yellow);
+    }
+
+    .draw-animal {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      max-width: 56px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .draw-slot.is-apertura .draw-num {
@@ -315,7 +332,7 @@
       border: 1px solid var(--neon-green);
       border-radius: 6px;
       padding: 6px 10px;
-      min-width: 112px;
+      min-width: 118px;
     }
 
     .core-chip.secondary-chip {
@@ -535,10 +552,19 @@
       "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"
     ];
 
-    const ARCHIVOS_LOTERIA = {
-      lotto: "mapeo_lotto.json",
-      gua: "mapeo_gua.json",
-      mini: "mapeo_mini.json"
+    const FUENTES_LOTERIA = {
+      lotto: [
+        "https://raw.githubusercontent.com/fumigaciones2014-crypto/analizador_animalitos/main/mapeo_lotto.json",
+        "mapeo_lotto.json"
+      ],
+      gua: [
+        "https://raw.githubusercontent.com/fumigaciones2014-crypto/analizador_animalitos/main/mapeo_gua.json",
+        "mapeo_gua.json"
+      ],
+      mini: [
+        "https://raw.githubusercontent.com/fumigaciones2014-crypto/analizador_animalitos/main/mapeo_mini.json",
+        "mapeo_mini.json"
+      ]
     };
 
     const state = {
@@ -557,6 +583,46 @@
       const parsed = parseInt(str, 10);
       if (Number.isNaN(parsed)) return str;
       return parsed < 10 ? `0${parsed}` : String(parsed);
+    }
+
+    // Convierte horas tipo "17:00", "18:00", "08:00am", "3:00 PM" al estándar "05:00 PM"
+    function normalizarHora(horaRaw) {
+      if (!horaRaw) return null;
+      const limpio = String(horaRaw).trim().toUpperCase().replace(/\s+/g, " ");
+      if (HORAS_JORNADA.includes(limpio)) return limpio;
+
+      const match12 = limpio.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+      if (match12) {
+        const hh = String(parseInt(match12[1], 10)).padStart(2, "0");
+        const mm = match12[2];
+        const mer = match12[3];
+        const cand = `${hh}:${mm} ${mer}`;
+        if (HORAS_JORNADA.includes(cand)) return cand;
+      }
+
+      const match24 = limpio.match(/^(\d{1,2}):(\d{2})$/);
+      if (match24) {
+        let h24 = parseInt(match24[1], 10);
+        const mm = match24[2];
+        const mer = h24 >= 12 ? "PM" : "AM";
+        let h12 = h24 % 12;
+        if (h12 === 0) h12 = 12;
+        const cand = `${String(h12).padStart(2, "0")}:${mm} ${mer}`;
+        if (HORAS_JORNADA.includes(cand)) return cand;
+      }
+
+      return null;
+    }
+
+    function normalizarFechaISO(fechaRaw) {
+      if (!fechaRaw) return "";
+      const s = String(fechaRaw).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const matchDMY = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+      if (matchDMY) {
+        return `${matchDMY[3]}-${matchDMY[2]}-${matchDMY[1]}`;
+      }
+      return s;
     }
 
     function numeroAEntero(numStr) {
@@ -579,7 +645,6 @@
       if (na === null || nb === null || na === nb) return false;
       const diff = Math.abs(na - nb);
       if (diff === 1 || diff === 2) return true;
-      // Continuidad circular 00 <-> 0 y 36 <-> 00
       if ((na === 37 && (nb === 0 || nb === 36)) || (nb === 37 && (na === 0 || na === 36))) {
         return true;
       }
@@ -625,55 +690,138 @@
         const jornada = {};
         HORAS_JORNADA.forEach((h, idx) => {
           const val = (i * 5 + idx * 3 + offset) % 37;
-          jornada[h] = val === 0 && (i + idx) % 4 === 0 ? "00" : normalizarNumero(val);
+          const num = val === 0 && (i + idx) % 4 === 0 ? "00" : normalizarNumero(val);
+          jornada[h] = { numero: num, animal: "" };
         });
         map[iso] = jornada;
       }
       return map;
     }
 
+    function asegurarJornada(map, iso) {
+      if (!map[iso]) {
+        map[iso] = {};
+        HORAS_JORNADA.forEach((h) => {
+          map[iso][h] = { numero: null, animal: "" };
+        });
+      }
+      return map[iso];
+    }
+
+    // Soporta arreglo [{ fecha, hora, animal, numero }] y diccionarios por fecha
     function normalizarEstructuraJSON(raw) {
       const normalized = {};
-      if (!raw || typeof raw !== "object") return normalized;
+      if (!raw) return normalized;
 
-      Object.entries(raw).forEach(([fechaKey, contenido]) => {
-        const iso = String(fechaKey).trim();
-        const fila = {};
+      const listaRegistros = Array.isArray(raw)
+        ? raw
+        : Array.isArray(raw.resultados)
+          ? raw.resultados
+          : Array.isArray(raw.historico)
+            ? raw.historico
+            : Array.isArray(raw.datos)
+              ? raw.datos
+              : null;
 
-        if (Array.isArray(contenido)) {
-          HORAS_JORNADA.forEach((h, idx) => {
-            fila[h] = normalizarNumero(contenido[idx]);
-          });
-        } else if (contenido && typeof contenido === "object") {
-          HORAS_JORNADA.forEach((h, idx) => {
-            const directo = contenido[h] ?? contenido[h.replace(" ", "")] ?? contenido[idx];
-            fila[h] = normalizarNumero(directo);
-          });
-        }
-        normalized[iso] = fila;
-      });
+      if (listaRegistros) {
+        listaRegistros.forEach((item) => {
+          if (!item || typeof item !== "object") return;
+          const iso = normalizarFechaISO(item.fecha || item.date);
+          const horaNorm = normalizarHora(item.hora || item.time);
+          if (!iso || !horaNorm) return;
+
+          const jornada = asegurarJornada(normalized, iso);
+          const num = normalizarNumero(item.numero ?? item.num ?? item.valor);
+          const animal = item.animal ? String(item.animal).trim().toUpperCase() : "";
+          jornada[horaNorm] = { numero: num, animal };
+        });
+        return normalized;
+      }
+
+      if (typeof raw === "object") {
+        Object.entries(raw).forEach(([fechaKey, contenido]) => {
+          const iso = normalizarFechaISO(fechaKey);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+          const jornada = asegurarJornada(normalized, iso);
+
+          if (Array.isArray(contenido)) {
+            HORAS_JORNADA.forEach((h, idx) => {
+              const entry = contenido[idx];
+              if (entry && typeof entry === "object") {
+                jornada[h] = {
+                  numero: normalizarNumero(entry.numero ?? entry.num),
+                  animal: entry.animal ? String(entry.animal).trim().toUpperCase() : ""
+                };
+              } else {
+                jornada[h] = { numero: normalizarNumero(entry), animal: "" };
+              }
+            });
+          } else if (contenido && typeof contenido === "object") {
+            Object.entries(contenido).forEach(([horaKey, val]) => {
+              const hNorm = normalizarHora(horaKey);
+              if (!hNorm) return;
+              if (val && typeof val === "object") {
+                jornada[hNorm] = {
+                  numero: normalizarNumero(val.numero ?? val.num),
+                  animal: val.animal ? String(val.animal).trim().toUpperCase() : ""
+                };
+              } else {
+                jornada[hNorm] = { numero: normalizarNumero(val), animal: "" };
+              }
+            });
+          }
+        });
+      }
 
       return normalized;
     }
 
     async function cargarDatosLoteria(loteria) {
-      const archivo = ARCHIVOS_LOTERIA[loteria];
-      try {
-        const resp = await fetch(`${archivo}?t=${Date.now()}`, { cache: "no-store" });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const json = await resp.json();
-        const parsed = normalizarEstructuraJSON(json);
-        if (Object.keys(parsed).length === 0) throw new Error("JSON vacío");
-        state.dataByDate = parsed;
-        document.getElementById("estadoTexto").textContent = `Cargado desde ${archivo}`;
-      } catch (_err) {
+      const urls = FUENTES_LOTERIA[loteria] || [];
+      let cargado = false;
+
+      for (const url of urls) {
+        try {
+          const sep = url.includes("?") ? "&" : "?";
+          const resp = await fetch(`${url}${sep}t=${Date.now()}`, { cache: "no-store" });
+          if (!resp.ok) continue;
+          const json = await resp.json();
+          const parsed = normalizarEstructuraJSON(json);
+          if (Object.keys(parsed).length > 0) {
+            state.dataByDate = parsed;
+            const origenCorto = url.startsWith("http") ? url.split("/").pop() : url;
+            document.getElementById("estadoTexto").textContent = `Cargado desde ${origenCorto} (${Object.keys(parsed).length} fechas)`;
+            cargado = true;
+            break;
+          }
+        } catch (_err) {
+          // Intenta la siguiente fuente
+        }
+      }
+
+      if (!cargado) {
         state.dataByDate = generarDatosRespaldo(loteria);
-        document.getElementById("estadoTexto").textContent = `Respaldo local activo (${archivo} no encontrado)`;
+        document.getElementById("estadoTexto").textContent = "Respaldo local activo (sin conexión o JSON no accesible)";
       }
 
       state.sortedDates = Object.keys(state.dataByDate).sort();
       resolverFechasPorModo();
       renderTodo();
+    }
+
+    function obtenerNumeroHora(fechaISO, hora) {
+      if (!fechaISO || !state.dataByDate[fechaISO]) return null;
+      const slot = state.dataByDate[fechaISO][hora];
+      if (!slot) return null;
+      if (typeof slot === "object") return slot.numero || null;
+      return normalizarNumero(slot);
+    }
+
+    function obtenerAnimalHora(fechaISO, hora) {
+      if (!fechaISO || !state.dataByDate[fechaISO]) return "";
+      const slot = state.dataByDate[fechaISO][hora];
+      if (!slot || typeof slot !== "object") return "";
+      return slot.animal || "";
     }
 
     function obtenerFechaBaseReferencia() {
@@ -705,8 +853,16 @@
       }
 
       // Modo por defecto: 1. POR CIERRE IGUAL
-      const ultimaFecha = dates[dates.length - 1];
-      const cierreRef = state.dataByDate[ultimaFecha]?.["07:00 PM"] || null;
+      let cierreRef = null;
+      let fechaConCierreIdx = dates.length - 1;
+      for (let i = dates.length - 1; i >= 0; i--) {
+        const numCierre = obtenerNumeroHora(dates[i], "07:00 PM");
+        if (numCierre) {
+          cierreRef = numCierre;
+          fechaConCierreIdx = i;
+          break;
+        }
+      }
 
       if (!cierreRef) {
         state.selectedDates = dates.slice(-3);
@@ -715,16 +871,16 @@
       }
 
       const coincidencias = [];
-      for (let i = dates.length - 2; i >= 0; i--) {
+      for (let i = fechaConCierreIdx - 1; i >= 0; i--) {
         const f = dates[i];
-        if (state.dataByDate[f]?.["07:00 PM"] === cierreRef) {
+        if (obtenerNumeroHora(f, "07:00 PM") === cierreRef) {
           coincidencias.push(f);
           if (coincidencias.length === 3) break;
         }
       }
 
       while (coincidencias.length < 3) {
-        const fallbackIdx = dates.length - 2 - coincidencias.length;
+        const fallbackIdx = fechaConCierreIdx - 1 - coincidencias.length;
         const cand = dates[Math.max(0, fallbackIdx)];
         if (!coincidencias.includes(cand)) coincidencias.push(cand);
         else break;
@@ -740,11 +896,10 @@
       const recientes = state.sortedDates.slice(-15);
 
       recientes.forEach((fecha, dIdx) => {
-        const jornada = state.dataByDate[fecha] || {};
         const pesoRecencia = 1 + (dIdx / Math.max(1, recientes.length)) * 1.5;
 
         HORAS_JORNADA.forEach((h, hIdx) => {
-          const num = jornada[h];
+          const num = obtenerNumeroHora(fecha, h);
           if (!num) return;
           const pesoTramo = hIdx < 4 ? 1.25 : 1.0;
           conteo[num] = (conteo[num] || 0) + pesoRecencia * pesoTramo;
@@ -766,9 +921,7 @@
       let juntos = 0;
 
       for (const fecha of state.sortedDates) {
-        const fila = state.dataByDate[fecha];
-        if (!fila) continue;
-        const vals = Object.values(fila).filter(Boolean);
+        const vals = HORAS_JORNADA.map((h) => obtenerNumeroHora(fecha, h)).filter(Boolean);
         if (vals.includes(numA) && vals.includes(numB)) {
           juntos += 1;
         }
@@ -782,9 +935,8 @@
       const items = [];
 
       state.selectedDates.forEach((fecha, colIdx) => {
-        const jornada = fecha ? (state.dataByDate[fecha] || {}) : {};
         horasApertura.forEach((hora) => {
-          const num = jornada[hora] || null;
+          const num = fecha ? obtenerNumeroHora(fecha, hora) : null;
           items.push({
             num,
             fecha: fecha || "Vacía",
@@ -831,11 +983,9 @@
           }
         }
 
-        // Aporte sutil de VECTOR AUTO en segundo plano
         const vecEntry = state.vectorAutoBg.find((v) => v.num === item.num);
         const aporteVector = vecEntry ? Number((vecEntry.score * 0.15).toFixed(2)) : 0;
 
-        // Bonificación por nodo de secuencia (apertura temprana 08:00/09:00 AM)
         const nodoSeq = (item.hora === "08:00 AM" || item.hora === "09:00 AM") ? 1.2 : 0.6;
         const pesoTotal = Number((puntajeCruce + aporteVector + nodoSeq).toFixed(2));
 
@@ -851,7 +1001,6 @@
 
       stats.sort((a, b) => b.pesoTotal - a.pesoTotal);
 
-      // Núcleo >= 50% de los 12 números (mínimo 6 elementos si hay suficientes)
       const tamanoNucleo = Math.min(stats.length, Math.max(6, Math.ceil(doce.length * 0.5)));
       const nucleo = stats.slice(0, tamanoNucleo);
 
@@ -898,16 +1047,21 @@
       inputEl.value = isoDate || "";
       listEl.innerHTML = "";
 
-      const jornada = isoDate ? (state.dataByDate[isoDate] || {}) : null;
-
       HORAS_JORNADA.forEach((hora, idx) => {
         const slot = document.createElement("div");
         slot.className = "draw-slot";
         if (idx < 4) slot.classList.add("is-apertura");
         if (idx === HORAS_JORNADA.length - 1) slot.classList.add("is-cierre");
 
-        const val = jornada ? (jornada[hora] || "--") : "--";
-        slot.innerHTML = `<span class="draw-hour">${hora}</span><span class="draw-num">${val}</span>`;
+        const val = isoDate ? (obtenerNumeroHora(isoDate, hora) || "--") : "--";
+        const animal = isoDate ? obtenerAnimalHora(isoDate, hora) : "";
+        slot.innerHTML = `
+          <span class="draw-hour">${hora}</span>
+          <span class="draw-info">
+            ${animal ? `<span class="draw-animal" title="${animal}">${animal}</span>` : ""}
+            <span class="draw-num">${val}</span>
+          </span>
+        `;
         listEl.appendChild(slot);
       });
     }
@@ -920,7 +1074,6 @@
         : (state.sortedDates[state.sortedDates.length - 1] || hoyISO);
 
       document.getElementById("fechaHoyLabel").textContent = fechaMostrar;
-      const jornada = state.dataByDate[fechaMostrar] || {};
       const listEl = document.getElementById("drawsColHoy");
       listEl.innerHTML = "";
 
@@ -934,15 +1087,23 @@
         if (mer === "AM" && hh === 12) hh = 0;
         const horaDecimal = hh + mm / 60;
 
-        const estaPendiente = esHoyReal && horaDecimal > horaActual && !jornada[hora];
+        const val = obtenerNumeroHora(fechaMostrar, hora) || "--";
+        const animal = obtenerAnimalHora(fechaMostrar, hora);
+        const estaPendiente = esHoyReal && horaDecimal > horaActual && val === "--";
+
         const slot = document.createElement("div");
         slot.className = "draw-slot";
         if (idx < 4) slot.classList.add("is-apertura");
         if (idx === HORAS_JORNADA.length - 1) slot.classList.add("is-cierre");
         if (estaPendiente) slot.classList.add("is-pending");
 
-        const val = jornada[hora] || "--";
-        slot.innerHTML = `<span class="draw-hour">${hora}</span><span class="draw-num">${val}</span>`;
+        slot.innerHTML = `
+          <span class="draw-hour">${hora}</span>
+          <span class="draw-info">
+            ${animal ? `<span class="draw-animal" title="${animal}">${animal}</span>` : ""}
+            <span class="draw-num">${val}</span>
+          </span>
+        `;
         listEl.appendChild(slot);
       });
     }
