@@ -25,7 +25,6 @@
         .btn-secuencia:hover { background-color: #777; }
         .btn-secuencia.activo:hover { background-color: #00e676; }
 
-        /* BOTÓN MODO VECTOR */
         .btn-vector { background-color: #37474f; color: #00e676; border: 1px solid #00e676; padding: 10px 18px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 15px; transition: 0.3s; }
         .btn-vector:hover { background-color: #455a64; box-shadow: 0 0 12px rgba(0, 230, 118, 0.4); }
         .btn-vector.activo { background-color: #00e676; color: #000; border-color: #fff; box-shadow: 0 0 18px rgba(0, 230, 118, 0.85); }
@@ -42,12 +41,10 @@
 
         .ruleta-container { display: flex; flex-direction: column; gap: 8px; background: #111; padding: 20px; border-radius: 12px; border: 2px solid #333; max-width: 600px; margin: 0 auto; width: 100%; box-sizing: border-box;}
         
-        /* ALINEACIÓN SUPERIOR SIMÉTRICA ENTRE BARRA IZQUIERDA, MAPA FRACTAL Y BARRA DERECHA */
         .canvas-container { display: none; justify-content: center; align-items: flex-start; gap: 18px; background: #0a0a0a; border: 2px solid #333; border-radius: 12px; padding: 18px; margin: 0 auto; max-width: 1460px; width: 100%; box-sizing: border-box; }
         
         .panel-izquierdo { display: flex; flex-direction: column; gap: 15px; width: 310px; flex-shrink: 0; }
         
-        /* BARRA DERECHA CON ALTURA IGUALADA A LA IZQUIERDA Y SCROLL VERTICAL HASTA EL FINAL */
         .panel-derecho { 
             display: flex; 
             flex-direction: column; 
@@ -83,9 +80,6 @@
         .acierto { border: 3px solid #ff00cc !important; box-shadow: 0 0 10px #ff00cc; transform: scale(1.1); z-index: 10; }
         .acierto::after { content: '✅'; position: absolute; top: -12px; right: -10px; font-size: 14px; }
 
-        /* ═══════════════════════════════════════════════════════════════
-           MINI-MESA LATERAL DERECHA Y PANEL DE TRIPLETAS FRACTALES
-           ═══════════════════════════════════════════════════════════════ */
         .mesa-lateral-box {
             margin-top: 12px;
             padding-top: 10px;
@@ -222,7 +216,6 @@
             font-size: 0.62rem;
         }
 
-        /* SECCIÓN DE TRIPLETAS FRACTALES (3 / 6 / 9 + SCROLL HASTA EL FINAL DE LA BARRA) */
         .tripletas-box {
             margin-top: 12px;
             margin-bottom: 24px;
@@ -446,7 +439,6 @@
 
         .grid-top-10 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; justify-items: center; margin-bottom: 10px; }
 
-        /* MAPA FRACTAL ALINEADO ARRIBA CON LAS BARRAS LATERALES */
         .canvas-wrapper { flex-grow: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; min-width: 300px; position: relative; padding-top: 0; }
         canvas { background: #000; border-radius: 8px; box-shadow: inset 0 0 50px rgba(0,0,0,0.8); width: 100%; height: auto; max-width: 800px; touch-action: none; }
         canvas.vector-ready { cursor: crosshair; box-shadow: 0 0 20px rgba(0, 230, 118, 0.25), inset 0 0 50px rgba(0,0,0,0.8); }
@@ -739,7 +731,6 @@
         <button id="btn-cargar-dia" class="btn-cargar-dia" onclick="cargarDiaActual()">📅 CARGAR DIA</button>
     </div>
 
-    <!-- Panel de Rojos y Contador de Clicks siempre visible en vista Ruleta -->
     <div class="panel-rojos-wrapper" id="panel-rojos-ruleta-wrapper">
         <div class="panel-rojos" id="panel-rojos-ruleta">
             <h4>🔥 Números Calientes & Zona de Clicks</h4>
@@ -751,7 +742,6 @@
 
     <div class="canvas-container" id="canvas-container">
         <div class="panel-izquierdo" id="panel-izquierdo">
-            <!-- Panel de Información del Modo Vector + Cruce de Vectores -->
             <div class="panel-vector-info" id="panel-vector-info">
                 <h4>
                     <span>📐 Top 3 Ángulos & Cruce</span>
@@ -819,11 +809,10 @@
                 Ingresa secuencias separadas por coma para ver el historial aquí.
             </div>
 
-            <!-- DIBUJO DE MESA DE CONTROL DE SALTOS (MARCADO EN ROJO + CARGA AL INPUT) -->
             <div class="mesa-lateral-box" id="mesa-lateral-box">
                 <div class="mesa-lateral-header">
                     <h5>🎯 Mesa de Saltos</h5>
-                    <button type="button" class="btn-mini-limpiar" onclick="limpiarMarcasMesaManual()" title="Limpiar mesa, input y continuar recibiendo clics">🧹 Limpiar</button>
+                    <button type="button" class="btn-mini-limpiar" onclick="limpiarMarcasMesaManual()" title="Limpiar mesa, input y reiniciar desde cero">🧹 Limpiar</button>
                 </div>
                 <div class="mesa-lateral-sub" id="mesa-lateral-sub">
                     Toca un número para cargarlo con coma (,) y proyectarlo al mapa fractal.
@@ -831,7 +820,6 @@
                 <div id="mini-mesa-contenedor"></div>
             </div>
 
-            <!-- TRIPLETAS FRACTALES (3 / 6 / 9 + SCROLL HASTA EL FINAL DE LA BARRA) -->
             <div class="tripletas-box" id="tripletas-box">
                 <div class="tripletas-header">
                     <h5 id="tripletas-titulo-panel">🔮 Tripletas Fractales</h5>
@@ -856,9 +844,6 @@
     <div class="resultado-texto" id="resultado-texto" style="display: none;"></div>
 
     <script>
-        // ═══════════════════════════════════════════════════════════════
-        // ORDEN DEL CILINDRO DE RULETA EUROPEA (UN SOLO CERO)
-        // ═══════════════════════════════════════════════════════════════
         const CILINDRO_EUROPEO = [
             0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23,
             10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
@@ -889,13 +874,11 @@
         let temporizadorSecuencia = null;
         let historialSecuencia = []; 
 
-        // Estado de CARGAR DIA y acumulación ponderada de tripletas
         let cargandoDiaEnCurso = false;
         let modoCargaDiaPonderadoActivo = false;
         let acumuladorTripletasDia = {};
         let cantidadTripletasSeleccionada = 3;
 
-        // Conjunto de números marcados en rojo en la mini-mesa lateral
         let numerosMarcadosMesa = new Set();
         let numerosMarcadosManualmente = new Set();
         let numerosDesmarcadosManualmente = new Set();
@@ -903,9 +886,6 @@
         let tripletasCalculadasActuales = [];
         let mesaLimpiadaParaSiguienteInput = false;
 
-        // ═══════════════════════════════════════════════════════════════
-        // SINCRONIZACIÓN SIMÉTRICA DE ALTURA ENTRE BARRA IZQUIERDA Y DERECHA
-        // ═══════════════════════════════════════════════════════════════
         function sincronizarAlturaBarraDerecha() {
             const panelIzq = document.getElementById('panel-izquierdo');
             const panelDer = document.getElementById('panel-historial');
@@ -924,9 +904,6 @@
             }
         }
 
-        // ═══════════════════════════════════════════════════════════════
-        // VARIABLES DE ESTADO PARA EL MODO VECTOR DUAL (PRINCIPAL + SIMULADO)
-        // ═══════════════════════════════════════════════════════════════
         let modoVectorActivo = false;
         let estadoFractalCache = null;
         let vectorInteractivo = {
@@ -957,9 +934,6 @@
         const TOLERANCIA_CLUSTER_GRADOS = 360 * MARGEN_ERROR_PORCENTAJE;
         const TOLERANCIA_SNAP_INTERACTIVO = 4.5;
 
-        // ═══════════════════════════════════════════════════════════════
-        // PARÁMETROS DEL MOTOR DE INTELIGENCIA DE VECINOS & ATRACCIÓN
-        // ═══════════════════════════════════════════════════════════════
         const VENTANA_FRACTAL = 5;
         const RADIO_VECINOS_LOCALES = 4;
         const APARICIONES_RECIENTES = 5;
@@ -1077,9 +1051,6 @@
             }
         }
 
-        // ═══════════════════════════════════════════════════════════════
-        // FECHA DEL SISTEMA, ORDEN DE SORTEOS (08:00 AM - 07:00 PM) Y CARGAR DIA
-        // ═══════════════════════════════════════════════════════════════
         function obtenerFechaHoySistema() {
             const ahora = new Date();
             const anio = ahora.getFullYear();
@@ -1236,9 +1207,6 @@
             }
         }
 
-        // ═══════════════════════════════════════════════════════════════
-        // MINI-MESA EN BARRA LATERAL DERECHA Y TRIPLETAS FRACTALES (3 / 6 / 9)
-        // ═══════════════════════════════════════════════════════════════
         function obtenerUniversoNumerosVista() {
             if (vistaActual === 'lotto') {
                 const set = new Set();
@@ -1295,8 +1263,10 @@
 
         /**
          * Al seleccionar un número en la mesa de la barra lateral derecha:
+         * - Si antes se presionó "Limpiar" (mesaLimpiadaParaSiguienteInput === true),
+         *   borra por completo cualquier estado anterior y empieza limpio desde este clic.
          * - Marca el número en rojo y lo carga en el input con coma (,)
-         * - Ejecuta los procesos activos (Secuencias ON/OFF y VECTOR ON/OFF) proyectándolo en el mapa fractal.
+         * - Ejecuta los procesos activos proyectándolo en el mapa fractal.
          */
         async function toggleMarcaCeldaMiniMesa(num) {
             const n = (num === "00") ? 0 : parseInt(num, 10);
@@ -1314,23 +1284,36 @@
             const textoFormateado = (vistaActual !== 'lotto' && n === 0) ? '00' : String(n);
             const inputEl = document.getElementById('input-numero');
 
-            numerosMarcadosMesa.add(n);
-            numerosDesmarcadosManualmente.delete(n);
-            numerosMarcadosManualmente.add(n);
-            ultimoNumeroMarcadoMesa = n;
-
-            registrarClickUsuario(n);
-
-            const valorActual = inputEl.value.trim();
-            if (modoSecuenciaActivo && !reiniciandoDesdeLimpio) {
-                const baseLimpia = valorActual.replace(/,\s*$/, '').trim();
-                const partes = baseLimpia
-                    ? baseLimpia.split(',').map(p => p.trim()).filter(p => p !== '')
-                    : [];
-                partes.push(textoFormateado);
-                inputEl.value = partes.join(', ') + ',';
-            } else {
+            if (reiniciandoDesdeLimpio) {
+                contadorClicksUsuario = {};
+                totalClicksUsuario = 0;
+                numerosMarcadosMesa.clear();
+                numerosMarcadosManualmente.clear();
+                numerosDesmarcadosManualmente.clear();
+                historialSecuencia = [];
+                ultimoNumeroMarcadoMesa = n;
+                numerosMarcadosManualmente.add(n);
+                numerosMarcadosMesa.add(n);
+                registrarClickUsuario(n);
                 inputEl.value = textoFormateado + ',';
+            } else {
+                numerosMarcadosMesa.add(n);
+                numerosDesmarcadosManualmente.delete(n);
+                numerosMarcadosManualmente.add(n);
+                ultimoNumeroMarcadoMesa = n;
+                registrarClickUsuario(n);
+
+                const valorActual = inputEl.value.trim();
+                if (modoSecuenciaActivo) {
+                    const baseLimpia = valorActual.replace(/,\s*$/, '').trim();
+                    const partes = baseLimpia
+                        ? baseLimpia.split(',').map(p => p.trim()).filter(p => p !== '')
+                        : [];
+                    partes.push(textoFormateado);
+                    inputEl.value = partes.join(', ') + ',';
+                } else {
+                    inputEl.value = textoFormateado + ',';
+                }
             }
 
             inputEl.style.transition = 'box-shadow 0.25s';
@@ -1350,8 +1333,9 @@
         }
 
         /**
-         * Limpia las marcas de la mesa y el input, y deja todo listo y en espera
-         * para continuar recibiendo clics e inputs sin bloquearse.
+         * Limpia la mesa, el input, el historial de secuencia y los contadores previos,
+         * dejando el sistema listo y en espera para continuar recibiendo clics e inputs
+         * desde cero sin cargar clics anteriores.
          */
         function limpiarMarcasMesaManual() {
             if (temporizadorSecuencia) {
@@ -1360,12 +1344,41 @@
             }
             sessionStorage.removeItem('jarvis_reload_attempts');
 
+            contadorClicksUsuario = {};
+            totalClicksUsuario = 0;
             numerosMarcadosMesa.clear();
             numerosMarcadosManualmente.clear();
             numerosDesmarcadosManualmente.clear();
             ultimoNumeroMarcadoMesa = null;
-            mesaLimpiadaParaSiguienteInput = true;
             historialSecuencia = [];
+            modoCargaDiaPonderadoActivo = false;
+            acumuladorTripletasDia = {};
+            mesaLimpiadaParaSiguienteInput = true;
+
+            limpiarSoloVectores(false);
+            vectorInteractivo.angulosDetectados = [];
+
+            const panelInfo = document.getElementById('panel-vector-info');
+            if (panelInfo) {
+                const listaAng = document.getElementById('vector-lista-angulos');
+                const cruceInf = document.getElementById('vector-cruce-info');
+                if (listaAng) listaAng.innerHTML = '';
+                if (cruceInf) cruceInf.innerHTML = '';
+            }
+
+            const panelRec = document.getElementById('panel-recomendados');
+            if (panelRec) panelRec.style.display = 'none';
+
+            const canvas = document.getElementById('fractal-canvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#0a0a0a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            document.querySelectorAll('.click-badge').forEach(b => b.remove());
+            actualizarClicksPorFila();
 
             const inputEl = document.getElementById('input-numero');
             if (inputEl) {
@@ -1380,9 +1393,12 @@
                 histCont.innerHTML = '<div style="color:#00e5ff; font-size:0.82rem; padding:4px;">Mesa e input limpios. Esperando próximo clic o número...</div>';
             }
 
-            if (estadoFractalCache) {
-                generarTripletasFractales(cantidadTripletasSeleccionada);
+            tripletasCalculadasActuales = [];
+            const listaTrip = document.getElementById('tripletas-lista');
+            if (listaTrip) {
+                listaTrip.innerHTML = '<div style="color:#777; text-align:center; font-size:0.78rem; padding:6px;">Toca un número para generar nuevas tripletas.</div>';
             }
+
             dibujarMiniMesaLateral();
             sincronizarAlturaBarraDerecha();
         }
@@ -1460,9 +1476,6 @@
             }
         }
 
-        /**
-         * Genera exactamente 3, 6 o 9 tripletas distintas (cada tripleta = 3 números disponibles sin marcar/salir).
-         */
         function generarTripletasFractales(cantidadDeseada = 3, opcionesAcumulacion = null) {
             const listaCont = document.getElementById('tripletas-lista');
             const tituloPanel = document.getElementById('tripletas-titulo-panel');
@@ -1671,9 +1684,6 @@
             sincronizarAlturaBarraDerecha();
         }
 
-        /**
-         * Al completar todos los números del día en CARGAR DIA, pondera y muestra las mejores tripletas acumuladas.
-         */
         function renderizarTripletasPonderadasDelDia(totalSorteosDia) {
             const listaCont = document.getElementById('tripletas-lista');
             const tituloPanel = document.getElementById('tripletas-titulo-panel');
@@ -1732,9 +1742,6 @@
             sincronizarAlturaBarraDerecha();
         }
 
-        // ═══════════════════════════════════════════════════════════════
-        // MOTOR UNIFICADO DE ANÁLISIS
-        // ═══════════════════════════════════════════════════════════════
         function analizarHistorialUnificado(historialNumeros, numeroObjetivo) {
             const totalSorteos = historialNumeros.length;
             const nodos = {};
@@ -1900,9 +1907,6 @@
             };
         }
 
-        // ═══════════════════════════════════════════════════════════════
-        // SISTEMA DE ROTACIÓN DE ROJOS
-        // ═══════════════════════════════════════════════════════════════
         let recomendacionesPendientes = { fractales: [], inmediatos: [] };
         let historialAciertosFractal = [];
         let historialAciertosInmediato = [];
@@ -1937,9 +1941,6 @@
             }
         }
 
-        // ═══════════════════════════════════════════════════════════════
-        // CONTROL Y CÁLCULO GEOMÉTRICO DE LOS 3 ÁNGULOS + CRUCE DE VECTORES
-        // ═══════════════════════════════════════════════════════════════
         function toggleModoVector() {
             modoVectorActivo = !modoVectorActivo;
             const btn = document.getElementById('btn-vector');
@@ -2953,9 +2954,6 @@
             }
         }
 
-        // ═══════════════════════════════════════════════════════════════
-        // RENDERIZADO DEL CANVAS + CAPA VECTORIAL DUAL (ÚLTIMO + SIMULADO + CRUCE)
-        // ═══════════════════════════════════════════════════════════════
         function renderizarCanvasFractal() {
             if (!estadoFractalCache) return;
 
@@ -3388,9 +3386,6 @@
             actualizarPanelCruce();
         }
 
-        // ═══════════════════════════════════════════════════════════════
-        // EVENTOS DE RATÓN Y TÁCTIL SOBRE EL CANVAS
-        // ═══════════════════════════════════════════════════════════════
         (function inicializarEventosVectorCanvas() {
             const canvas = document.getElementById('fractal-canvas');
 
