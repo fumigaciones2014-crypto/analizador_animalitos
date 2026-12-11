@@ -17860,5 +17860,11 @@
         "hora": "07:00 PM",
         "animal": "HURON",
         "numero": "90"
+    },
+    {
+        "fecha": "2026-12-11",
+        "hora": "08:00 AM",
+        "animal": "CALAMAR",
+        "numero": "79"
     }
 ]
