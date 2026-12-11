@@ -823,7 +823,7 @@
             <div class="mesa-lateral-box" id="mesa-lateral-box">
                 <div class="mesa-lateral-header">
                     <h5>🎯 Mesa de Saltos</h5>
-                    <button class="btn-mini-limpiar" onclick="limpiarMarcasMesaManual()" title="Limpiar marcas manuales">🧹 Limpiar</button>
+                    <button type="button" class="btn-mini-limpiar" onclick="limpiarMarcasMesaManual()" title="Limpiar mesa, input y continuar recibiendo clics">🧹 Limpiar</button>
                 </div>
                 <div class="mesa-lateral-sub" id="mesa-lateral-sub">
                     Toca un número para cargarlo con coma (,) y proyectarlo al mapa fractal.
@@ -901,6 +901,7 @@
         let numerosDesmarcadosManualmente = new Set();
         let ultimoNumeroMarcadoMesa = null;
         let tripletasCalculadasActuales = [];
+        let mesaLimpiadaParaSiguienteInput = false;
 
         // ═══════════════════════════════════════════════════════════════
         // SINCRONIZACIÓN SIMÉTRICA DE ALTURA ENTRE BARRA IZQUIERDA Y DERECHA
@@ -1195,6 +1196,7 @@
                 numerosMarcadosManualmente.clear();
                 numerosDesmarcadosManualmente.clear();
                 ultimoNumeroMarcadoMesa = null;
+                mesaLimpiadaParaSiguienteInput = false;
                 acumuladorTripletasDia = {};
                 modoCargaDiaPonderadoActivo = true;
 
@@ -1258,6 +1260,11 @@
         function sincronizarNumerosMarcadosMesa(numerosBusqueda = []) {
             numerosMarcadosMesa.clear();
 
+            if (mesaLimpiadaParaSiguienteInput) {
+                numerosMarcadosManualmente.forEach(n => numerosMarcadosMesa.add(n));
+                return;
+            }
+
             numerosBusqueda.forEach(n => {
                 if (!isNaN(n) && !numerosDesmarcadosManualmente.has(n)) {
                     numerosMarcadosMesa.add(n);
@@ -1295,6 +1302,15 @@
             const n = (num === "00") ? 0 : parseInt(num, 10);
             if (isNaN(n)) return;
 
+            if (temporizadorSecuencia) {
+                clearTimeout(temporizadorSecuencia);
+                temporizadorSecuencia = null;
+            }
+            sessionStorage.removeItem('jarvis_reload_attempts');
+
+            const reiniciandoDesdeLimpio = mesaLimpiadaParaSiguienteInput;
+            mesaLimpiadaParaSiguienteInput = false;
+
             const textoFormateado = (vistaActual !== 'lotto' && n === 0) ? '00' : String(n);
             const inputEl = document.getElementById('input-numero');
 
@@ -1306,7 +1322,7 @@
             registrarClickUsuario(n);
 
             const valorActual = inputEl.value.trim();
-            if (modoSecuenciaActivo) {
+            if (modoSecuenciaActivo && !reiniciandoDesdeLimpio) {
                 const baseLimpia = valorActual.replace(/,\s*$/, '').trim();
                 const partes = baseLimpia
                     ? baseLimpia.split(',').map(p => p.trim()).filter(p => p !== '')
@@ -1321,7 +1337,7 @@
             inputEl.style.boxShadow = '0 0 14px #00e676';
             setTimeout(() => { inputEl.style.boxShadow = 'none'; }, 350);
 
-            if (!modoSecuenciaActivo) {
+            if (!modoSecuenciaActivo || reiniciandoDesdeLimpio) {
                 historialSecuencia = [];
                 sorteosRealizados++;
                 if (sorteosRealizados >= 3) {
@@ -1333,18 +1349,42 @@
             await generarMapaFractal();
         }
 
+        /**
+         * Limpia las marcas de la mesa y el input, y deja todo listo y en espera
+         * para continuar recibiendo clics e inputs sin bloquearse.
+         */
         function limpiarMarcasMesaManual() {
+            if (temporizadorSecuencia) {
+                clearTimeout(temporizadorSecuencia);
+                temporizadorSecuencia = null;
+            }
+            sessionStorage.removeItem('jarvis_reload_attempts');
+
+            numerosMarcadosMesa.clear();
             numerosMarcadosManualmente.clear();
             numerosDesmarcadosManualmente.clear();
-            const inputVal = document.getElementById('input-numero').value.trim();
-            const nums = inputVal
-                ? inputVal.replace(/,\s*$/, '').split(',').map(x => parseInt(x.trim())).filter(x => !isNaN(x))
-                : [];
-            sincronizarNumerosMarcadosMesa(nums);
+            ultimoNumeroMarcadoMesa = null;
+            mesaLimpiadaParaSiguienteInput = true;
+            historialSecuencia = [];
+
+            const inputEl = document.getElementById('input-numero');
+            if (inputEl) {
+                inputEl.value = '';
+                inputEl.style.boxShadow = '0 0 10px rgba(0, 229, 255, 0.45)';
+                setTimeout(() => { inputEl.style.boxShadow = 'none'; }, 300);
+                inputEl.focus();
+            }
+
+            const histCont = document.getElementById('historial-contenido');
+            if (histCont) {
+                histCont.innerHTML = '<div style="color:#00e5ff; font-size:0.82rem; padding:4px;">Mesa e input limpios. Esperando próximo clic o número...</div>';
+            }
+
             if (estadoFractalCache) {
                 generarTripletasFractales(cantidadTripletasSeleccionada);
             }
             dibujarMiniMesaLateral();
+            sincronizarAlturaBarraDerecha();
         }
 
         function formatearBolitaMesa(n) {
@@ -1521,7 +1561,6 @@
             const firmasUsadas = new Set();
             const generadasEnPaso = [];
 
-            // Primera pasada: 1 tripleta por perfil
             for (let idx = 0; idx < cantidad; idx++) {
                 const perfil = perfiles[idx % perfiles.length];
                 const offsetBase = Math.floor(idx / perfiles.length) * 3;
@@ -1553,7 +1592,6 @@
                 }
             }
 
-            // Segunda pasada: si hubo duplicados por firma, generar combinaciones distintas hasta completar exactamente `cantidad` (3, 6 o 9)
             let intentoExtra = 0;
             while (generadasEnPaso.length < cantidad && intentoExtra < 80) {
                 const baseLista = ordenHibrido;
@@ -2239,6 +2277,7 @@
             historialSecuencia = []; 
             modoCargaDiaPonderadoActivo = false;
             acumuladorTripletasDia = {};
+            mesaLimpiadaParaSiguienteInput = false;
             
             contadorClicksUsuario = {};
             totalClicksUsuario = 0;
@@ -2287,6 +2326,9 @@
         }
 
         document.getElementById('input-numero').addEventListener('input', function(e) {
+            if (e.target.value.trim() !== '') {
+                mesaLimpiadaParaSiguienteInput = false;
+            }
             if (modoSecuenciaActivo && !cargandoDiaEnCurso) {
                 const valor = e.target.value;
                 if (valor.endsWith(',')) {
@@ -2682,6 +2724,7 @@
         }
 
         function seleccionarNumeroDesdeRuleta(num) {
+            mesaLimpiadaParaSiguienteInput = false;
             const inputNum = document.getElementById('input-numero');
             inputNum.value = num;
             inputNum.style.transition = 'box-shadow 0.3s'; inputNum.style.boxShadow = '0 0 15px #ff00cc';
@@ -2826,6 +2869,8 @@
             const inputVal = document.getElementById('input-numero').value.trim();
             
             if (inputVal === '') { alert("Ingresa al menos un número para generar el mapa."); return; }
+
+            mesaLimpiadaParaSiguienteInput = false;
 
             let inputLimpio = inputVal.replace(/,\s*$/, '');
             let numerosBusqueda = inputLimpio.split(',').map(n => parseInt(n.trim())).filter(n => !isNaN(n) && n >= 0 && n <= 99);
