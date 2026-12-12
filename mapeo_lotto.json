@@ -17956,5 +17956,11 @@
         "hora": "10:00 AM",
         "animal": "ELEFANTE",
         "numero": "29"
+    },
+    {
+        "fecha": "2026-12-12",
+        "hora": "11:00 AM",
+        "animal": "ARDILLA",
+        "numero": "32"
     }
 ]

@@ -17452,5 +17452,11 @@
         "hora": "10:00 AM",
         "animal": "CABALLO",
         "numero": "12"
+    },
+    {
+        "fecha": "2026-12-12",
+        "hora": "11:00 AM",
+        "animal": "TURPIAL",
+        "numero": "74"
     }
 ]
