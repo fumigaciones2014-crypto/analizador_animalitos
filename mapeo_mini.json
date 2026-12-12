@@ -17950,5 +17950,47 @@
         "hora": "10:00 AM",
         "animal": "CHIGUIRE",
         "numero": "44"
+    },
+    {
+        "fecha": "2026-12-12",
+        "hora": "11:00 AM",
+        "animal": "RINOCERONTE",
+        "numero": "76"
+    },
+    {
+        "fecha": "2026-12-12",
+        "hora": "12:00 PM",
+        "animal": "JAGUAR",
+        "numero": "68"
+    },
+    {
+        "fecha": "2026-12-12",
+        "hora": "01:00 PM",
+        "animal": "CAIMAN",
+        "numero": "30"
+    },
+    {
+        "fecha": "2026-12-12",
+        "hora": "02:00 PM",
+        "animal": "ERIZO DE MAR",
+        "numero": "88"
+    },
+    {
+        "fecha": "2026-12-12",
+        "hora": "03:00 PM",
+        "animal": "PEREZA",
+        "numero": "49"
+    },
+    {
+        "fecha": "2026-12-12",
+        "hora": "04:00 PM",
+        "animal": "TORTUGA",
+        "numero": "37"
+    },
+    {
+        "fecha": "2026-12-12",
+        "hora": "05:00 PM",
+        "animal": "PANDA",
+        "numero": "61"
     }
 ]
