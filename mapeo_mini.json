@@ -17944,5 +17944,11 @@
         "hora": "09:00 AM",
         "animal": "HURON",
         "numero": "90"
+    },
+    {
+        "fecha": "2026-12-12",
+        "hora": "10:00 AM",
+        "animal": "CHIGUIRE",
+        "numero": "44"
     }
 ]
