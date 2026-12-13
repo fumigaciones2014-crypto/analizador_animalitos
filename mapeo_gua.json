@@ -17512,5 +17512,11 @@
         "hora": "08:00 AM",
         "animal": "IGUANA",
         "numero": "24"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "09:00 AM",
+        "animal": "OSO HORMIGUERO",
+        "numero": "55"
     }
 ]

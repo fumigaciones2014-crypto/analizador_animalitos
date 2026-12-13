@@ -18016,5 +18016,11 @@
         "hora": "08:00 AM",
         "animal": "ARDILLA",
         "numero": "32"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "09:00 AM",
+        "animal": "CAIMAN",
+        "numero": "30"
     }
 ]
