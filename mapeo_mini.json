@@ -17998,5 +17998,11 @@
         "hora": "06:00 PM",
         "animal": "COCHINO",
         "numero": "20"
+    },
+    {
+        "fecha": "2026-12-12",
+        "hora": "07:00 PM",
+        "animal": "PUMA",
+        "numero": "46"
     }
 ]
