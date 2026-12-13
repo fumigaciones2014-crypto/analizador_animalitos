@@ -18004,5 +18004,11 @@
         "hora": "07:00 PM",
         "animal": "PUMA",
         "numero": "46"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "08:00 AM",
+        "animal": "BISONTE",
+        "numero": "70"
     }
 ]
