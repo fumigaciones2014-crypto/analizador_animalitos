@@ -18022,5 +18022,11 @@
         "hora": "10:00 AM",
         "animal": "CUCARACHA",
         "numero": "82"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "11:00 AM",
+        "animal": "CAIMAN",
+        "numero": "30"
     }
 ]
