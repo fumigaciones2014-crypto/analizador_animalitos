@@ -18010,5 +18010,11 @@
         "hora": "08:00 AM",
         "animal": "BISONTE",
         "numero": "70"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "09:00 AM",
+        "animal": "GUACAMAYA",
+        "numero": "71"
     }
 ]
