@@ -17536,5 +17536,47 @@
         "hora": "12:00 PM",
         "animal": "GARZA",
         "numero": "45"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "01:00 PM",
+        "animal": "CARNERO",
+        "numero": "01"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "02:00 PM",
+        "animal": "OSO",
+        "numero": "16"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "03:00 PM",
+        "animal": "GALLINA",
+        "numero": "25"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "04:00 PM",
+        "animal": "GATO",
+        "numero": "11"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "05:00 PM",
+        "animal": "CARACOL",
+        "numero": "53"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "06:00 PM",
+        "animal": "OSO HORMIGUERO",
+        "numero": "55"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "07:00 PM",
+        "animal": "GAVILAN",
+        "numero": "64"
     }
 ]

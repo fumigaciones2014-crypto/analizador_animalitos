@@ -18028,5 +18028,53 @@
         "hora": "11:00 AM",
         "animal": "CAIMAN",
         "numero": "30"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "12:00 PM",
+        "animal": "TUCAN",
+        "numero": "42"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "01:00 PM",
+        "animal": "ERIZO DE MAR",
+        "numero": "88"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "02:00 PM",
+        "animal": "GARZA",
+        "numero": "45"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "03:00 PM",
+        "animal": "RANA",
+        "numero": "06"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "04:00 PM",
+        "animal": "ANGUILA",
+        "numero": "89"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "05:00 PM",
+        "animal": "ARANA",
+        "numero": "65"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "06:00 PM",
+        "animal": "BUEY",
+        "numero": "86"
+    },
+    {
+        "fecha": "2026-12-13",
+        "hora": "07:00 PM",
+        "animal": "PANDA",
+        "numero": "61"
     }
 ]
