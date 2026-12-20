@@ -18034,5 +18034,17 @@
         "hora": "11:00 AM",
         "animal": "VACA",
         "numero": "26"
+    },
+    {
+        "fecha": "2026-12-20",
+        "hora": "12:00 PM",
+        "animal": "GAVILAN",
+        "numero": "64"
+    },
+    {
+        "fecha": "2026-12-20",
+        "hora": "01:00 PM",
+        "animal": "RANA",
+        "numero": "06"
     }
 ]

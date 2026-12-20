@@ -18538,5 +18538,17 @@
         "hora": "11:00 AM",
         "animal": "RANA",
         "numero": "06"
+    },
+    {
+        "fecha": "2026-12-20",
+        "hora": "12:00 PM",
+        "animal": "AGUILA",
+        "numero": "09"
+    },
+    {
+        "fecha": "2026-12-20",
+        "hora": "01:00 PM",
+        "animal": "ARDILLA",
+        "numero": "32"
     }
 ]
