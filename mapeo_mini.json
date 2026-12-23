@@ -18718,5 +18718,11 @@
         "hora": "06:00 PM",
         "animal": "HORMIGA",
         "numero": "58"
+    },
+    {
+        "fecha": "2026-12-22",
+        "hora": "07:00 PM",
+        "animal": "JIRAFA",
+        "numero": "35"
     }
 ]
