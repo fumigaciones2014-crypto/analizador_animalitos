@@ -18838,5 +18838,41 @@
         "hora": "01:00 PM",
         "animal": "PERICO",
         "numero": "07"
+    },
+    {
+        "fecha": "2026-12-24",
+        "hora": "02:00 PM",
+        "animal": "LEON",
+        "numero": "05"
+    },
+    {
+        "fecha": "2026-12-24",
+        "hora": "03:00 PM",
+        "animal": "JIRAFA",
+        "numero": "35"
+    },
+    {
+        "fecha": "2026-12-24",
+        "hora": "04:00 PM",
+        "animal": "TORO",
+        "numero": "02"
+    },
+    {
+        "fecha": "2026-12-24",
+        "hora": "05:00 PM",
+        "animal": "ARDILLA",
+        "numero": "32"
+    },
+    {
+        "fecha": "2026-12-24",
+        "hora": "06:00 PM",
+        "animal": "TIGRE",
+        "numero": "10"
+    },
+    {
+        "fecha": "2026-12-24",
+        "hora": "07:00 PM",
+        "animal": "CAMELLO",
+        "numero": "22"
     }
 ]
