@@ -719,6 +719,8 @@
         <label>Lotería:</label>
         <select id="combo-loteria" onchange="cambiarVista()">
             <option value="mapeo_lotto.json">Lotto Activo</option>
+            <option value="mapeo_inter.json">Lotto Activo Inter</option>
+            <option value="mixto_lotto_inter">Mixto Lotto Activo + Inter</option>
             <option value="mapeo_gua.json">Guacharo</option>
             <option value="mapeo_mini.json">Guacharito Millonario</option>
         </select>
@@ -874,6 +876,7 @@
         ];
 
         let vistaActual = 'lotto';
+        let fuenteCargadaActual = '';
         let datosGlobales = []; 
         let modoSecuenciaActivo = false;
         let temporizadorSecuencia = null;
@@ -891,10 +894,6 @@
         let tripletasCalculadasActuales = [];
         let mesaLimpiadaParaSiguienteInput = false;
 
-        /**
-         * Detecta uso en Android para aplicar focus/anclaje en el dibujo de la mesa
-         * sin alterar el comportamiento de PC Windows.
-         */
         function esDispositivoAndroid() {
             const ua = navigator.userAgent || '';
             return /Android/i.test(ua) || (navigator.userAgentData && navigator.userAgentData.platform === 'Android');
@@ -972,6 +971,141 @@
 
         let contadorClicksUsuario = {};
         let totalClicksUsuario = 0;
+
+        // ==========================================
+        // CARGA DE JSON E INTERCALADO MIXTO ACTIVO + INTER
+        // ==========================================
+        function claveFechaCanon(fechaStr) {
+            if (!fechaStr) return '';
+            const s = String(fechaStr).trim();
+            const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+            if (iso) {
+                return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+            }
+            const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+            if (dmy) {
+                return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+            }
+            return s;
+        }
+
+        function parsearHoraAMinutos(horaStr) {
+            if (!horaStr) return 9999;
+            const limpio = String(horaStr).trim().toUpperCase();
+
+            const match12 = limpio.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/);
+            if (match12) {
+                let h = parseInt(match12[1], 10);
+                const m = parseInt(match12[2], 10);
+                const periodo = match12[4];
+                if (periodo === 'AM' && h === 12) h = 0;
+                if (periodo === 'PM' && h !== 12) h += 12;
+                return h * 60 + m;
+            }
+
+            const match24 = limpio.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+            if (match24) {
+                const h = parseInt(match24[1], 10);
+                const m = parseInt(match24[2], 10);
+                return h * 60 + m;
+            }
+
+            return 9999;
+        }
+
+        async function fetchJSONSeguro(url) {
+            try {
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) return [];
+                const data = await res.json();
+                return Array.isArray(data) ? data : [];
+            } catch (err) {
+                console.warn(`No se pudo cargar ${url}:`, err);
+                return [];
+            }
+        }
+
+        function construirMixtoLottoInter(datosLotto, datosInter) {
+            const mapaFechas = new Map();
+            const minJornada = 7 * 60;  // 07:00 AM
+            const maxJornada = 19 * 60; // 07:00 PM
+
+            const asegurarFecha = (fKey, fechaOriginal) => {
+                if (!mapaFechas.has(fKey)) {
+                    mapaFechas.set(fKey, {
+                        fechaCanon: fKey,
+                        fechaOriginal: fechaOriginal,
+                        slots: new Map()
+                    });
+                }
+                return mapaFechas.get(fKey);
+            };
+
+            const agregarFuente = (lista, origen) => {
+                (lista || []).forEach(reg => {
+                    const mins = parsearHoraAMinutos(reg.hora);
+                    if (mins < minJornada || mins > maxJornada) return;
+                    const fKey = claveFechaCanon(reg.fecha);
+                    if (!fKey) return;
+                    const entry = asegurarFecha(fKey, reg.fecha);
+                    if (!entry.slots.has(mins)) {
+                        entry.slots.set(mins, { lotto: null, inter: null });
+                    }
+                    entry.slots.get(mins)[origen] = reg;
+                });
+            };
+
+            agregarFuente(datosLotto, 'lotto');
+            agregarFuente(datosInter, 'inter');
+
+            const fechasOrdenadas = Array.from(mapaFechas.values()).sort((a, b) => {
+                const tA = new Date(a.fechaCanon + 'T00:00:00').getTime() || 0;
+                const tB = new Date(b.fechaCanon + 'T00:00:00').getTime() || 0;
+                return tA - tB;
+            });
+
+            const mixta = [];
+            fechasOrdenadas.forEach(entry => {
+                const horasOrdenadas = Array.from(entry.slots.keys()).sort((a, b) => a - b);
+                horasOrdenadas.forEach(mins => {
+                    const par = entry.slots.get(mins);
+                    if (par.lotto) {
+                        mixta.push({ ...par.lotto, fecha: entry.fechaCanon, origen: 'lotto' });
+                    }
+                    if (par.inter) {
+                        mixta.push({ ...par.inter, fecha: entry.fechaCanon, origen: 'inter' });
+                    }
+                });
+            });
+
+            return mixta;
+        }
+
+        async function cargarDatosLoteria(loteriaFile, forzarRecarga = false) {
+            if (!forzarRecarga && fuenteCargadaActual === loteriaFile && datosGlobales.length > 0) {
+                return datosGlobales;
+            }
+
+            let datos = [];
+            if (loteriaFile === 'mixto_lotto_inter') {
+                const [lottoData, interData] = await Promise.all([
+                    fetchJSONSeguro('mapeo_lotto.json'),
+                    fetchJSONSeguro('mapeo_inter.json')
+                ]);
+                datos = construirMixtoLottoInter(lottoData, interData);
+            } else {
+                const raw = await fetchJSONSeguro(loteriaFile);
+                datos = raw.map(reg => ({
+                    ...reg,
+                    fecha: claveFechaCanon(reg.fecha) || reg.fecha,
+                    origen: loteriaFile === 'mapeo_inter.json' ? 'inter' : 'lotto'
+                }));
+            }
+
+            datosGlobales = datos;
+            fuenteCargadaActual = loteriaFile;
+            return datosGlobales;
+        }
 
         function obtenerVecinosCilindroEuropeo(num) {
             const n = parseInt(num);
@@ -1088,30 +1222,6 @@
             return `${anio}-${mes}-${dia}`;
         }
 
-        function parsearHoraAMinutos(horaStr) {
-            if (!horaStr) return 9999;
-            const limpio = String(horaStr).trim().toUpperCase();
-
-            const match12 = limpio.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/);
-            if (match12) {
-                let h = parseInt(match12[1], 10);
-                const m = parseInt(match12[2], 10);
-                const periodo = match12[4];
-                if (periodo === 'AM' && h === 12) h = 0;
-                if (periodo === 'PM' && h !== 12) h += 12;
-                return h * 60 + m;
-            }
-
-            const match24 = limpio.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
-            if (match24) {
-                const h = parseInt(match24[1], 10);
-                const m = parseInt(match24[2], 10);
-                return h * 60 + m;
-            }
-
-            return 9999;
-        }
-
         function esperarMs(ms) {
             return new Promise(resolve => setTimeout(resolve, ms));
         }
@@ -1160,15 +1270,12 @@
             if (btnDia) btnDia.disabled = true;
 
             try {
-                if (datosGlobales.length === 0) {
-                    const res = await fetch(loteriaFile);
-                    datosGlobales = await res.json();
-                }
+                const datosFuente = await cargarDatosLoteria(loteriaFile, true);
 
-                const sorteosHoy = datosGlobales
+                const sorteosHoy = datosFuente
                     .filter(reg => {
                         if (!reg || !reg.fecha) return false;
-                        const fechaReg = String(reg.fecha).trim().slice(0, 10);
+                        const fechaReg = claveFechaCanon(reg.fecha);
                         if (fechaReg !== fechaHoy) return false;
                         if (reg.numero === '??' || reg.numero === '' || reg.numero === null || reg.numero === undefined) return false;
                         const n = parseInt(reg.numero, 10);
@@ -1177,12 +1284,16 @@
                     .map((reg, idx) => ({
                         num: parseInt(reg.numero, 10),
                         minutos: parsearHoraAMinutos(reg.hora),
+                        ordenOrigen: reg.origen === 'inter' ? 1 : 0,
                         horaOriginal: reg.hora || '',
                         ordenOriginal: idx
                     }));
 
                 sorteosHoy.sort((a, b) => {
                     if (a.minutos !== b.minutos) return a.minutos - b.minutos;
+                    if (loteriaFile === 'mixto_lotto_inter' && a.ordenOrigen !== b.ordenOrigen) {
+                        return a.ordenOrigen - b.ordenOrigen;
+                    }
                     return a.ordenOriginal - b.ordenOriginal;
                 });
 
@@ -1290,14 +1401,6 @@
             }
         }
 
-        /**
-         * Al seleccionar un número en la mesa de la barra lateral derecha:
-         * - Si antes se presionó "Limpiar" (mesaLimpiadaParaSiguienteInput === true),
-         *   borra por completo cualquier estado anterior y empieza limpio desde este clic.
-         * - Marca el número en rojo y lo carga en el input con coma (,)
-         * - Ejecuta los procesos activos proyectándolo en el mapa fractal.
-         * - En Android, mantiene el focus/anclaje en el dibujo de la mesa.
-         */
         async function toggleMarcaCeldaMiniMesa(num) {
             const n = (num === "00") ? 0 : parseInt(num, 10);
             if (isNaN(n)) return;
@@ -1368,11 +1471,6 @@
             }
         }
 
-        /**
-         * Limpia la mesa, el input, el historial de secuencia y los contadores previos.
-         * En PC Windows enfoca `#input-numero` como antes; en Android enfoca y ancla
-         * directamente el dibujo de la mesa para seguir tocando números sin mover pantalla.
-         */
         function limpiarMarcasMesaManual() {
             const scrollVentanaAntes = window.scrollY || window.pageYOffset || 0;
             const panelDer = document.getElementById('panel-historial');
@@ -2704,12 +2802,14 @@
 
         function cambiarVista() {
             const sel = document.getElementById('combo-loteria').value;
-            vistaActual = (sel === 'mapeo_lotto.json') ? 'lotto' : 'guacharo';
+            vistaActual = (sel === 'mapeo_lotto.json' || sel === 'mapeo_inter.json' || sel === 'mixto_lotto_inter') ? 'lotto' : 'guacharo';
             document.getElementById('resultado-texto').style.display = 'none';
             document.getElementById('canvas-container').style.display = 'none';
             document.getElementById('ruleta-container').style.display = 'flex';
             document.getElementById('panel-rojos-ruleta-wrapper').style.display = 'block';
-            datosGlobales = []; 
+            datosGlobales = [];
+            fuenteCargadaActual = '';
+            cargarDatosLoteria(sel, true);
             dibujarVistaActual();
             dibujarMiniMesaLateral();
             actualizarBadgesClicksEnRuleta();
@@ -2823,17 +2923,14 @@
             if (rojoFractal || rojoInmediato) pintarDosRojos();
 
             try {
-                if (datosGlobales.length === 0) {
-                    const res = await fetch(loteriaFile);
-                    datosGlobales = await res.json();
-                }
+                const datosFuente = await cargarDatosLoteria(loteriaFile);
 
                 let historial = [];
                 let historialNumeros = [];
-                datosGlobales.forEach((reg) => {
+                datosFuente.forEach((reg) => {
                     if (reg.numero !== '??' && !isNaN(reg.numero) && reg.numero !== '') {
                         const n = parseInt(reg.numero);
-                        historial.push({ num: n, fecha: reg.fecha, hora: reg.hora });
+                        historial.push({ num: n, fecha: reg.fecha, hora: reg.hora, origen: reg.origen || '' });
                         historialNumeros.push(n);
                     }
                 });
@@ -2899,7 +2996,12 @@
 
                 htmlInfo += `<p style="margin: 10px 0 6px; color:#aaa; font-size:0.85rem;">Últimas <b>${analisis.ultimasApariciones.length}</b> apariciones registradas:</p>`;
                 htmlInfo += `<div style="background:#1a1a1a; padding:10px; border-radius:5px; margin-bottom:5px; text-align:left; font-size:0.85rem;">`;
-                analisis.ultimasApariciones.forEach((idx, i) => { htmlInfo += `<b>Aparición ${i+1}:</b> ${historial[idx].fecha} (${historial[idx].hora})<br>`; });
+                analisis.ultimasApariciones.forEach((idx, i) => {
+                    const tag = loteriaFile === 'mixto_lotto_inter' && historial[idx].origen
+                        ? ` [${historial[idx].origen.toUpperCase()}]`
+                        : '';
+                    htmlInfo += `<b>Aparición ${i+1}:</b> ${historial[idx].fecha} (${historial[idx].hora})${tag}<br>`;
+                });
                 htmlInfo += `</div>`;
                 textResult.innerHTML = htmlInfo;
 
@@ -2941,12 +3043,10 @@
             const width = canvas.width; const height = canvas.height;
 
             try {
-                if (datosGlobales.length === 0) {
-                    const res = await fetch(loteriaFile); datosGlobales = await res.json();
-                }
+                const datosFuente = await cargarDatosLoteria(loteriaFile);
 
                 let historialDatos = [];
-                datosGlobales.forEach(reg => {
+                datosFuente.forEach(reg => {
                     if (reg.numero !== '??' && !isNaN(reg.numero) && reg.numero !== '') {
                         historialDatos.push(parseInt(reg.numero));
                     }
@@ -3804,6 +3904,7 @@
             dibujarVistaActual();
             dibujarMiniMesaLateral();
             actualizarPanelRojos();
+            cargarDatosLoteria(document.getElementById('combo-loteria').value, true);
             sessionStorage.removeItem('jarvis_reload_attempts');
 
             const panelIzq = document.getElementById('panel-izquierdo');
