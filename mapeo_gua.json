@@ -18370,5 +18370,17 @@
         "hora": "07:00 PM",
         "animal": "JIRAFA",
         "numero": "35"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "08:00 AM",
+        "animal": "CONEJO",
+        "numero": "69"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "09:00 AM",
+        "animal": "MONO",
+        "numero": "13"
     }
 ]

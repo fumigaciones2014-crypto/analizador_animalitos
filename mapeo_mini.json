@@ -18868,5 +18868,17 @@
         "hora": "07:00 PM",
         "animal": "BUHO",
         "numero": "83"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "08:00 AM",
+        "animal": "PINGUINO",
+        "numero": "77"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "09:00 AM",
+        "animal": "ALACRAN",
+        "numero": "04"
     }
 ]

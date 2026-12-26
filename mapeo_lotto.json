@@ -18874,5 +18874,17 @@
         "hora": "07:00 PM",
         "animal": "CAMELLO",
         "numero": "22"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "08:00 AM",
+        "animal": "PAVO",
+        "numero": "17"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "09:00 AM",
+        "animal": "RANA",
+        "numero": "06"
     }
 ]
