@@ -18880,5 +18880,11 @@
         "hora": "09:00 AM",
         "animal": "ALACRAN",
         "numero": "04"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "10:00 AM",
+        "animal": "MARIPOSA",
+        "numero": "43"
     }
 ]
