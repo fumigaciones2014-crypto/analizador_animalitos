@@ -310,5 +310,11 @@
         "hora": "11:00 AM",
         "animal": "PERICO",
         "numero": "07"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "12:00 PM",
+        "animal": "CIEMPIES",
+        "numero": "03"
     }
 ]
