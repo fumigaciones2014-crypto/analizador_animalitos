@@ -286,5 +286,23 @@
         "hora": "07:00 PM",
         "animal": "CHIVO",
         "numero": "19"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "08:00 AM",
+        "animal": "GALLO",
+        "numero": "21"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "09:00 AM",
+        "animal": "GATO",
+        "numero": "11"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "10:00 AM",
+        "animal": "ARDILLA",
+        "numero": "32"
     }
 ]
