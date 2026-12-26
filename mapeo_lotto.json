@@ -18904,5 +18904,11 @@
         "hora": "12:00 PM",
         "animal": "BALLENA",
         "numero": "00"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "01:00 PM",
+        "animal": "RATON",
+        "numero": "08"
     }
 ]
