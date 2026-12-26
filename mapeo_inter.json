@@ -304,5 +304,11 @@
         "hora": "10:00 AM",
         "animal": "ARDILLA",
         "numero": "32"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "11:00 AM",
+        "animal": "PERICO",
+        "numero": "07"
     }
 ]

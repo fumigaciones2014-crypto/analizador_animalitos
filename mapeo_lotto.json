@@ -18892,5 +18892,11 @@
         "hora": "10:00 AM",
         "animal": "ZORRO",
         "numero": "15"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "11:00 AM",
+        "animal": "JIRAFA",
+        "numero": "35"
     }
 ]

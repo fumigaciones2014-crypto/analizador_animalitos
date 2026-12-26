@@ -18886,5 +18886,11 @@
         "hora": "10:00 AM",
         "animal": "MARIPOSA",
         "numero": "43"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "11:00 AM",
+        "animal": "CAMALEON",
+        "numero": "60"
     }
 ]
