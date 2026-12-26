@@ -18406,5 +18406,35 @@
         "hora": "01:00 PM",
         "animal": "CARACOL",
         "numero": "53"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "02:00 PM",
+        "animal": "AVISPA",
+        "numero": "40"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "03:00 PM",
+        "animal": "TORTUGA",
+        "numero": "37"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "04:00 PM",
+        "animal": "JIRAFA",
+        "numero": "35"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "05:00 PM",
+        "animal": "CIEMPIES",
+        "numero": "03"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "06:00 PM",
+        "animal": "RANA",
+        "numero": "06"
     }
 ]

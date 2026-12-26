@@ -18910,5 +18910,29 @@
         "hora": "01:00 PM",
         "animal": "RATON",
         "numero": "08"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "02:00 PM",
+        "animal": "MONO",
+        "numero": "13"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "03:00 PM",
+        "animal": "CHIVO",
+        "numero": "19"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "04:00 PM",
+        "animal": "PALOMA",
+        "numero": "14"
+    },
+    {
+        "fecha": "2026-12-26",
+        "hora": "05:00 PM",
+        "animal": "CIEMPIES",
+        "numero": "03"
     }
 ]
