@@ -18988,5 +18988,23 @@
         "hora": "03:00 PM",
         "animal": "CULEBRA",
         "numero": "36"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "04:00 PM",
+        "animal": "PANDA",
+        "numero": "61"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "05:00 PM",
+        "animal": "BUFALO",
+        "numero": "38"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "06:00 PM",
+        "animal": "MARIPOSA",
+        "numero": "43"
     }
 ]
