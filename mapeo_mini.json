@@ -18964,5 +18964,11 @@
         "hora": "11:00 AM",
         "animal": "GALLO",
         "numero": "21"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "12:00 PM",
+        "animal": "ANGUILA",
+        "numero": "89"
     }
 ]

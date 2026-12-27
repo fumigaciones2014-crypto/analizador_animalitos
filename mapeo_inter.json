@@ -382,5 +382,11 @@
         "hora": "11:00 AM",
         "animal": "GALLINA",
         "numero": "25"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "12:00 PM",
+        "animal": "CEBRA",
+        "numero": "23"
     }
 ]

@@ -19009,6 +19009,18 @@
     },
     {
         "fecha": "2026-12-27",
+        "hora": "12:00 PM",
+        "animal": "LEON",
+        "numero": "05"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "01:00 PM",
+        "animal": "CAIMAN",
+        "numero": "30"
+    },
+    {
+        "fecha": "2026-12-27",
         "hora": "06:00 PM",
         "animal": "GALLO",
         "numero": "21"

@@ -18466,5 +18466,17 @@
         "hora": "11:00 AM",
         "animal": "CEBRA",
         "numero": "23"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "12:00 PM",
+        "animal": "GARZA",
+        "numero": "45"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "01:00 PM",
+        "animal": "BISONTE",
+        "numero": "70"
     }
 ]
