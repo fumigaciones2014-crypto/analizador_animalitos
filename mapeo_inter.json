@@ -394,5 +394,11 @@
         "hora": "01:00 PM",
         "animal": "CHIVO",
         "numero": "19"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "02:00 PM",
+        "animal": "PESCADO",
+        "numero": "33"
     }
 ]
