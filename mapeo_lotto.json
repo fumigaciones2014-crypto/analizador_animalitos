@@ -19003,6 +19003,12 @@
     },
     {
         "fecha": "2026-12-27",
+        "hora": "11:00 AM",
+        "animal": "VENADO",
+        "numero": "34"
+    },
+    {
+        "fecha": "2026-12-27",
         "hora": "06:00 PM",
         "animal": "GALLO",
         "numero": "21"

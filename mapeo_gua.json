@@ -18460,5 +18460,11 @@
         "hora": "10:00 AM",
         "animal": "CARACOL",
         "numero": "53"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "11:00 AM",
+        "animal": "CEBRA",
+        "numero": "23"
     }
 ]

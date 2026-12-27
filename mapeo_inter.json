@@ -376,5 +376,11 @@
         "hora": "10:00 AM",
         "animal": "MONO",
         "numero": "13"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "11:00 AM",
+        "animal": "GALLINA",
+        "numero": "25"
     }
 ]
