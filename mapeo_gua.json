@@ -18442,5 +18442,17 @@
         "hora": "07:00 PM",
         "animal": "OSO",
         "numero": "16"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "08:00 AM",
+        "animal": "BUFALO",
+        "numero": "38"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "09:00 AM",
+        "animal": "TURPIAL",
+        "numero": "74"
     }
 ]

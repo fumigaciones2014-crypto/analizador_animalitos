@@ -358,5 +358,17 @@
         "hora": "07:00 PM",
         "animal": "CEBRA",
         "numero": "23"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "08:00 AM",
+        "animal": "CAMELLO",
+        "numero": "22"
+    },
+    {
+        "fecha": "2026-12-27",
+        "hora": "09:00 AM",
+        "animal": "DELFIN",
+        "numero": "00"
     }
 ]
