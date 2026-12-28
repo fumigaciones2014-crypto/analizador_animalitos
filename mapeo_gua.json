@@ -18538,5 +18538,17 @@
         "hora": "11:00 AM",
         "animal": "GRILLO",
         "numero": "54"
+    },
+    {
+        "fecha": "2026-12-28",
+        "hora": "12:00 PM",
+        "animal": "GUACAMAYA",
+        "numero": "71"
+    },
+    {
+        "fecha": "2026-12-28",
+        "hora": "01:00 PM",
+        "animal": "CULEBRA",
+        "numero": "36"
     }
 ]
