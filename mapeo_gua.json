@@ -18550,5 +18550,29 @@
         "hora": "01:00 PM",
         "animal": "CULEBRA",
         "numero": "36"
+    },
+    {
+        "fecha": "2026-12-28",
+        "hora": "02:00 PM",
+        "animal": "ZORRO",
+        "numero": "15"
+    },
+    {
+        "fecha": "2026-12-28",
+        "hora": "03:00 PM",
+        "animal": "PUMA",
+        "numero": "46"
+    },
+    {
+        "fecha": "2026-12-28",
+        "hora": "04:00 PM",
+        "animal": "ARANA",
+        "numero": "65"
+    },
+    {
+        "fecha": "2026-12-28",
+        "hora": "05:00 PM",
+        "animal": "ARDILLA",
+        "numero": "32"
     }
 ]

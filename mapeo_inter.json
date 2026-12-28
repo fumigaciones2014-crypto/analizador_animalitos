@@ -466,5 +466,29 @@
         "hora": "01:00 PM",
         "animal": "TORO",
         "numero": "02"
+    },
+    {
+        "fecha": "2026-12-28",
+        "hora": "02:00 PM",
+        "animal": "CHIVO",
+        "numero": "19"
+    },
+    {
+        "fecha": "2026-12-28",
+        "hora": "03:00 PM",
+        "animal": "OSO",
+        "numero": "16"
+    },
+    {
+        "fecha": "2026-12-28",
+        "hora": "04:00 PM",
+        "animal": "CAIMAN",
+        "numero": "30"
+    },
+    {
+        "fecha": "2026-12-28",
+        "hora": "05:00 PM",
+        "animal": "VACA",
+        "numero": "26"
     }
 ]
