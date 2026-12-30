@@ -610,5 +610,11 @@
         "hora": "02:00 PM",
         "animal": "ZAMURO",
         "numero": "28"
+    },
+    {
+        "fecha": "2026-12-30",
+        "hora": "03:00 PM",
+        "animal": "CAIMAN",
+        "numero": "30"
     }
 ]
