@@ -19150,5 +19150,17 @@
         "hora": "07:00 PM",
         "animal": "CANGURO",
         "numero": "41"
+    },
+    {
+        "fecha": "2026-12-30",
+        "hora": "08:00 AM",
+        "animal": "GUACAMAYA",
+        "numero": "71"
+    },
+    {
+        "fecha": "2026-12-30",
+        "hora": "09:00 AM",
+        "animal": "PAVO",
+        "numero": "17"
     }
 ]
