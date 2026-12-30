@@ -19216,5 +19216,17 @@
         "hora": "04:00 PM",
         "animal": "PERRO",
         "numero": "27"
+    },
+    {
+        "fecha": "2026-12-30",
+        "hora": "05:00 PM",
+        "animal": "DELFIN",
+        "numero": "00"
+    },
+    {
+        "fecha": "2026-12-30",
+        "hora": "06:00 PM",
+        "animal": "IGUANA",
+        "numero": "24"
     }
 ]
