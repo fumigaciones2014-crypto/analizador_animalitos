@@ -19078,5 +19078,89 @@
         "hora": "05:00 PM",
         "animal": "CULEBRA",
         "numero": "36"
+    },
+    {
+        "fecha": "2026-12-28",
+        "hora": "06:00 PM",
+        "animal": "LEON",
+        "numero": "05"
+    },
+    {
+        "fecha": "2026-12-28",
+        "hora": "07:00 PM",
+        "animal": "LAPA",
+        "numero": "31"
+    },
+    {
+        "fecha": "2026-12-29",
+        "hora": "08:00 AM",
+        "animal": "DELFIN",
+        "numero": "00"
+    },
+    {
+        "fecha": "2026-12-29",
+        "hora": "09:00 AM",
+        "animal": "LAPA",
+        "numero": "31"
+    },
+    {
+        "fecha": "2026-12-29",
+        "hora": "10:00 AM",
+        "animal": "ZORRO",
+        "numero": "15"
+    },
+    {
+        "fecha": "2026-12-29",
+        "hora": "11:00 AM",
+        "animal": "BALLENA",
+        "numero": "00"
+    },
+    {
+        "fecha": "2026-12-29",
+        "hora": "12:00 PM",
+        "animal": "CIEMPIES",
+        "numero": "03"
+    },
+    {
+        "fecha": "2026-12-29",
+        "hora": "01:00 PM",
+        "animal": "PERICO",
+        "numero": "07"
+    },
+    {
+        "fecha": "2026-12-29",
+        "hora": "02:00 PM",
+        "animal": "CABALLO",
+        "numero": "12"
+    },
+    {
+        "fecha": "2026-12-29",
+        "hora": "03:00 PM",
+        "animal": "CHIVO",
+        "numero": "19"
+    },
+    {
+        "fecha": "2026-12-29",
+        "hora": "04:00 PM",
+        "animal": "CULEBRA",
+        "numero": "36"
+    },
+    {
+        "fecha": "2026-12-29",
+        "hora": "05:00 PM",
+        "animal": "CAIMAN",
+        "numero": "30"
+    },
+    {
+        "fecha": "2026-12-29",
+        "hora": "06:00 PM",
+        "animal": "CABALLO",
+        "numero": "12"
+    },
+    {
+        "fecha": "2026-12-29",
+        "hora": "07:00 PM",
+        "animal": "PALOMA",
+        "numero": "14"
     }
 ]
