@@ -19192,5 +19192,17 @@
         "hora": "12:00 PM",
         "animal": "TORO",
         "numero": "02"
+    },
+    {
+        "fecha": "2026-12-30",
+        "hora": "01:00 PM",
+        "animal": "PESCADO",
+        "numero": "33"
+    },
+    {
+        "fecha": "2026-12-30",
+        "hora": "02:00 PM",
+        "animal": "JIRAFA",
+        "numero": "35"
     }
 ]
