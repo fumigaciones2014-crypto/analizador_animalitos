@@ -19216,5 +19216,11 @@
         "hora": "06:00 PM",
         "animal": "AVESTRUZ",
         "numero": "67"
+    },
+    {
+        "fecha": "2026-12-30",
+        "hora": "07:00 PM",
+        "animal": "ZORRO",
+        "numero": "15"
     }
 ]
