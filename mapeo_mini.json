@@ -19222,5 +19222,47 @@
         "hora": "07:00 PM",
         "animal": "ZORRO",
         "numero": "15"
+    },
+    {
+        "fecha": "2026-12-31",
+        "hora": "08:00 AM",
+        "animal": "CUCARACHA",
+        "numero": "82"
+    },
+    {
+        "fecha": "2026-12-31",
+        "hora": "09:00 AM",
+        "animal": "ANGUILA",
+        "numero": "89"
+    },
+    {
+        "fecha": "2026-12-31",
+        "hora": "10:00 AM",
+        "animal": "TIGRE",
+        "numero": "10"
+    },
+    {
+        "fecha": "2026-12-31",
+        "hora": "11:00 AM",
+        "animal": "CISNE",
+        "numero": "92"
+    },
+    {
+        "fecha": "2026-12-31",
+        "hora": "12:00 PM",
+        "animal": "RANA",
+        "numero": "06"
+    },
+    {
+        "fecha": "2026-12-31",
+        "hora": "01:00 PM",
+        "animal": "MURCIELAGO",
+        "numero": "80"
+    },
+    {
+        "fecha": "2026-12-31",
+        "hora": "02:00 PM",
+        "animal": "LECHUZA",
+        "numero": "39"
     }
 ]
